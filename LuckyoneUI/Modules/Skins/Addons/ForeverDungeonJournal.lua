@@ -71,17 +71,27 @@ local function SkinListRow(row)
 	row.IsSkinned = true
 end
 
--- Completed quests and owned favourites get a green border
-local function SkinCompleteGlow(glow)
+-- Completed quests and owned favourites get a green border, quest items from this dungeon a gold one
+local function SkinGlow(glow, r, g, b)
 	glow:SetTemplate(nil, nil, true, true)
 	glow:SetBackdropColor(0, 0, 0, 0)
-	glow:SetBackdropBorderColor(0.12, 1, 0.25)
+	glow:SetBackdropBorderColor(r, g, b)
 	glow:SetAllPoints()
+end
+
+-- Drop-down style menus
+local function SkinPopupMenu(menu)
+	for _, item in next, { menu:GetChildren() } do
+		item:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
+	end
+
+	menu:SetTemplate('Transparent')
+	menu.IsSkinned = true
 end
 
 local function SkinQuestRow(row)
 	SkinListRow(row)
-	SkinCompleteGlow(row.completeGlow)
+	SkinGlow(row.completeGlow, 0.12, 1, 0.25)
 
 	-- Quest Chain
 	row.chainPanel:SetTemplate('Transparent')
@@ -136,10 +146,10 @@ local function SkinDivider(line)
 end
 
 local function QuestContent_SetHeight(content)
-	local divider = ForeverDungeonJournalFrame.questRepeatLine
+	local frame = ForeverDungeonJournalFrame
 	for _, row in next, { content:GetChildren() } do
 		if not row.IsSkinned then
-			if row == divider then
+			if row == frame.questRepeatLine or row == frame.questCrumbLine then
 				SkinDivider(row)
 			else
 				SkinQuestRow(row)
@@ -182,25 +192,84 @@ local function FavouritesContent_SetHeight(content)
 		if row.icon and not row.IsSkinned then
 			row:SetHighlightTexture(E.ClearTexture)
 			SkinItemButton(row)
-			SkinCompleteGlow(row.completeGlow)
+			SkinGlow(row.completeGlow, 0.12, 1, 0.25)
 		end
 	end
 end
 
+-- Dungeon and battleground cards, border around the art
+local function SkinCard(card)
+	SkinPanel(card)
+	card.backdrop:SetInside(card, 3, 3)
+	card.innerGlow:Hide()
+
+	card:HookScript('OnEnter', S.SetModifiedBackdrop)
+	card:HookScript('OnLeave', S.SetOriginalBackdrop)
+
+	card.IsSkinned = true
+end
+
 local function HomeContent_SetHeight(content)
 	for _, card in next, { content:GetChildren() } do
-		if not card.IsSkinned then
-			-- Border around the dungeon art
-			SkinPanel(card)
-			card.backdrop:SetInside(card, 3, 3)
-			card.innerGlow:Hide()
-
-			card:HookScript('OnEnter', S.SetModifiedBackdrop)
-			card:HookScript('OnLeave', S.SetOriginalBackdrop)
-
-			card.IsSkinned = true
+		if card.dungeonName and not card.IsSkinned then
+			SkinCard(card)
 		end
 	end
+end
+
+-- Edit mode menus
+local function HomeTool_OnClick()
+	for _, menu in next, { ForeverDungeonJournalOrderMenu, ForeverDungeonJournalViewMenu } do
+		if not menu.IsSkinned then
+			SkinPopupMenu(menu)
+		end
+	end
+end
+
+-- Edit mode tool bar
+local function HomeEdit_ApplyChrome()
+	for _, button in next, { ForeverDungeonJournalFrame.homePanel:GetChildren() } do
+		if button.fdjKey and not button.IsSkinned then
+			SkinBackdropButton(button)
+			button:HookScript('OnClick', HomeTool_OnClick)
+		end
+	end
+end
+
+-- PvP page cards
+local function PvPPage_Layout()
+	local panel = ForeverDungeonJournalPvPPanel
+	if not panel then return end
+
+	for _, card in next, { panel.cards:GetChildren() } do
+		if not card.IsSkinned then
+			SkinCard(card)
+		end
+	end
+end
+
+-- Battleground and honor rewards
+local function PvPRewards_Open()
+	local page = ForeverDungeonJournalPvPRewardsPage
+	if not page or page.IsSkinned then return end
+
+	SkinBackdropButton(page.compact)
+	SkinBackdropButton(page.quests)
+
+	local classes = page.classMenu
+	S:HandleButton(classes)
+	SkinPopupMenu(classes.menu)
+
+	local bar = page.repBar
+	bar:SetStatusBarTexture(E.media.normTex)
+	bar:CreateBackdrop()
+
+	S:HandleScrollBar(page.scroll.ScrollBar)
+
+	hooksecurefunc(page.content, 'SetHeight', ItemContent_SetHeight)
+	ItemContent_SetHeight(page.content)
+
+	page.IsSkinned = true
 end
 
 local function RouteContent_SetHeight(content)
@@ -239,6 +308,21 @@ local function Map_Render()
 		S:HandleCheckBox(questToggle.check)
 
 		questToggle.IsSkinned = true
+	end
+
+	local groups = frame.dungeonMapGroups
+	if groups then
+		for _, group in next, groups do
+			local list = group.list
+			if not list.IsSkinned then
+				list:SetTemplate('Transparent')
+				list.IsSkinned = true
+			end
+
+			for _, row in next, group.rows do
+				row.hl:SetColorTexture(1, 1, 1, 0.25)
+			end
+		end
 	end
 
 	local buttons = frame.dungeonMapFloorButtons
@@ -297,6 +381,7 @@ local function Skin_LootFilterWindow(frame)
 	end
 
 	S:HandleEditBox(window.minBox)
+	S:HandleEditBox(window.maxBox)
 
 	-- Armor type, weapon type and resistance dropdowns
 	for _, dropdown in next, { window.armor, window.weapon, window.resist } do
@@ -358,7 +443,15 @@ end
 -- Tier Sets page
 local function Skin_TierPanel()
 	local panel = ForeverDungeonJournalTierPanel
-	if not panel or panel.IsSkinned then return end
+	if not panel then return end
+
+	-- Tier 0.5 quest chain, placed after the page opens
+	local chain = panel.fdjT05
+	if chain and not chain.IsSkinned then
+		SkinBackdropButton(chain)
+	end
+
+	if panel.IsSkinned then return end
 
 	SkinBackdropButton(panel.compact)
 	S:HandleButton(panel.classes)
@@ -427,7 +520,9 @@ local function RunLogDetail_SetHeight(detail)
 				child:SetHighlightTexture(E.ClearTexture)
 				SkinItemButton(child)
 			elseif child.backdropInfo then
-				child:SetTemplate('Transparent')
+				-- Tiles are recolored on every refresh, the best run keeps its crown and glow
+				child:SetBackdrop()
+				child:CreateBackdrop('Transparent')
 				child.IsSkinned = true
 			end
 		end
@@ -440,6 +535,10 @@ local function RunLogDetail_SetHeight(detail)
 	end
 end
 
+local function Toggle_UpdateBorder(button)
+	button:SetBackdropBorderColor(unpack(button:IsHighlightLocked() and E.media.rgbvaluecolor or E.media.bordercolor))
+end
+
 -- Character Logs window
 local function Skin_RunLogWindow()
 	local window = ForeverDungeonJournalRunLog
@@ -449,6 +548,15 @@ local function Skin_RunLogWindow()
 	S:HandleScrollBar(window.listScroll.ScrollBar)
 	S:HandleScrollBar(window.detailScroll.ScrollBar)
 	S:HandleButton(window.trackButton)
+
+	for _, button in next, { window.bestButton, window.statsButton } do
+		S:HandleButton(button)
+
+		hooksecurefunc(button, 'LockHighlight', Toggle_UpdateBorder)
+		hooksecurefunc(button, 'UnlockHighlight', Toggle_UpdateBorder)
+		button:HookScript('OnLeave', Toggle_UpdateBorder)
+		Toggle_UpdateBorder(button)
+	end
 
 	hooksecurefunc(window.list, 'SetHeight', RunLogList_SetHeight)
 	hooksecurefunc(window.detail, 'SetHeight', RunLogDetail_SetHeight)
@@ -506,29 +614,28 @@ local function SettingsTab_SetActive(tab, active)
 	tab:SetBackdropBorderColor(unpack(active and E.media.rgbvaluecolor or E.media.bordercolor))
 end
 
--- Content box with the Options view (category list) and Discord view
-local function SkinSettingsBox(box)
+-- Content box with the Options view (category list), Export view and Discord view
+local function SkinSettingsBox(box, exportView)
 	for _, view in next, { box:GetChildren() } do
-		-- Category list divider
-		for _, region in next, { view:GetRegions() } do
-			if region:IsObjectType('Texture') then
-				region:SetVertexColor(unpack(E.media.bordercolor))
+		-- Category list divider, the Export view only has the pulse behind its code
+		if view ~= exportView then
+			for _, region in next, { view:GetRegions() } do
+				if region:IsObjectType('Texture') then
+					region:SetVertexColor(unpack(E.media.bordercolor))
+				end
 			end
 		end
 
-		-- Category list header and the Discord link
+		-- Category list header, the Export code box and site link, the Discord link
 		for _, child in next, { view:GetChildren() } do
 			if child:IsObjectType('EditBox') then
-				S:HandleEditBox(child)
-			elseif child.scrollBar then
-				-- Scrolling options page and its Export and Import buttons
-				S:HandleTrimScrollBar(child.scrollBar)
-
-				for _, button in next, { child.content:GetChildren() } do
-					if button.Left and button.Right then
-						S:HandleButton(button)
-					end
+				-- The code box sits in its own backdrop frame
+				if child.Left then
+					S:HandleEditBox(child)
 				end
+			elseif child.scrollBar then
+				-- Scrolling options pages and the search results
+				S:HandleTrimScrollBar(child.scrollBar)
 			elseif child.backdropInfo then
 				child:SetTemplate()
 			end
@@ -536,6 +643,50 @@ local function SkinSettingsBox(box)
 	end
 
 	box:SetTemplate()
+end
+
+-- Option rows
+local function SkinSettingsRows(panel)
+	for _, check in next, panel.checks do
+		S:HandleCheckBox(check)
+	end
+
+	for _, slider in next, panel.sliders do
+		if not slider.backdrop then
+			S:HandleSliderFrame(slider)
+		end
+	end
+
+	-- The key binding button
+	for _, button in next, panel.keybinds do
+		if not button.IsSkinned then
+			SkinBackdropButton(button)
+		end
+	end
+
+	-- Export and Import Progress buttons
+	for _, entry in next, panel.texts do
+		local button = entry[1]
+		if button:IsObjectType('Button') then
+			S:HandleButton(button)
+		end
+	end
+end
+
+local function SettingsSearch_OnTextChanged(search)
+	SkinSettingsRows(search:GetParent())
+end
+
+-- Search box above the content box
+local function SkinSettingsSearch(search)
+	local clear = search:GetChildren()
+	clear:SetNormalTexture(E.Media.Textures.Close)
+
+	search:SetBackdrop()
+	S:HandleEditBox(search)
+	search.backdrop:SetAllPoints()
+
+	search:HookScript('OnTextChanged', SettingsSearch_OnTextChanged)
 end
 
 -- Settings window (minimap right-click, /dj options), built on the first toggle
@@ -557,8 +708,10 @@ local function Skin_SettingsPanel()
 			if normal and normal:GetAtlas() == 'RedButton-Exit' then
 				S:HandleCloseButton(child)
 			end
+		elseif child == panel.searchBox then
+			SkinSettingsSearch(child)
 		elseif child.backdropInfo then
-			SkinSettingsBox(child)
+			SkinSettingsBox(child, panel.exportView)
 		end
 	end
 
@@ -575,18 +728,7 @@ local function Skin_SettingsPanel()
 		SettingsTab_SetActive(tab, panel.selectedTab == index)
 	end
 
-	for _, check in next, panel.checks do
-		S:HandleCheckBox(check)
-	end
-
-	for _, slider in next, panel.sliders do
-		S:HandleSliderFrame(slider)
-	end
-
-	-- The key binding button recolors its border on every show
-	for _, button in next, panel.keybinds do
-		SkinBackdropButton(button)
-	end
+	SkinSettingsRows(panel)
 
 	panel.IsSkinned = true
 end
@@ -612,31 +754,74 @@ local function Text_SetTextColor(text, r, g, b)
 	end
 end
 
--- The "You will also receive" header and the dark red "Requires:" line are created on demand
+-- The "You will also receive" header, the dark red "Requires:" line and the extra objective line
+-- are created on demand, so is the note image with its caption
 local function QuestDetail_SetHeight()
 	local frame = ForeverDungeonJournalFrame
-	for _, text in next, { frame.questAlsoReceiveHeader, frame.questStartRequiresText } do
+	for _, text in next, { frame.questAlsoReceiveHeader, frame.questStartRequiresText, frame.questObjectiveMoreText } do
 		text:SetTextColor(1, 1, 1)
+	end
+
+	local image = frame.questNoteImage
+	if image then
+		image.caption:SetTextColor(1, 1, 1)
 	end
 end
 
--- Show on Map under the objective and Turn in: Dungeon, created on demand
+-- Show on Map under the objective and its extra line, Turn in: Dungeon, created on demand
 local function QuestDetail_Buttons()
 	local frame = ForeverDungeonJournalFrame
-	if frame.questObjectiveMapButton then
-		S:HandleButton(frame.questObjectiveMapButton)
+	for _, button in next, { frame.questObjectiveMapButton, frame.questObjectiveMoreButton, frame.questGuideButton, frame.questSummonButton } do
+		S:HandleButton(button)
 	end
 
 	if frame.questStepHaveIt then
 		S:HandleButton(frame.questStepHaveIt.button)
 	end
+end
 
-	if frame.questGuideButton then
-		S:HandleButton(frame.questGuideButton)
+-- Item location hint, sub-quest link, reputation bars and the gold border on quest items from this dungeon
+local function QuestDetail_Extras()
+	local frame = ForeverDungeonJournalFrame
+
+	local hint = frame.questItemLocationHint
+	if hint and not hint.IsSkinned then
+		hint:SetTemplate('Transparent')
+		hint.IsSkinned = true
 	end
 
-	if frame.questSummonButton then
-		S:HandleButton(frame.questSummonButton)
+	local card = frame.questSubWarningCard
+	if card and not card.IsSkinned then
+		SkinRowBackdrop(card)
+		card.IsSkinned = true
+	end
+
+	if frame.fdjRepRows then
+		for _, row in next, frame.fdjRepRows do
+			local bar = row.bar
+			if not bar.backdrop then
+				bar:SetStatusBarTexture(E.media.normTex)
+				bar:CreateBackdrop()
+			end
+		end
+	end
+
+	if frame.questStepItemButtons then
+		for _, button in next, frame.questStepItemButtons do
+			local glow = button.fdjHereGlow
+			if glow and not glow.IsSkinned then
+				SkinGlow(glow, 1, 0.82, 0.12)
+				glow.IsSkinned = true
+			end
+		end
+	end
+end
+
+-- Share and Abandon on a right-clicked quest row, built on the first use
+local function Skin_QuestRowMenu()
+	local menu = FDJ.questRowMenu
+	if menu and not menu.IsSkinned then
+		SkinPopupMenu(menu)
 	end
 end
 
@@ -673,17 +858,13 @@ local function Skin_Frame()
 	S:HandleNextPrevButton(frame.prevDungeonButton, 'left', nil, nil, nil, nil, 24)
 	S:HandleNextPrevButton(frame.nextDungeonButton, 'right', nil, nil, nil, nil, 24)
 
-	-- Language select and Report top right
-	S:HandleButton(frame.languageSelectorButton)
-	S:HandleButton(frame.bugReportButton)
-	hooksecurefunc(FDJ, 'ToggleBugReportWindow', Skin_BugReportWindow)
-
-	local languageMenu = frame.languageMenu
-	for _, option in next, { languageMenu:GetChildren() } do
-		option:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
+	-- Language select, Export and Report top right
+	for _, button in next, { frame.languageSelectorButton, frame.exportButton, frame.bugReportButton } do
+		S:HandleButton(button)
 	end
 
-	languageMenu:SetTemplate('Transparent')
+	hooksecurefunc(FDJ, 'ToggleBugReportWindow', Skin_BugReportWindow)
+	SkinPopupMenu(frame.languageMenu)
 
 	-- Search
 	local searchBox = frame.searchEditBox
@@ -703,6 +884,7 @@ local function Skin_Frame()
 
 	SkinBackdropButton(frame.hideDungeonsButton)
 	SkinBackdropButton(frame.homeShowAllButton)
+	hooksecurefunc(FDJ, 'ApplyHomeEditChrome', HomeEdit_ApplyChrome)
 
 	-- Loot Filter
 	SkinBackdropButton(frame.lootFilterButton)
@@ -714,6 +896,11 @@ local function Skin_Frame()
 	-- Tier Sets
 	hooksecurefunc(FDJ, 'OpenTierPage', Skin_TierPanel)
 	hooksecurefunc(FDJ, 'UpdateDungeonArrows', TierBack_Update)
+
+	-- PvP
+	hooksecurefunc(FDJ, 'OpenPvPPage', PvPPage_Layout)
+	hooksecurefunc(FDJ, 'SetPvPShowAll', PvPPage_Layout)
+	hooksecurefunc(FDJ, 'OpenPvPRewards', PvPRewards_Open)
 
 	-- Favourites
 	SkinBackdropButton(frame.favouritesButton)
@@ -778,6 +965,7 @@ local function Skin_Frame()
 
 	hooksecurefunc(frame.questContent, 'SetHeight', QuestContent_SetHeight)
 	hooksecurefunc(FDJ, 'SetRowGuideButton', QuestRow_SetGuideButton)
+	hooksecurefunc(FDJ, 'ShowQuestRowMenu', Skin_QuestRowMenu)
 	QuestContent_SetHeight(frame.questContent)
 
 	-- Quest Details
@@ -816,6 +1004,7 @@ local function Skin_Frame()
 
 	hooksecurefunc(frame.questDetailContent, 'SetHeight', ItemContent_SetHeight)
 	hooksecurefunc(frame.questDetailContent, 'SetHeight', QuestDetail_Buttons)
+	hooksecurefunc(frame.questDetailContent, 'SetHeight', QuestDetail_Extras)
 	ItemContent_SetHeight(frame.questDetailContent)
 
 	-- Dungeon Map
@@ -836,6 +1025,7 @@ local function Skin_Frame()
 	-- Settings window
 	hooksecurefunc(FDJ, 'ToggleSettingsPanel', Skin_SettingsPanel)
 	hooksecurefunc(FDJ, 'OpenSettingsAt', Skin_SettingsPanel)
+	hooksecurefunc(FDJ, 'OpenExportTab', Skin_SettingsPanel)
 
 	-- Options > AddOns page
 	local options = ForeverDungeonJournalOptionsPanel
