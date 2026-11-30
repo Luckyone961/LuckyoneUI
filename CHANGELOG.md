@@ -7,9 +7,11 @@
 - Updated RCLootCouncil skin  
 
 **Forever:**  
+- Added checkbox to LFG frame to allow automatic party invite decline  
 - Added PermoksAccountManager profile  
 - Added RCLootCouncil skin  
 - Removed Hunter's Field Guide skin  
+- Updated DungeonJournal skin  
 - Updated Forever Trinket Menu skin  
 
 ## Version 4.28 [18-11-2026]
