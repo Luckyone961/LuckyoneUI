@@ -73,7 +73,7 @@ function Private:Setup_Theme(theme, installer)
 		E.db.unitframe.units.arena.customTexts.Luckyone_Name.text_format = Private.isModern and '[luckyone:name-color]' or '[luckyone:name:last-classcolor]'
 		E.db.unitframe.units.boss.customTexts.Luckyone_Name.text_format = Private.isModern and '[luckyone:name-color]' or '[luckyone:name:last-classcolor]'
 		E.db.unitframe.units.party.customTexts.Luckyone_Name.text_format = (Private.isModern and '[luckyone:name:short-color-friendly]' or '[luckyone:name:short-classcolor]')
-			.. (layout == 'main' and (not Private.isModern and '[ ||r- >luckyone:healermana:percent]' or '[ ||r- >luckyone:healermana:percent<%]') or '')
+			.. (layout == 'main' and not Private.isForever and (not Private.isModern and '[ ||r- >luckyone:healermana:percent]' or '[ ||r- >luckyone:healermana:percent<%]') or '')
 		if not Private.isRetail then
 			E.db.unitframe.units.party.petsGroup.name.text_format = Private.isModern and '[luckyone:name:short-color-friendly]' or '[luckyone:name:short-classcolor]'
 		end
@@ -138,7 +138,7 @@ function Private:Setup_Theme(theme, installer)
 		E.db.unitframe.units.arena.customTexts.Luckyone_Name.text_format = Private.isModern and '[luckyone:name-nocolor]' or '[luckyone:name:last-nocolor]'
 		E.db.unitframe.units.boss.customTexts.Luckyone_Name.text_format = Private.isModern and '[luckyone:name-nocolor]' or '[luckyone:name:last-nocolor]'
 		E.db.unitframe.units.party.customTexts.Luckyone_Name.text_format = (Private.isModern and '[luckyone:name:short-nocolor-friendly]' or '[luckyone:name:short-nocolor]')
-			.. (layout == 'main' and (not Private.isModern and '[ ||r- >luckyone:healermana:percent]' or '[ ||r- >luckyone:healermana:percent<%]') or '')
+			.. (layout == 'main' and not Private.isForever and (not Private.isModern and '[ ||r- >luckyone:healermana:percent]' or '[ ||r- >luckyone:healermana:percent<%]') or '')
 		if not Private.isRetail then
 			E.db.unitframe.units.party.petsGroup.name.text_format = Private.isModern and '[luckyone:name:short-nocolor-friendly]' or '[luckyone:name:short-nocolor]'
 		end
