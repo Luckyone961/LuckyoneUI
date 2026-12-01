@@ -6,13 +6,15 @@
 
 **Retail:**  
 - Updated RCLootCouncil skin  
+- Updated TOC for patch 12.1.7  
 
 **Forever:**  
-- Added checkbox to LFG frame to allow automatic party invite decline  
+- Added "Decline Group Invites" checkbox to the LFG frame  
 - Added PermoksAccountManager profile  
 - Added RCLootCouncil skin  
 - Party frames now display power percentage text by default on everyone  
 - Removed Hunter's Field Guide skin  
+- Updated DBM profile  
 - Updated DungeonJournal skin  
 - Updated Forever Trinket Menu skin  
 - Updated SkironCooldownManager profile  
