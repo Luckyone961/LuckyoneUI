@@ -1,6 +1,7 @@
 ﻿## Version 4.29 [Alpha - Not Yet Released - In Development]
 
 **All WoW Versions:**  
+- Updated BigWigs profile  
 - Updated RXPGuides skin  
 
 **Retail:**  
@@ -10,9 +11,11 @@
 - Added checkbox to LFG frame to allow automatic party invite decline  
 - Added PermoksAccountManager profile  
 - Added RCLootCouncil skin  
+- Party frames now display power percentage text by default on everyone  
 - Removed Hunter's Field Guide skin  
 - Updated DungeonJournal skin  
 - Updated Forever Trinket Menu skin  
+- Updated SkironCooldownManager profile  
 
 ## Version 4.28 [18-11-2026]
 
