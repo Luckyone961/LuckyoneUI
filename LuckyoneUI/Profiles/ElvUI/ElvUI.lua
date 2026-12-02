@@ -522,8 +522,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.bags.moneyFormat = 'FULL'
 	E.db.bags.specialtyColors = false
 	E.db.bags.spinner.size = 60
-	E.db.bags.split.bag5 = true
-	E.db.bags.split.bagSpacing = 1
 	E.db.bags.upgradeIcon = false
 	E.db.bags.useBlizzardCleanupBank = false
 	E.db.bags.vendorGrays.enable = true

@@ -2,11 +2,14 @@
 
 **All WoW Versions:**  
 - ElvUI 16.03+ compatibility  
+- Fixed installer error related to the ElvUI update  
 - Updated BigWigs profile  
 - Updated RXPGuides skin  
 
 **Retail:**  
+- Updated BuffReminders profile  
 - Updated RCLootCouncil skin  
+- Updated SkironCooldownManager profile  
 - Updated TOC for patch 12.1.7  
 
 **Forever:**  
