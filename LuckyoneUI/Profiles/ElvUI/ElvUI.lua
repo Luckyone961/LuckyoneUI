@@ -233,7 +233,6 @@ local function Setup_GlobalDB()
 	E.global.datatexts.settings.System.NoLabel = true
 	E.global.datatexts.settings.Time.time24 = true
 	E.global.general.fadeMapWhenMoving = false
-	E.global.general.fontSlug = false
 	E.global.general.mapAlphaWhenMoving = 0.35
 	E.global.general.smallerWorldMapScale = 0.9
 	E.global.general.WorldMapCoordinates.position = 'TOPLEFT'
