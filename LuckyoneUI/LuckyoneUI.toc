@@ -1,4 +1,4 @@
-## Interface: 11509, 16001, 20506, 50504, 120105
+## Interface: 11509, 16001, 20506, 50504, 120107
 ## Version: @project-version@
 ## Author: Luckyone
 
@@ -12,7 +12,7 @@
 ## Title: |cff4beb2cLuckyoneUI|r |cff67f100TBC|r [AllowLoadGameType tbc]
 ## Title: |cff4beb2cLuckyoneUI|r |cffe6cc80Forever|r [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 
-## X-Required-ElvUI: 16.01
+## X-Required-ElvUI: 16.03
 ## X-Curse-Project-ID: 363472
 ## X-Wago-ID: Rn6VLGdB
 
@@ -78,6 +78,7 @@ Modules\Map\WorldMap_TBC.lua [AllowLoadGameType tbc]
 Modules\Map\WorldMap_Vanilla.lua [AllowLoadGameType vanilla]
 Modules\Misc\CombatLogging.lua
 Modules\Misc\CombatText.lua
+Modules\Misc\DeclineInvites.lua [AllowLoadGameType camelot]
 Modules\Misc\FriendsList.lua
 Modules\Misc\MailboxFavorites.lua
 Modules\Misc\Misc.lua
@@ -91,7 +92,6 @@ Modules\Skins\Addons\BugSack.lua
 Modules\Skins\Addons\DBM.lua
 Modules\Skins\Addons\ForeverDungeonJournal.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\Skins\Addons\ForeverTrinketMenu.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
-Modules\Skins\Addons\HuntersFieldGuide.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\Skins\Addons\KeystoneLoot.lua [AllowLoadGameType standard]
 Modules\Skins\Addons\LFGBulletinBoard.lua [AllowLoadGameType vanilla, tbc, mists]
 Modules\Skins\Addons\NovaInstanceTracker.lua
@@ -99,7 +99,7 @@ Modules\Skins\Addons\NovaSpellRankChecker.lua [AllowLoadGameType vanilla, tbc, c
 Modules\Skins\Addons\NovaWorldBuffs.lua [AllowLoadGameType vanilla, tbc]
 Modules\Skins\Addons\Plumber.lua [AllowLoadGameType standard]
 Modules\Skins\Addons\PremadeGroupsFilter.lua [AllowLoadGameType standard]
-Modules\Skins\Addons\RCLootCouncil.lua [AllowLoadGameType standard]
+Modules\Skins\Addons\RCLootCouncil.lua [AllowLoadGameType standard, camelot][ExcludeLoadGameType classic]
 Modules\Skins\Addons\RXPGuides.lua
 Modules\Skins\Addons\SimpleAddonManager.lua
 Modules\Skins\Addons\Simulationcraft.lua [AllowLoadGameType standard, camelot][ExcludeLoadGameType classic]
@@ -116,7 +116,7 @@ Profiles\Addons\DBM.lua
 Profiles\Addons\Details.lua
 Profiles\Addons\MPlusTimer.lua [AllowLoadGameType standard]
 Profiles\Addons\NorthernSkyRaidTools.lua [AllowLoadGameType standard]
-Profiles\Addons\PermoksAccountManager.lua [AllowLoadGameType standard]
+Profiles\Addons\PermoksAccountManager.lua [AllowLoadGameType standard, camelot][ExcludeLoadGameType classic]
 Profiles\Addons\Platynator.lua
 Profiles\Addons\Plumber.lua [AllowLoadGameType standard, camelot, mists][ExcludeLoadGameType vanilla, tbc]
 Profiles\Addons\SkironCooldownManager.lua [AllowLoadGameType standard, camelot][ExcludeLoadGameType classic]

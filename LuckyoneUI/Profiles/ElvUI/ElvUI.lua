@@ -522,8 +522,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.bags.moneyFormat = 'FULL'
 	E.db.bags.specialtyColors = false
 	E.db.bags.spinner.size = 60
-	E.db.bags.split.bag5 = true
-	E.db.bags.split.bagSpacing = 1
 	E.db.bags.upgradeIcon = false
 	E.db.bags.useBlizzardCleanupBank = false
 	E.db.bags.vendorGrays.enable = true
@@ -1652,7 +1650,23 @@ local function Setup_ElvUI(layout, partyStyle)
 		-- Main Party, the healing layout builds its own in SetupHealingParty
 		ApplyPartyShared()
 		ApplyPartyVertical()
-		E.db.unitframe.units.party.customTexts.Luckyone_Name.text_format = Private.isModern and '[luckyone:name:short-color-friendly][ ||r- >luckyone:healermana:percent<%]' or '[luckyone:name:short-classcolor][ ||r- >luckyone:healermana:percent]'
+
+		if Private.isForever then
+			E.db.unitframe.units.party.customTexts.Luckyone_Name.text_format = '[luckyone:name:short-color-friendly]'
+			E.db.unitframe.units.party.customTexts.Luckyone_Power = {
+				attachTextTo = 'Frame',
+				enable = true,
+				font = Private.Font,
+				fontOutline = Private.Outline,
+				justifyH = 'LEFT',
+				size = 14,
+				text_format = '[luckyone:power:percent-color<%]',
+				xOffset = 3,
+				yOffset = -16
+			}
+		else
+			E.db.unitframe.units.party.customTexts.Luckyone_Name.text_format = Private.isModern and '[luckyone:name:short-color-friendly][ ||r- >luckyone:healermana:percent<%]' or '[luckyone:name:short-classcolor][ ||r- >luckyone:healermana:percent]'
+		end
 
 		-- Main Raid1
 		E.db.unitframe.units.raid1.buffIndicator.size = 10

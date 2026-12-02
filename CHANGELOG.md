@@ -1,4 +1,29 @@
-﻿## Version 4.28 [18-11-2026]
+﻿## Version 4.29 [02-12-2026]
+
+**All WoW Versions:**  
+- ElvUI 16.03+ compatibility  
+- Fixed installer error related to the ElvUI update  
+- Updated BigWigs profile  
+- Updated RXPGuides skin  
+
+**Retail:**  
+- Updated BuffReminders profile  
+- Updated RCLootCouncil skin  
+- Updated SkironCooldownManager profile  
+- Updated TOC for patch 12.1.7  
+
+**Forever:**  
+- Added "Decline Group Invites" checkbox to the LFG frame  
+- Added PermoksAccountManager profile  
+- Added RCLootCouncil skin  
+- Party frames now display power percentage text by default on everyone  
+- Removed Hunter's Field Guide skin  
+- Updated DBM profile  
+- Updated DungeonJournal skin  
+- Updated Forever Trinket Menu skin  
+- Updated SkironCooldownManager profile  
+
+## Version 4.28 [18-11-2026]
 
 **All WoW Versions:**  
 - Updated Chattynator profile for the latest version (Removes the fade again)  
@@ -7,7 +32,7 @@
 **Retail:**  
 - Updated Skin for RCLootCouncil  
 
-**Forever:**
+**Forever:**  
 - Added Forever Trinket Menu skin  
 - ElvUI anchor for Shard Transfer Frame moved down some pixels  
 - Updated Attune skin  

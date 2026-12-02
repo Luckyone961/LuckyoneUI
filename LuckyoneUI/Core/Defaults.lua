@@ -196,6 +196,7 @@ Private.Defaults = {
 				fontSize = 14,
 			},
 			dataTextsTweaks = false,
+			declineInvites = false,
 			friendsList = {
 				enable = false,
 				classColor = true,
@@ -284,7 +285,6 @@ Private.Defaults = {
 			DBM = false,
 			ForeverDungeonJournal = false,
 			ForeverTrinketMenu = false,
-			HuntersFieldGuide = false,
 			KeystoneLoot = false,
 			LFGBulletinBoard = false,
 			NovaInstanceTracker = false,
