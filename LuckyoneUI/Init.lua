@@ -80,13 +80,13 @@ Private.isGamepadUI = inputTypes and inputTypes.Gamepad == inputCurrent
 Private.IsAddOnLoaded = IsAddOnLoaded
 
 -- Packager fills the TOC version from the git tag
--- Alpha tags look like 4.29-alpha1 and source keeps raw @project-version@
+-- Alpha tags look like 4.30-alpha1 and source keeps raw @project-version@
 Private.VersionString = GetAddOnMetadata(Name, 'Version')
 Private.Version = strmatch(Private.VersionString, '^[%d%.]+')
 
 -- Bump with every release, same as ElvUI does for source checkouts
 if not Private.Version then
-	Private.Version, Private.VersionString = '4.28', '4.28-git'
+	Private.Version, Private.VersionString = '4.29', '4.29-git'
 end
 
 -- Player utils

@@ -1,4 +1,4 @@
-﻿## Version 4.29 [Alpha - Not Yet Released - In Development]
+﻿## Version 4.29 [02-12-2026]
 
 **All WoW Versions:**  
 - ElvUI 16.03+ compatibility  
