@@ -1,6 +1,7 @@
 ﻿## Version 4.29 [Alpha - Not Yet Released - In Development]
 
 **All WoW Versions:**  
+- ElvUI 16.03+ compatibility  
 - Updated BigWigs profile  
 - Updated RXPGuides skin  
 
