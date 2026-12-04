@@ -1,4 +1,9 @@
-﻿## Version 4.29 [02-12-2026]
+﻿## Version 4.30 [In Development - Not Yet Released - Alpha]
+
+**RetaiL:**  
+- Error fix for Damage Meter on 12.2 PTR  
+
+## Version 4.29 [02-12-2026]
 
 **All WoW Versions:**  
 - ElvUI 16.03+ compatibility  
