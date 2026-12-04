@@ -3,6 +3,9 @@
 **RetaiL:**  
 - Error fix for Damage Meter on 12.2 PTR  
 
+**Forever:**  
+- Updated SkironCooldownManager profile  
+
 ## Version 4.29 [02-12-2026]
 
 **All WoW Versions:**  
