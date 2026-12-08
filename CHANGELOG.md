@@ -4,6 +4,7 @@
 - Error fix for Damage Meter on 12.2 PTR  
 
 **Forever:**  
+- Added pvp-flagged timer duration to player frame  
 - Updated SkironCooldownManager profile  
 
 ## Version 4.29 [02-12-2026]
