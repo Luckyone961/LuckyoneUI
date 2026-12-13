@@ -5,12 +5,12 @@ if not Private.ElvUI then
 end
 
 local next = next
+local select = select
 local unpack = unpack
 
-local ceil = math.ceil
+local abs = math.abs
 local floor = math.floor
-local min = math.min
-local sort = table.sort
+local max = math.max
 
 local hooksecurefunc = hooksecurefunc
 local InCombatLockdown = InCombatLockdown
@@ -63,11 +63,34 @@ local function HandleBar(frame, buttons, hideBorder)
 	end
 end
 
-local function SortByOffset(a, b)
-	local _, _, _, ax, ay = a:GetPoint()
-	local _, _, _, bx, by = b:GetPoint()
+local function Axis_Layout(shown, axis, size)
+	local inset, step
+	for _, button in next, shown do
+		local offset = abs((select(axis, button:GetPoint())))
+		if not inset or offset < inset then
+			inset = offset
+		end
+	end
 
-	return ax - ay < bx - by
+	for _, button in next, shown do
+		local distance = abs((select(axis, button:GetPoint()))) - inset
+		if distance > 0.5 and (not step or distance < step) then
+			step = distance
+		end
+	end
+
+	if not step then return end
+
+	local offsets, count = {}, 0
+	for _, button in next, shown do
+		local offset = select(axis, button:GetPoint())
+		local index = floor((abs(offset) - inset) / step + 0.5)
+
+		offsets[button] = (offset < 0 and -1 or 1) * (inset + index * size)
+		count = max(count, index + 1)
+	end
+
+	return offsets, count * size - 2 + inset * 2
 end
 
 local function Bar_Layout(frame, buttons)
@@ -78,55 +101,26 @@ local function Bar_Layout(frame, buttons)
 		end
 	end
 
-	local count = #shown
-	if count == 0 then return end
+	local first = shown[1]
+	if not first then return end
 
-	sort(shown, SortByOffset)
+	local size = first:GetWidth() + 2
+	local xOffsets, width = Axis_Layout(shown, 4, size)
+	local yOffsets, height = Axis_Layout(shown, 5, size)
 
-	local _, _, _, x, y = shown[1]:GetPoint()
-	local inset, step = x - y, shown[1]:GetWidth() + 2
-	local horizontal = _G.TrinketMenuDB.horizontal
-
-	for index = 1, count do
-		local button, offset = shown[index], inset + (index - 1) * step
+	for _, button in next, shown do
+		local point, relativeTo, relativePoint, x, y = button:GetPoint()
 		button:ClearAllPoints()
-
-		if horizontal then
-			button:SetPoint('LEFT', frame, 'LEFT', offset, 0)
-		else
-			button:SetPoint('TOP', frame, 'TOP', 0, -offset)
-		end
+		button:SetPoint(point, relativeTo, relativePoint, xOffsets and xOffsets[button] or x, yOffsets and yOffsets[button] or y)
 	end
 
-	local length = count * step - 2 + inset * 2
-	if horizontal then
-		frame:SetWidth(length)
-	else
-		frame:SetHeight(length)
-	end
-end
-
--- Item list, pinned list and combat list grid
-local function List_Layout(frame, columns)
-	local buttons = frame.buttons
-	local first = buttons[1]
-	if not first or not first:IsShown() then return end
-
-	local _, _, _, pad = first:GetPoint()
-	local step = first:GetWidth() + 2
-	local count = 0
-
-	for index = 1, #buttons do
-		local button = buttons[index]
-		if button:IsShown() then
-			count = index
-
-			button:ClearAllPoints()
-			button:SetPoint('TOPLEFT', frame, 'TOPLEFT', pad + (index - 1) % columns * step, -pad - floor((index - 1) / columns) * step)
-		end
+	if width then
+		frame:SetWidth(width)
 	end
 
-	frame:SetSize(min(count, columns) * step - 2 + pad * 2, ceil(count / columns) * step - 2 + pad * 2)
+	if height then
+		frame:SetHeight(height)
+	end
 end
 
 local function Update(addon)
@@ -146,7 +140,7 @@ local function Update(addon)
 		HandleBar(menu, menu.buttons, db.hideMenuBorder)
 
 		if menu:IsShown() then
-			List_Layout(menu, db.columns)
+			Bar_Layout(menu, menu.buttons)
 
 			if db.hideMenuBorder then
 				local point, anchor, relativePoint, x, y = menu:GetPoint()
@@ -161,7 +155,17 @@ local function Update(addon)
 		HandleBar(pinned, pinned.buttons, db.hideMenuBorder)
 
 		if pinned:IsShown() then
-			List_Layout(pinned, db.columns)
+			Bar_Layout(pinned, pinned.buttons)
+		end
+	end
+
+	-- Pinned gear list, one row per gear slot
+	local pinnedGear = addon.pinnedGear
+	if pinnedGear then
+		HandleBar(pinnedGear, pinnedGear.buttons, db.hideMenuBorder)
+
+		if pinnedGear:IsShown() then
+			Bar_Layout(pinnedGear, pinnedGear.buttons)
 		end
 	end
 end
@@ -173,7 +177,7 @@ local function PrepareCombatLists(addon)
 
 	for _, list in next, lists do
 		HandleBar(list, list.buttons)
-		List_Layout(list, _G.TrinketMenuDB.columns)
+		Bar_Layout(list, list.buttons)
 	end
 end
 
@@ -260,6 +264,52 @@ local function ToggleProfiles(addon)
 	window.IsSkinned = true
 end
 
+-- Settings profiles next to the options
+local function ToggleSettingsProfiles(addon)
+	local window = addon.options.settingsProfiles
+	if window.IsSkinned then return end
+
+	window:SetTemplate('Transparent')
+	S:HandleCloseButton((window:GetChildren()))
+
+	S:HandleEditBox(window.name)
+	S:HandleButton(window.new)
+
+	for _, row in next, window.rows do
+		S:HandleButton(row.use)
+		S:HandleButton(row.copy)
+		S:HandleButton(row.delete)
+	end
+
+	window.IsSkinned = true
+end
+
+-- Options search results, built on the first search
+local function ShowSearchResults(addon)
+	local results = addon.options.searchResults
+	if not results or results.IsSkinned then return end
+
+	results:SetTemplate('Transparent')
+
+	for _, row in next, results.rows do
+		row:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
+	end
+
+	results.IsSkinned = true
+end
+
+-- Link box for the author's other addons
+local function TryOmniCC(addon)
+	local box = addon.omniccBox
+	if not box or box.IsSkinned then return end
+
+	box:SetTemplate('Transparent')
+	S:HandleEditBox(box.edit)
+	S:HandleButton(box.close)
+
+	box.IsSkinned = true
+end
+
 -- Gear bar slots next to the options
 local function ToggleGearSlotPicker(addon)
 	local window = addon.gearPicker
@@ -294,6 +344,13 @@ local function Skin_Options(addon)
 		HandleButton(tab)
 	end
 
+	-- Search box on the title row
+	S:HandleEditBox(frame.search)
+
+	for _, button in next, { frame.pulseSplash, frame.omniccSplash, frame.omniccFold } do
+		S:HandleButton(button, nil, nil, nil, true)
+	end
+
 	for _, panel in next, frame.panels do
 		for _, child in next, { panel:GetChildren() } do
 			if child:IsObjectType('CheckButton') then
@@ -319,10 +376,11 @@ local function Skin_ForeverTrinketMenu()
 
 	local addon = _G.ForeverTrinketMenuEventFrame
 
-	-- Bars, item list, pinned list and combat lists
+	-- Bars, item list, pinned lists and combat lists
 	hooksecurefunc(addon, 'CreateGearBar', Update)
 	hooksecurefunc(addon, 'PrepareCombatLists', PrepareCombatLists)
 	hooksecurefunc(addon, 'RefreshPinned', Update)
+	hooksecurefunc(addon, 'RefreshPinnedGear', Update)
 	hooksecurefunc(addon, 'ShowItemMenu', Update)
 	hooksecurefunc(addon, 'UpdateLockAppearance', UpdateLockAppearance)
 	hooksecurefunc(addon, 'UpdateQueueIndicators', Update)
@@ -330,9 +388,12 @@ local function Skin_ForeverTrinketMenu()
 	-- Options
 	hooksecurefunc(addon, 'RefreshQueuePanel', RefreshQueuePanel)
 	hooksecurefunc(addon, 'ShowItemOptions', ShowItemOptions)
+	hooksecurefunc(addon, 'ShowSearchResults', ShowSearchResults)
 	hooksecurefunc(addon, 'ToggleGearSlotPicker', ToggleGearSlotPicker)
 	hooksecurefunc(addon, 'ToggleOptions', Skin_Options)
 	hooksecurefunc(addon, 'ToggleProfiles', ToggleProfiles)
+	hooksecurefunc(addon, 'ToggleSettingsProfiles', ToggleSettingsProfiles)
+	hooksecurefunc(addon, 'TryOmniCC', TryOmniCC)
 
 	UpdateLockAppearance(addon)
 end
