@@ -188,6 +188,15 @@ local function Skin_NextFrame()
 	frame.isSkinned = true
 end
 
+local function Skin_GuildToast()
+	local toast = AttuneGuildToast
+	if not toast then return end
+
+	toast:SetTemplate('Transparent')
+	S:HandleButton(AttuneGuildSendButton)
+	S:HandleButton(AttuneGuildToastNoButton)
+end
+
 -- Attune builds its window on the first /attune or Broker click
 local function Skin_Attune()
 	if not Private.Addon.db.profile.skins.Attune then return end
@@ -206,6 +215,8 @@ local function Skin_Attune()
 	if E.private.skins.ace3Enable then
 		hooksecurefunc('Attune_ToggleView', Skin_ToggleView)
 	end
+
+	Skin_GuildToast()
 end
 
 S:AddCallbackForAddon('Attune', 'LuckyoneUI_Attune', Skin_Attune)
