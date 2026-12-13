@@ -116,6 +116,17 @@ local function Tab_UpdateBorder(tab)
 	tab:SetBackdropBorderColor(unpack(tab:IsEnabled() and E.media.bordercolor or E.media.rgbvaluecolor))
 end
 
+local function Toggle_UpdateBorder(button)
+	button:SetBackdropBorderColor(unpack(button:IsHighlightLocked() and E.media.rgbvaluecolor or E.media.bordercolor))
+end
+
+local function HandleToggle(button)
+	hooksecurefunc(button, 'LockHighlight', Toggle_UpdateBorder)
+	hooksecurefunc(button, 'UnlockHighlight', Toggle_UpdateBorder)
+	button:HookScript('OnLeave', Toggle_UpdateBorder)
+	Toggle_UpdateBorder(button)
+end
+
 -- DungeonJournal disables the active tab
 local function SkinTab(tab)
 	S:HandleButton(tab)
@@ -289,11 +300,39 @@ local function Results_SetHeight(results)
 	end
 end
 
+local function SkinMapPath()
+	local path = FDJ.MapPath
+	local button = path.button
+	if not button or button.IsSkinned then return end
+
+	S:HandleButton(button)
+
+	for _, control in next, { path.controls:GetChildren() } do
+		S:HandleButton(control)
+	end
+
+	-- Rewind shows its state with LockHighlight
+	HandleToggle(path.backButton)
+end
+
+-- Floating dungeon map
+local function SkinSmallMap()
+	local small = ForeverDungeonJournalSmallMap
+	if not small or small.IsSkinned then return end
+
+	small:SetTemplate('Transparent')
+	small.bar.bg:Hide()
+	S:HandleCloseButton((small.bar:GetChildren()))
+
+	small.IsSkinned = true
+end
+
 -- Floor buttons of multi level dungeons and the boss icon size control
 local function Map_Render()
 	local frame = ForeverDungeonJournalFrame
+	local mapPanel = frame.dungeonMapPanel
 
-	local sizer = frame.dungeonMapPanel.fdjBossSizer
+	local sizer = mapPanel.fdjBossSizer
 	if sizer and not sizer.IsSkinned then
 		sizer:SetTemplate('Transparent')
 		S:HandleButton(sizer.minus)
@@ -302,13 +341,18 @@ local function Map_Render()
 		sizer.IsSkinned = true
 	end
 
-	local questToggle = frame.dungeonMapPanel.fdjQuestToggle
-	if questToggle and not questToggle.IsSkinned then
-		questToggle:SetTemplate('Transparent')
-		S:HandleCheckBox(questToggle.check)
+	-- Hide quests and Disable Live Position
+	for _, toggle in next, { mapPanel.fdjQuestToggle, mapPanel.fdjLiveToggle } do
+		if not toggle.IsSkinned then
+			toggle:SetTemplate('Transparent')
+			S:HandleCheckBox(toggle.check)
 
-		questToggle.IsSkinned = true
+			toggle.IsSkinned = true
+		end
 	end
+
+	SkinMapPath()
+	SkinSmallMap()
 
 	local groups = frame.dungeonMapGroups
 	if groups then
@@ -535,10 +579,6 @@ local function RunLogDetail_SetHeight(detail)
 	end
 end
 
-local function Toggle_UpdateBorder(button)
-	button:SetBackdropBorderColor(unpack(button:IsHighlightLocked() and E.media.rgbvaluecolor or E.media.bordercolor))
-end
-
 -- Character Logs window
 local function Skin_RunLogWindow()
 	local window = ForeverDungeonJournalRunLog
@@ -551,11 +591,7 @@ local function Skin_RunLogWindow()
 
 	for _, button in next, { window.bestButton, window.statsButton } do
 		S:HandleButton(button)
-
-		hooksecurefunc(button, 'LockHighlight', Toggle_UpdateBorder)
-		hooksecurefunc(button, 'UnlockHighlight', Toggle_UpdateBorder)
-		button:HookScript('OnLeave', Toggle_UpdateBorder)
-		Toggle_UpdateBorder(button)
+		HandleToggle(button)
 	end
 
 	hooksecurefunc(window.list, 'SetHeight', RunLogList_SetHeight)
@@ -733,13 +769,18 @@ local function Skin_SettingsPanel()
 	panel.IsSkinned = true
 end
 
--- Dungeon map on the world map, the toggle switches back to the world map
+-- Dungeon map on the world map, the toggle switches back to the world map and the map icon to the floating map
 -- Scarlet Monastery adds wing buttons, the current wing is disabled
 local function Skin_WorldMapButtons()
 	local toggle = ForeverDungeonJournalWorldMapToggle
 	if not toggle then return end
 
 	S:HandleButton(toggle)
+
+	local small = ForeverDungeonJournalSmallMapButton
+	if small and not small.IsSkinned then
+		SkinBackdropButton(small)
+	end
 
 	for _, button in next, { WorldMapFrame:GetChildren() } do
 		if button.fdjWing and not button.IsSkinned then
@@ -754,11 +795,11 @@ local function Text_SetTextColor(text, r, g, b)
 	end
 end
 
--- The "You will also receive" header, the dark red "Requires:" line and the extra objective line
--- are created on demand, so is the note image with its caption
+-- The "You will also receive" header, the dark red "Requires:" line, the extra objective line and the
+-- alternate spawn line are created on demand, so is the note image with its caption
 local function QuestDetail_SetHeight()
 	local frame = ForeverDungeonJournalFrame
-	for _, text in next, { frame.questAlsoReceiveHeader, frame.questStartRequiresText, frame.questObjectiveMoreText } do
+	for _, text in next, { frame.questAlsoReceiveHeader, frame.questStartRequiresText, frame.questObjectiveMoreText, frame.questAltSpawnText } do
 		text:SetTextColor(1, 1, 1)
 	end
 
@@ -768,10 +809,10 @@ local function QuestDetail_SetHeight()
 	end
 end
 
--- Show on Map under the objective and its extra line, Turn in: Dungeon, created on demand
+-- Show on Map under the objective, its extra line and the alternate spawn, Turn in: Dungeon, created on demand
 local function QuestDetail_Buttons()
 	local frame = ForeverDungeonJournalFrame
-	for _, button in next, { frame.questObjectiveMapButton, frame.questObjectiveMoreButton, frame.questGuideButton, frame.questSummonButton } do
+	for _, button in next, { frame.questObjectiveMapButton, frame.questObjectiveMoreButton, frame.questGuideButton, frame.questSummonButton, frame.questAltMapButton } do
 		S:HandleButton(button)
 	end
 
@@ -842,6 +883,116 @@ local function RepPills_Layout()
 	end
 end
 
+-- Boss list
+local function BossJump_OnClick()
+	local _, menu = FDJ.BossJumpParts()
+	if not menu then return end
+
+	if not menu.IsSkinned then
+		menu:SetTemplate('Transparent')
+		menu.IsSkinned = true
+	end
+
+	for _, row in next, menu.rows do
+		row:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
+	end
+end
+
+-- Jump to boss arrow
+local function BossJump_Update()
+	local arrow = FDJ.BossJumpParts()
+	if arrow and not arrow.IsSkinned then
+		S:HandleNextPrevButton(arrow, 'down', nil, true, nil, nil, 18)
+		arrow:HookScript('OnClick', BossJump_OnClick)
+	end
+end
+
+-- Raids page
+local function Skin_RaidsPanel()
+	local panel = ForeverDungeonJournalRaidsPanel
+	if not panel then return end
+
+	for _, card in next, { panel.cards:GetChildren() } do
+		if not card.IsSkinned then
+			SkinCard(card)
+		end
+	end
+
+	local funny = panel.funny
+	if funny and not funny.IsSkinned then
+		S:HandleScrollBar(funny.scroll.ScrollBar)
+		funny.IsSkinned = true
+	end
+
+	local legend = panel.legend
+	if legend and not legend.IsSkinned then
+		S:HandleButton(legend.back)
+		legend.IsSkinned = true
+	end
+end
+
+-- Reputation rewards panel on raid pages
+local function RepTab_OnClick()
+	for _, panel in next, { ForeverDungeonJournalFrame.dungeonMapPanel:GetParent():GetChildren() } do
+		if panel.host and not panel.IsSkinned then
+			SkinPanel(panel)
+			panel.IsSkinned = true
+		end
+	end
+end
+
+-- Reputation tab next to the Map tab
+local function RaidTabs_Update()
+	for _, button in next, { ForeverDungeonJournalFrame.bossesTab:GetParent():GetChildren() } do
+		if button.fdjIconBorder and not button.IsSkinned then
+			S:HandleButton(button)
+			button:HookScript('OnClick', RepTab_OnClick)
+		end
+	end
+end
+
+-- Contents of the crate reward, built on its first click
+local function RealsRow_OnClick()
+	local popup = ForeverDungeonJournalCrateContents
+	if not popup or popup.IsSkinned then return end
+
+	popup:SetTemplate('Transparent')
+	S:HandleCloseButton(popup.close)
+
+	for _, line in next, popup.lines do
+		line.hl:SetColorTexture(1, 1, 1, 0.25)
+	end
+
+	popup.IsSkinned = true
+end
+
+-- Undermine Real rewards
+local function RealsContent_SetHeight(content)
+	for _, row in next, { content:GetChildren() } do
+		if not row.IsSkinned then
+			SkinItemButton(row)
+			row:HookScript('OnClick', RealsRow_OnClick)
+		end
+	end
+end
+
+-- Undermine Reals page, built on its first open
+local function Skin_RealsPanel()
+	local panel = ForeverDungeonJournalRealsPanel
+	if not panel or panel.IsSkinned then return end
+
+	-- Track shows its state by its text color only
+	SkinBackdropButton(panel.compact)
+	SkinBackdropButton(panel.track)
+	S:HandleCheckBox(panel.mine)
+	S:HandleScrollBar(panel.scroll.ScrollBar)
+
+	hooksecurefunc(panel.content, 'SetHeight', RealsContent_SetHeight)
+	RealsContent_SetHeight(panel.content)
+
+	panel.IsSkinned = true
+end
+
 local function Skin_Frame()
 	local frame = ForeverDungeonJournalFrame
 	if not frame then return end
@@ -886,8 +1037,9 @@ local function Skin_Frame()
 	SkinBackdropButton(frame.homeShowAllButton)
 	hooksecurefunc(FDJ, 'ApplyHomeEditChrome', HomeEdit_ApplyChrome)
 
-	-- Loot Filter
+	-- Loot Filter, the second button sits top right on dungeon pages
 	SkinBackdropButton(frame.lootFilterButton)
+	SkinBackdropButton(frame.lootFilterPageButton)
 
 	hooksecurefunc(FDJ, 'ToggleLootFilterWindow', Skin_LootFilterWindow)
 	hooksecurefunc(FDJ, 'ShowLootFilterList', Skin_LootFilterResults)
@@ -896,11 +1048,20 @@ local function Skin_Frame()
 	-- Tier Sets
 	hooksecurefunc(FDJ, 'OpenTierPage', Skin_TierPanel)
 	hooksecurefunc(FDJ, 'UpdateDungeonArrows', TierBack_Update)
+	hooksecurefunc(FDJ, 'UpdateDungeonArrows', BossJump_Update)
 
-	-- PvP
+	-- PvP, the same rewards page also shows raid reputation rewards
 	hooksecurefunc(FDJ, 'OpenPvPPage', PvPPage_Layout)
 	hooksecurefunc(FDJ, 'SetPvPShowAll', PvPPage_Layout)
 	hooksecurefunc(FDJ, 'OpenPvPRewards', PvPRewards_Open)
+	hooksecurefunc(FDJ, 'OpenFactionRewards', PvPRewards_Open)
+
+	-- Raids and Undermine Reals
+	hooksecurefunc(FDJ, 'OpenRaidsPage', Skin_RaidsPanel)
+	hooksecurefunc(FDJ, 'OpenFunnyItems', Skin_RaidsPanel)
+	hooksecurefunc(FDJ, 'OpenLegendaries', Skin_RaidsPanel)
+	hooksecurefunc(FDJ, 'GreyRaidTabs', RaidTabs_Update)
+	hooksecurefunc(FDJ, 'OpenRealsPage', Skin_RealsPanel)
 
 	-- Favourites
 	SkinBackdropButton(frame.favouritesButton)
