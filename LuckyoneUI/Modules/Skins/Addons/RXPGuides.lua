@@ -305,8 +305,7 @@ local function SkinV2GuideWindow()
 	hooksecurefunc(guideSteps, 'SetRows', GuideSteps_SetRows)
 
 	-- Texts created with the theme font
-	ReplaceFont(window.title)
-	ReplaceFont(window.subtitle)
+	ReplaceFont(window.guideName)
 	ReplaceFont(window.footerText)
 
 	hooksecurefunc(v2, 'UpdateMenuTheme', V2_UpdateMenuTheme)
