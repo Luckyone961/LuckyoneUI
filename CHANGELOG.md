@@ -1,11 +1,20 @@
 ﻿## Version 4.30 [In Development - Not Yet Released - Alpha]
 
+**All WoW Versions:**  
+- Updated BugSack skin  
+- Updated RXPGuides skin  
+
 **RetaiL:**  
 - Error fix for Damage Meter on 12.2 PTR  
+- Updated BigWigs skin  
 
 **Forever:**  
 - Added pvp-flagged timer duration to player frame  
+- Updated Attune skin  
+- Updated DungeonJournal skin  
+- Updated Forever Trinket Menu skin  
 - Updated SkironCooldownManager profile  
+- Updated WhatsTraining skin  
 
 ## Version 4.29 [02-12-2026]
 
