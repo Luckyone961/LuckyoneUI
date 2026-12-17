@@ -276,6 +276,7 @@ Private.Defaults = {
 			quickSignup = false,
 		},
 		skins = {
+			AccountPlayed = false,
 			AllTheThings = false,
 			AtlasLoot = false,
 			Attune = false,

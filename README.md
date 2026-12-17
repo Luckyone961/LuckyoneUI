@@ -38,7 +38,7 @@
 • Copy chat frame tweaks. Custom font and size, set with sliders or a resize button.  
 
 ### **ElvUI skins**  
-• Addons: AllTheThings, AtlasLoot, Attune, Auctionator, BigWigs, BugSack  
+• Addons: Account Played, AllTheThings, AtlasLoot, Attune, Auctionator, BigWigs, BugSack  
 • Addons: Deadly Boss Mods, DungeonJournal, Forever Trinket Menu, KeystoneLoot, LFG Bulletin Board, Nova Instance Tracker  
 • Addons: Nova Spell Rank Checker, Nova World Buffs, Plumber, Premade Groups Filter  
 • Addons: RCLootCouncil, RXPGuides, Simple Addon Manager, Simulationcraft  

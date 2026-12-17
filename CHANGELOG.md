@@ -9,6 +9,7 @@
 - Updated BigWigs skin  
 
 **Forever:**  
+- Added skin for Account Played  
 - Added pvp-flagged timer duration to player frame  
 - Updated Attune skin  
 - Updated DungeonJournal skin  
