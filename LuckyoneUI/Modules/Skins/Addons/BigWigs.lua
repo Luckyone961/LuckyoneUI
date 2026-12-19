@@ -29,8 +29,10 @@ local function BigWigs_FrameCreated(_, bar, name)
 	bar:Point('TOPRIGHT', dialog, 'BOTTOMRIGHT', -E.Border, -(E.Border * 2 + E.Spacing))
 	bar:Height(15)
 
-	bar.text:FontTemplate()
-	bar.text:Point('CENTER', 0, 1)
+	local text = bar.text
+	local point, relativeTo, relativePoint, x = text:GetPoint()
+	text:FontTemplate()
+	text:Point(point, relativeTo, relativePoint, x, 1)
 end
 
 local function SkinCells(scrollChild)

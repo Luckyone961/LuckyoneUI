@@ -1249,7 +1249,7 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.player.debuffs.perrow = Private.isModern and 4 or 12
 	E.db.unitframe.units.player.disableMouseoverGlow = true
 	E.db.unitframe.units.player.healPrediction.absorbStyle = Private.isModern and 'REVERSED' or 'WRAPPED'
-	E.db.unitframe.units.player.health.text_format = ''
+	E.db.unitframe.units.player.health.text_format =  Private.isForever and '[pvptimer]' or ''
 	E.db.unitframe.units.player.height = (scaled and 53) or 54
 	E.db.unitframe.units.player.partyIndicator.enable = false
 	E.db.unitframe.units.player.power.attachTextTo = 'Power'

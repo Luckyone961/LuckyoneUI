@@ -217,23 +217,34 @@ local function Dropdown_OpenMenu(dropdown)
 	end
 end
 
-local contextWatcher
+local Skin_RecipeSources
+
+local contextWatcher, contextMenuSkinned
 local specialFrames = 0
-local function FindContextMenu()
+local function FindSpecialFrames()
 	for i = specialFrames + 1, #UISpecialFrames do
 		local name = UISpecialFrames[i]
-		local menu = type(name) == 'string' and strfind(name, '^WhatsTrainingMenu') and _G[name]
-		if menu and menu.contextMenu then
-			SkinMenu(menu)
-			contextWatcher:UnregisterAllEvents()
+		if name == 'WhatsTrainingRecipeSources' then
+			Skin_RecipeSources(_G[name])
+		elseif type(name) == 'string' and strfind(name, '^WhatsTrainingMenu') then
+			local menu = _G[name]
+			if menu and menu.contextMenu then
+				SkinMenu(menu)
+				contextMenuSkinned = true
+			end
 		end
 	end
 
 	specialFrames = #UISpecialFrames
+
+	-- Vanilla and TBC use the game's context menu
+	if WhatsTrainingRecipeSources and (contextMenuSkinned or not Private.isForever) then
+		contextWatcher:UnregisterAllEvents()
+	end
 end
 
 local function ContextWatcher_OnEvent()
-	RunNextFrame(FindContextMenu)
+	RunNextFrame(FindSpecialFrames)
 end
 
 -- Forever: overlay on the PlayerSpellsFrame, the page keeps the WhatsTraining parchment like the Spellbook
@@ -399,6 +410,54 @@ local function CraftingList_Update(scrollBox)
 	scrollBox:ForEachFrame(SkinCraftingRow)
 end
 
+-- Map preview
+local function SourcesMapButton_OnClick()
+	for _, pane in next, { WhatsTrainingRecipeSources:GetChildren() } do
+		if pane.view and pane.marks and not pane.isSkinned then
+			pane:SetTemplate('Transparent')
+			pane.isSkinned = true
+		end
+	end
+end
+
+local function SkinSourcesRow(row)
+	if row.isSkinned then return end
+
+	if row.mapButton then
+		row.mapButton:HookScript('OnClick', SourcesMapButton_OnClick)
+	end
+
+	SkinCraftingRow(row)
+end
+
+local function SourcesList_Update(scrollBox)
+	scrollBox:ForEachFrame(SkinSourcesRow)
+end
+
+function Skin_RecipeSources(popup)
+	if popup.isSkinned then return end
+
+	local icon = popup.icon
+	local iconTexture = icon:GetTexture()
+	S:HandleFrame(popup)
+	icon:SetTexture(iconTexture)
+	S:HandleIcon(icon, true)
+
+	S:HandleCloseButton(WhatsTrainingRecipeSourcesClose)
+	S:HandleButton(popup.close)
+
+	for _, child in next, { popup:GetChildren() } do
+		if child.Track then
+			S:HandleTrimScrollBar(child)
+		end
+	end
+
+	hooksecurefunc(popup.scroll, 'Update', SourcesList_Update)
+	SourcesList_Update(popup.scroll)
+
+	popup.isSkinned = true
+end
+
 local function Skin_Crafting()
 	local page = WhatsTrainingCraftingPage
 	if not page or page.isSkinned then return end
@@ -455,7 +514,7 @@ local function Skin_WhatsTraining()
 
 	local blizzard = E.private.skins.blizzard
 	if blizzard.enable and blizzard.tooltip then
-		for _, tooltip in next, { WhatsTrainingTooltip, WhatsTrainingCompareTooltip, WhatsTrainingForeverTooltip, WhatsTrainingTrainerTooltip } do
+		for _, tooltip in next, { WhatsTrainingTooltip, WhatsTrainingCompareTooltip, WhatsTrainingTrainerTooltip } do
 			TT:SetStyle(tooltip)
 		end
 	end
@@ -475,15 +534,14 @@ local function Skin_WhatsTraining()
 		if broker then
 			hooksecurefunc(broker, 'OnClick', Skin_FloatingFrame)
 		end
-
-		-- Row, header and tab context menu
-		specialFrames = #UISpecialFrames
-		contextWatcher = CreateFrame('Frame')
-		contextWatcher:RegisterEvent('GLOBAL_MOUSE_UP')
-		contextWatcher:SetScript('OnEvent', ContextWatcher_OnEvent)
 	else
 		SpellBookFrame:HookScript('OnShow', Skin_Legacy)
 	end
+
+	specialFrames = #UISpecialFrames
+	contextWatcher = CreateFrame('Frame')
+	contextWatcher:RegisterEvent('GLOBAL_MOUSE_UP')
+	contextWatcher:SetScript('OnEvent', ContextWatcher_OnEvent)
 
 	-- The window is created on its first open, Vanilla and TBC have it since WhatsTraining 11.0.0-beta26
 	if SlashCmdList.WHATSTRAINING then

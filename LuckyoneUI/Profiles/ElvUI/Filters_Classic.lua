@@ -107,6 +107,7 @@ function Private:Setup_Filters(installer)
 	}
 	aurawatch['PRIEST'][401877] = { -- Prayer of Mending
 		['enabled'] = true,
+		['includeIDs'] = { 1240848, 1240849 },
 		['color'] = { r = 0, g = 0, b = 0.9 },
 		['point'] = 'TOPLEFT',
 		['yOffset'] = 1,

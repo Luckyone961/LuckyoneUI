@@ -12,7 +12,7 @@
 ## Title: |cff4beb2cLuckyoneUI|r |cff67f100TBC|r [AllowLoadGameType tbc]
 ## Title: |cff4beb2cLuckyoneUI|r |cffe6cc80Forever|r [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 
-## X-Required-ElvUI: 16.03
+## X-Required-ElvUI: 16.04
 ## X-Curse-Project-ID: 363472
 ## X-Wago-ID: Rn6VLGdB
 
@@ -83,6 +83,7 @@ Modules\Misc\FriendsList.lua
 Modules\Misc\MailboxFavorites.lua
 Modules\Misc\Misc.lua
 Modules\Misc\ObjectiveTracker.lua [AllowLoadGameType standard, camelot][ExcludeLoadGameType classic]
+Modules\Skins\Addons\AccountPlayed.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\Skins\Addons\AllTheThings.lua
 Modules\Skins\Addons\AtlasLoot.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\Skins\Addons\Attune.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]

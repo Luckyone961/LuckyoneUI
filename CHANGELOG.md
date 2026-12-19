@@ -1,4 +1,23 @@
-﻿## Version 4.29 [02-12-2026]
+﻿## Version 4.30 [19-12-2026]
+
+**All WoW Versions:**  
+- Updated BugSack skin  
+- Updated RXPGuides skin  
+
+**Retail:**  
+- Error fix for Damage Meter on 12.2 PTR  
+- Updated BigWigs skin  
+
+**Forever:**  
+- Added skin for Account Played  
+- Added pvp-flagged timer duration to player frame  
+- Updated Attune skin  
+- Updated DungeonJournal skin  
+- Updated Forever Trinket Menu skin  
+- Updated SkironCooldownManager profile  
+- Updated WhatsTraining skin  
+
+## Version 4.29 [02-12-2026]
 
 **All WoW Versions:**  
 - ElvUI 16.03+ compatibility  

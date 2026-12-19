@@ -36,6 +36,7 @@ local DAMAGE_METER_SPELL_ENTRY_UNIT = DAMAGE_METER_SPELL_ENTRY_UNIT
 local E = unpack(ElvUI)
 
 local MeterType = Enum.DamageMeterType
+local SecretTag = Enum.SecretTag
 
 local TypePerSecondPrimary = {
 	[MeterType.Dps] = true,
@@ -477,7 +478,8 @@ end
 local function UpdateBarStatus(bar, entry, maxAmount, fullBar)
 	local status = bar.status
 
-	if fullBar then
+	-- 12.2.0 status bars only take tagged secrets, damage meter amounts carry no tag
+	if fullBar or (SecretTag and (issecretvalue(maxAmount) or issecretvalue(entry.totalAmount))) then
 		status:SetMinMaxValues(0, 1)
 		status:SetValue(1)
 	else
