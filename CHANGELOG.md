@@ -4,7 +4,7 @@
 - Updated BugSack skin  
 - Updated RXPGuides skin  
 
-**RetaiL:**  
+**Retail:**  
 - Error fix for Damage Meter on 12.2 PTR  
 - Updated BigWigs skin  
 
