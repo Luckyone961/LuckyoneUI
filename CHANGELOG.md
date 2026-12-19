@@ -1,4 +1,4 @@
-﻿## Version 4.30 [In Development - Not Yet Released - Alpha]
+﻿## Version 4.30 [19-12-2026]
 
 **All WoW Versions:**  
 - Updated BugSack skin  
