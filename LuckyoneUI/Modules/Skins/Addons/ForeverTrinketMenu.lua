@@ -235,10 +235,10 @@ local function ShowItemOptions(addon)
 	window:SetTemplate('Transparent')
 	S:HandleCloseButton((window:GetChildren()))
 
-	S:HandleCheckBox(window.priority)
-	S:HandleCheckBox(window.keep)
-	window.priority:Size(26)
-	window.keep:Size(26)
+	for _, check in next, { window.priority, window.keep, window.idle } do
+		S:HandleCheckBox(check)
+		check:Size(26)
+	end
 
 	S:HandleEditBox(window.delay)
 
@@ -279,6 +279,28 @@ local function ToggleSettingsProfiles(addon)
 		S:HandleButton(row.use)
 		S:HandleButton(row.copy)
 		S:HandleButton(row.delete)
+	end
+
+	window.IsSkinned = true
+end
+
+-- Item keys next to the options
+local function ToggleItemKeys(addon)
+	local window = addon.options.itemKeys
+	if window.IsSkinned then return end
+
+	window:SetTemplate('Transparent')
+	S:HandleCloseButton((window:GetChildren()))
+
+	for _, row in next, window.rows do
+		local icon = row.icon
+		icon:SetTemplate()
+		icon.back:Hide()
+		icon.texture:SetInside()
+		icon.texture:SetTexCoords()
+
+		S:HandleButton(row.slot)
+		S:HandleButton(row.key)
 	end
 
 	window.IsSkinned = true
@@ -390,6 +412,7 @@ local function Skin_ForeverTrinketMenu()
 	hooksecurefunc(addon, 'ShowItemOptions', ShowItemOptions)
 	hooksecurefunc(addon, 'ShowSearchResults', ShowSearchResults)
 	hooksecurefunc(addon, 'ToggleGearSlotPicker', ToggleGearSlotPicker)
+	hooksecurefunc(addon, 'ToggleItemKeys', ToggleItemKeys)
 	hooksecurefunc(addon, 'ToggleOptions', Skin_Options)
 	hooksecurefunc(addon, 'ToggleProfiles', ToggleProfiles)
 	hooksecurefunc(addon, 'ToggleSettingsProfiles', ToggleSettingsProfiles)

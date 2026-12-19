@@ -264,8 +264,10 @@ local function PvPRewards_Open()
 	local page = ForeverDungeonJournalPvPRewardsPage
 	if not page or page.IsSkinned then return end
 
-	SkinBackdropButton(page.compact)
-	SkinBackdropButton(page.quests)
+	-- The quest link shows on raid reputation pages
+	for _, button in next, { page.compact, page.quests, page.questLink } do
+		SkinBackdropButton(button)
+	end
 
 	local classes = page.classMenu
 	S:HandleButton(classes)
@@ -306,6 +308,7 @@ local function SkinMapPath()
 	if not button or button.IsSkinned then return end
 
 	S:HandleButton(button)
+	S:HandleButton(path.altButton)
 
 	for _, control in next, { path.controls:GetChildren() } do
 		S:HandleButton(control)
@@ -341,8 +344,8 @@ local function Map_Render()
 		sizer.IsSkinned = true
 	end
 
-	-- Hide quests and Disable Live Position
-	for _, toggle in next, { mapPanel.fdjQuestToggle, mapPanel.fdjLiveToggle } do
+	-- Hide quests, Hide kill marks and Disable Live Position
+	for _, toggle in next, { mapPanel.fdjQuestToggle, mapPanel.fdjKillToggle, mapPanel.fdjLiveToggle } do
 		if not toggle.IsSkinned then
 			toggle:SetTemplate('Transparent')
 			S:HandleCheckBox(toggle.check)
@@ -379,7 +382,30 @@ local function Map_Render()
 	end
 end
 
--- Drop-down options (armor types, resistances, spell schools)
+-- Last Boss Skip Run popup, built on the first click
+local function SkipRun_OnClick()
+	for _, popup in next, { ForeverDungeonJournalFrame:GetChildren() } do
+		if popup.videoLabel and not popup.IsSkinned then
+			popup:SetTemplate()
+			S:HandleEditBox(popup.link)
+			S:HandleButton(popup.close)
+
+			popup.IsSkinned = true
+		end
+	end
+end
+
+-- Unnamed button on the Upper Blackrock Spire map, the only one Map_Render leaves unskinned
+local function SkipRun_Render()
+	for _, button in next, { ForeverDungeonJournalFrame.dungeonMapPanel:GetChildren() } do
+		if button:IsObjectType('Button') and not button.IsSkinned then
+			S:HandleButton(button)
+			button:HookScript('OnClick', SkipRun_OnClick)
+		end
+	end
+end
+
+-- Drop-down options (armor types, resistances, spell schools, weapon skills)
 local function SkinMenuOption(option)
 	option:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
 	option.box:SetTexture()
@@ -439,13 +465,12 @@ local function Skin_LootFilterWindow(frame)
 
 	window.armor.slotMenu:SetTemplate('Transparent')
 
-	-- Spell school drop-down
-	local schools = window.schoolArrow
-	if schools then
-		S:HandleNextPrevButton(schools, 'down', nil, true, nil, nil, 18)
-		schools.menu:SetTemplate('Transparent')
+	-- Spell school and weapon skill drop-downs
+	for _, arrow in next, { window.schoolArrow, window.wskillArrow } do
+		S:HandleNextPrevButton(arrow, 'down', nil, true, nil, nil, 18)
+		arrow.menu:SetTemplate('Transparent')
 
-		for _, option in next, schools.options do
+		for _, option in next, arrow.options do
 			SkinMenuOption(option)
 		end
 	end
@@ -489,10 +514,11 @@ local function Skin_TierPanel()
 	local panel = ForeverDungeonJournalTierPanel
 	if not panel then return end
 
-	-- Tier 0.5 quest chain, placed after the page opens
-	local chain = panel.fdjT05
-	if chain and not chain.IsSkinned then
-		SkinBackdropButton(chain)
+	-- Tier 0.5 quest chain and Tier 1 quests, placed after the page opens
+	for _, button in next, { panel.fdjT05, panel.fdjT1Q } do
+		if not button.IsSkinned then
+			SkinBackdropButton(button)
+		end
 	end
 
 	if panel.IsSkinned then return end
@@ -533,6 +559,7 @@ local function Skin_FavouritesWindow(frame)
 
 	S:HandlePortraitFrame(window)
 	window.fdjStarBackground:Hide()
+	S:HandleEditBox(window.fdjSearch)
 	S:HandleScrollBar(window.fdjScroll.ScrollBar)
 
 	hooksecurefunc(window.fdjContent, 'SetHeight', FavouritesContent_SetHeight)
@@ -945,7 +972,7 @@ end
 local function RaidTabs_Update()
 	for _, button in next, { ForeverDungeonJournalFrame.bossesTab:GetParent():GetChildren() } do
 		if button.fdjIconBorder and not button.IsSkinned then
-			S:HandleButton(button)
+			SkinTab(button)
 			button:HookScript('OnClick', RepTab_OnClick)
 		end
 	end
@@ -1172,6 +1199,7 @@ local function Skin_Frame()
 	frame.dungeonMapPanel:SetTemplate()
 	frame.dungeonMapCanvas:SetBackdrop()
 	hooksecurefunc(FDJ, 'RenderCustomDungeonMap', Map_Render)
+	hooksecurefunc(FDJ, 'RenderCustomDungeonMap', SkipRun_Render)
 	hooksecurefunc(FDJ, 'RefreshWorldMapOverlay', Skin_WorldMapButtons)
 
 	-- Route Guide

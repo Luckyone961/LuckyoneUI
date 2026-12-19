@@ -514,7 +514,7 @@ local function Skin_WhatsTraining()
 
 	local blizzard = E.private.skins.blizzard
 	if blizzard.enable and blizzard.tooltip then
-		for _, tooltip in next, { WhatsTrainingTooltip, WhatsTrainingCompareTooltip, WhatsTrainingForeverTooltip, WhatsTrainingTrainerTooltip } do
+		for _, tooltip in next, { WhatsTrainingTooltip, WhatsTrainingCompareTooltip, WhatsTrainingTrainerTooltip } do
 			TT:SetStyle(tooltip)
 		end
 	end
