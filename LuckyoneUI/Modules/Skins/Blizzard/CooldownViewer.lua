@@ -55,8 +55,13 @@ local function Skin_CooldownViewer()
 	-- ElvUI's own skin already covers the settings frame and both layout dialogs
 	if E.private.skins.blizzard.enable and E.private.skins.blizzard.cooldownManager then return end
 
-	local skin = S:GetSkin('Blizzard_CooldownViewer')
-	skin.data:HookSettings(_G.CooldownViewerSettings)
+	-- ElvUI 16.04 and older have no GetSkin - the settings helper sits on S there
+	if S.GetSkin then
+		S:GetSkin('Blizzard_CooldownViewer').data:HookSettings(_G.CooldownViewerSettings)
+	else
+		S:CooldownManager_HandleSettings(_G.CooldownViewerSettings)
+	end
+
 	SkinLayoutDialog(layoutDialog)
 	SkinLayoutDialog(importDialog)
 	S:HandleEditBox(importDialog.ImportBox)
