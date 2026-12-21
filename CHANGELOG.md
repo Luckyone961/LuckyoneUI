@@ -1,4 +1,9 @@
-﻿## Version 4.30 [19-12-2026]
+﻿## Version 4.31 [In Development - Not Yet Released - Alpha]
+
+**Forever:**  
+- Updated SkironCooldownManager profile  
+
+## Version 4.30 [19-12-2026]
 
 **All WoW Versions:**  
 - Updated BugSack skin  
