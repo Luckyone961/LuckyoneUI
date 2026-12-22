@@ -28,7 +28,7 @@ function Private:Setup_Filters(installer)
 		DRUID = { 21849, 467, 1126, 8936, 408120, 774, 29166 },
 		PALADIN = { 19740, 25894, 1044, 25782, 6940, 19746, 1022, 19742, 19977, 465 },
 		PRIEST = { 6346, 139, 27683, 1243, 10060, 402004, 17, 27681, 14752, 401877, 21562, 976 },
-		SHAMAN = { 8072, 25909, 10596, 8182, 29203, 8185, 16237, 16191, 5677, 5672 },
+		SHAMAN = { 8072, 25909, 10596, 8182, 29203, 8185, 16237, 16191, 5677, 5672, 408521 },
 		-- Others
 		MAGE = { 1008, 604, 1459, 23028, 130, 400735 },
 		WARLOCK = { 2970, 6512, 11743, 5697 },
@@ -162,6 +162,7 @@ function Private:Setup_Filters(installer)
 	aurawatch['SHAMAN'][16191]['style'] = 'texturedIcon' -- Mana Tide Totem
 	aurawatch['SHAMAN'][5677]['style'] = 'texturedIcon' -- Mana Spring Totem
 	aurawatch['SHAMAN'][5672]['style'] = 'texturedIcon' -- Healing Stream Totem
+	aurawatch['SHAMAN'][408521]['style'] = 'texturedIcon' -- Riptide
 
 	-- Mage
 	aurawatch['MAGE'][1008]['style'] = 'texturedIcon' -- Amplify Magic
