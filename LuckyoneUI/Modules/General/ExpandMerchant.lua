@@ -1,7 +1,6 @@
 local _, Private = ...
 
 local floor = math.floor
-local strfind = string.find
 
 local CreateFrame = CreateFrame
 local hooksecurefunc = hooksecurefunc
@@ -33,43 +32,20 @@ local function LayoutItems(count)
 	end
 end
 
-local function GetAnchor(frame, anchor, keyword)
-	for i = 1, frame:GetNumPoints() do
-		local point, relativeTo, relativePoint, x, y = frame:GetPoint(i)
-		if relativeTo == anchor and relativePoint and (not keyword or strfind(relativePoint, keyword)) then
-			return point, relativePoint, x, y
-		end
-	end
-end
-
-local function SetAnchor(frame, anchor, point, relativePoint, x, y)
-	frame:ClearAllPoints()
-	frame:SetPoint(point, anchor, relativePoint, x, y)
-end
-
-local function LayoutPageButtons(grown)
-	local MerchantFrame = _G.MerchantFrame
+local function LayoutNextPageButton(grown)
 	local nextPage = _G.MerchantNextPageButton
-	local prevPage = _G.MerchantPrevPageButton
-	if not (MerchantFrame and nextPage and prevPage) then return end
+	if not nextPage then return end
 
-	local point, relativePoint, x, y = GetAnchor(nextPage, MerchantFrame, 'RIGHT')
+	local point, relativeTo, relativePoint, x, y = nextPage:GetPoint()
+	if not point then return end
 
-	if point then
-		SetAnchor(nextPage, MerchantFrame, point, relativePoint, x, y)
-
-		point, relativePoint, x, y = GetAnchor(prevPage, nextPage)
-		if point then
-			SetAnchor(prevPage, nextPage, point, relativePoint, x, y)
-		end
-
-		return
+	-- ElvUI anchors it to the centered page text, which already moves half the way
+	if relativeTo == _G.MerchantPageText then
+		grown = grown / 2
 	end
 
-	point, relativePoint, x, y = GetAnchor(nextPage, MerchantFrame, 'LEFT')
-	if point then
-		SetAnchor(nextPage, MerchantFrame, point, relativePoint, x + grown, y)
-	end
+	nextPage:ClearAllPoints()
+	nextPage:SetPoint(point, relativeTo, relativePoint, x + grown, y)
 end
 
 local sizedWidth
@@ -89,7 +65,7 @@ local function ExpandFrame()
 		border:SetWidth(border:GetWidth() + grown)
 	end
 
-	LayoutPageButtons(grown)
+	LayoutNextPageButton(grown)
 end
 
 -- Blizzard hides slot eleven and twelve here because they belong to the buyback tab
