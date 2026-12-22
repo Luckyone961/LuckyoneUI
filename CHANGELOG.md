@@ -1,6 +1,10 @@
 ﻿## Version 4.31 [In Development - Not Yet Released - Alpha]
 
+**All WoW Versions:**  
+- Fixed an issue in FasterLoot (Git ticket #36)  
+
 **Forever:**  
+- Added riptide to aura indicator setup  
 - Updated SkironCooldownManager profile  
 
 ## Version 4.30 [19-12-2026]
