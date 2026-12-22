@@ -86,8 +86,11 @@ local TypeCategories = {
 	{ name = _G.DAMAGE_METER_CATEGORY_DAMAGE, types = { MeterType.DamageDone, MeterType.Dps, MeterType.DamageTaken, MeterType.AvoidableDamageTaken, MeterType.EnemyDamageTaken } },
 	{ name = _G.DAMAGE_METER_CATEGORY_HEALING, types = { MeterType.HealingDone, MeterType.Hps } },
 	{ name = _G.DAMAGE_METER_CATEGORY_ACTIONS, types = { MeterType.Interrupts, MeterType.Dispels, MeterType.Deaths } },
-	{ name = L["Custom"], types = { DM.ThreatType } },
 }
+
+if Private.isForever then
+	tinsert(TypeCategories, { name = L["Custom"], types = { DM.ThreatType } })
+end
 
 -- The types the options offer, same set the type menu and the bookmarks build from
 DM.TypeMenuNames = {}
@@ -1405,6 +1408,11 @@ local HeaderButtons = {
 function DM:ApplyWindowSettings(window)
 	local db = DM.db
 	local wdb = db.windows[window.index]
+
+	-- Older and imported profiles can still hold Threat
+	if wdb.meterType == DM.ThreatType and not Private.isForever then
+		wdb.meterType = Private.Defaults.profile.damageMeter.windows[window.index].meterType
+	end
 
 	if window.meterType == nil then
 		window.meterType = wdb.meterType

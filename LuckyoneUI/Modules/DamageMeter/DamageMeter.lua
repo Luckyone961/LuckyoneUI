@@ -462,9 +462,11 @@ local function Initialize()
 	DM:RegisterEvent('ACTIVE_DELVE_DATA_UPDATE')
 
 	-- Threat meter
-	DM:RegisterEvent('UNIT_THREAT_LIST_UPDATE', 'UpdateThreat')
-	DM:RegisterEvent('PLAYER_TARGET_CHANGED', 'UpdateThreat')
-	DM:RegisterEvent('UNIT_TARGET', 'UpdateThreat')
+	if Private.isForever then
+		DM:RegisterEvent('UNIT_THREAT_LIST_UPDATE', 'UpdateThreat')
+		DM:RegisterEvent('PLAYER_TARGET_CHANGED', 'UpdateThreat')
+		DM:RegisterEvent('UNIT_TARGET', 'UpdateThreat')
+	end
 
 	-- Combat and group changes only touch the visibility rule
 	DM:RegisterEvent('PLAYER_REGEN_DISABLED', 'UpdateShown')
