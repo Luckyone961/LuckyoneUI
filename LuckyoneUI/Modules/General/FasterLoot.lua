@@ -2,15 +2,14 @@ local _, Private = ...
 
 local CreateFrame = CreateFrame
 local GetNumLootItems = GetNumLootItems
-local IsModifiedClick = IsModifiedClick
 local LootSlot = LootSlot
 
 local lootedSlots = 0
 
--- Both loot events only pass the autoLootDefault cvar, the auto loot key flips it
+-- Both loot events pass the auto loot state, it already accounts for the modifier key
 -- Reverse order because Blizzard clears the slots
 local function LootItems(autoLoot)
-	if autoLoot == IsModifiedClick('AUTOLOOTTOGGLE') then return end
+	if not autoLoot then return end
 
 	-- Looted slots keep their index until the loot closes
 	local numItems = GetNumLootItems()
