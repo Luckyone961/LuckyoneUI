@@ -308,7 +308,10 @@ local function SkinMapPath()
 	if not button or button.IsSkinned then return end
 
 	S:HandleButton(button)
-	S:HandleButton(path.altButton)
+
+	for _, alt in next, path.altButtons do
+		S:HandleButton(alt)
+	end
 
 	for _, control in next, { path.controls:GetChildren() } do
 		S:HandleButton(control)
@@ -822,24 +825,27 @@ local function Text_SetTextColor(text, r, g, b)
 	end
 end
 
--- The "You will also receive" header, the dark red "Requires:" line, the extra objective line and the
--- alternate spawn line are created on demand, so is the note image with its caption
+-- All of these are created on demand
 local function QuestDetail_SetHeight()
 	local frame = ForeverDungeonJournalFrame
-	for _, text in next, { frame.questAlsoReceiveHeader, frame.questStartRequiresText, frame.questObjectiveMoreText, frame.questAltSpawnText } do
+	for _, text in next, { frame.questAlsoReceiveHeader, frame.questStartRequiresText, frame.questObjectiveMoreText, frame.questAltSpawnText, frame.questRewardSpellLabel } do
 		text:SetTextColor(1, 1, 1)
 	end
 
 	local image = frame.questNoteImage
 	if image then
 		image.caption:SetTextColor(1, 1, 1)
+
+		if image.tail then
+			image.tail:SetTextColor(1, 1, 1)
+		end
 	end
 end
 
--- Show on Map under the objective, its extra line and the alternate spawn, Turn in: Dungeon, created on demand
+-- Created on demand too
 local function QuestDetail_Buttons()
 	local frame = ForeverDungeonJournalFrame
-	for _, button in next, { frame.questObjectiveMapButton, frame.questObjectiveMoreButton, frame.questGuideButton, frame.questSummonButton, frame.questAltMapButton } do
+	for _, button in next, { frame.questObjectiveMapButton, frame.questObjectiveMoreButton, frame.questGuideButton, frame.questSummonButton, frame.questAltMapButton, frame.questRewardLeadsButton } do
 		S:HandleButton(button)
 	end
 
@@ -931,6 +937,15 @@ local function BossJump_Update()
 	if arrow and not arrow.IsSkinned then
 		S:HandleNextPrevButton(arrow, 'down', nil, true, nil, nil, 18)
 		arrow:HookScript('OnClick', BossJump_OnClick)
+	end
+end
+
+local function BossSummon_Update(frame)
+	for _, button in next, { frame.selectedBossName:GetParent():GetChildren() } do
+		-- The unskinned summon link has a quest page too but no text
+		if button.questPage and button.text and not button.IsSkinned then
+			SkinBackdropButton(button)
+		end
 	end
 end
 
@@ -1135,6 +1150,7 @@ local function Skin_Frame()
 	hooksecurefunc(frame.bossContent, 'SetHeight', BossContent_SetHeight)
 	hooksecurefunc(frame.lootContent, 'SetHeight', LootContent_SetHeight)
 	hooksecurefunc(frame.lootTitle, 'Show', LootTitle_Show)
+	hooksecurefunc(FDJ, 'UpdateBossSummon', BossSummon_Update)
 	BossContent_SetHeight(frame.bossContent)
 	LootContent_SetHeight(frame.lootContent)
 
