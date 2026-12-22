@@ -369,7 +369,7 @@ local function Skin_Options(addon)
 	-- Search box on the title row
 	S:HandleEditBox(frame.search)
 
-	for _, button in next, { frame.pulseSplash, frame.omniccSplash, frame.omniccFold } do
+	for _, button in next, { frame.pulseSplash, frame.omniccSplash, frame.mogitSplash, frame.fnwbSplash, frame.omniccFold } do
 		S:HandleButton(button, nil, nil, nil, true)
 	end
 
@@ -380,6 +380,8 @@ local function Skin_Options(addon)
 
 				-- The rows are 24 apart
 				child:Size(26)
+			elseif child == frame.langDropdown then
+				S:HandleDropDownBox(child, child:GetWidth())
 			elseif child:IsObjectType('Button') then
 				HandleButton(child)
 			elseif child:IsObjectType('EditBox') then
