@@ -5,6 +5,7 @@
 
 **Forever:**  
 - Added riptide to aura indicator setup  
+- Added skin for LayerSwap  
 - Updated SkironCooldownManager profile  
 
 ## Version 4.30 [19-12-2026]

@@ -94,6 +94,7 @@ Modules\Skins\Addons\DBM.lua
 Modules\Skins\Addons\ForeverDungeonJournal.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\Skins\Addons\ForeverTrinketMenu.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\Skins\Addons\KeystoneLoot.lua [AllowLoadGameType standard]
+Modules\Skins\Addons\LayerSwap.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Modules\Skins\Addons\LFGBulletinBoard.lua [AllowLoadGameType vanilla, tbc, mists]
 Modules\Skins\Addons\NovaInstanceTracker.lua
 Modules\Skins\Addons\NovaSpellRankChecker.lua [AllowLoadGameType vanilla, tbc, camelot][ExcludeLoadGameType standard, mists]

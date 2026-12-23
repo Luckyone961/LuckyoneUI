@@ -287,6 +287,7 @@ Private.Defaults = {
 			ForeverDungeonJournal = false,
 			ForeverTrinketMenu = false,
 			KeystoneLoot = false,
+			LayerSwap = false,
 			LFGBulletinBoard = false,
 			NovaInstanceTracker = false,
 			NovaSpellRankChecker = false,
