@@ -13,10 +13,9 @@ local RunNextFrame = RunNextFrame
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
-local function SkinPanel()
-	local panel = LayerSwapPanel
-	if not panel or panel.IsSkinned then return end
+local skinned, numChildren
 
+local function SkinPanel(panel)
 	panel.bg:Hide()
 
 	-- The Panel edges option toggles their shown state
@@ -30,12 +29,28 @@ local function SkinPanel()
 	for _, button in next, { panel.lineButton, panel.swapButton, panel.hostButton } do
 		S:HandleButton(button)
 	end
+end
 
-	panel.IsSkinned = true
+-- The panel is unnamed and built on first use
+local function FindPanel()
+	if skinned then return end
+
+	-- The mini bar gets here every second, only scan after a change
+	local count = UIParent:GetNumChildren()
+	if count == numChildren then return end
+	numChildren = count
+
+	for _, child in next, { UIParent:GetChildren() } do
+		if not child:IsForbidden() and child.swapButton and child.hostButton then
+			skinned = true
+			SkinPanel(child)
+			break
+		end
+	end
 end
 
 local function HookMiniBar()
-	hooksecurefunc(LayerSwapMini, 'IsShown', SkinPanel)
+	hooksecurefunc(LayerSwapMini, 'IsShown', FindPanel)
 end
 
 local function Skin_LayerSwap()
