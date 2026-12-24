@@ -605,7 +605,15 @@ local function ConfigGroup(name, section, path)
 		end
 	end
 
-	sort(keys, function(a, b) return args[a].order < args[b].order end)
+	-- Equal orders go by name like in AceConfigDialog
+	sort(keys, function(a, b)
+		local left, right = args[a], args[b]
+		if left.order == right.order then
+			return left.name:upper() < right.name:upper()
+		end
+
+		return left.order < right.order
+	end)
 
 	for i, key in ipairs(keys) do
 		keys[i] = Toggle(section, path .. '.' .. key)
