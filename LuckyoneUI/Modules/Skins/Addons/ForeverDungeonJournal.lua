@@ -53,6 +53,8 @@ local function Row_SetBackdropColor(row, r, g, b)
 end
 
 local function SkinListRow(row)
+	row.IsSkinned = true
+
 	local r, g, b = row:GetBackdropColor()
 	SkinRowBackdrop(row)
 
@@ -64,8 +66,6 @@ local function SkinListRow(row)
 
 	Row_SetBackdropColor(row, r, g, b)
 	hooksecurefunc(row, 'SetBackdropColor', Row_SetBackdropColor)
-
-	row.IsSkinned = true
 end
 
 local function SkinGlow(glow, r, g, b)
@@ -92,6 +92,8 @@ local function SkinQuestRow(row)
 end
 
 local function SkinItemButton(button)
+	button.IsSkinned = true
+
 	SkinRowBackdrop(button)
 
 	local holder = CreateFrame('Frame', nil, button)
@@ -101,8 +103,6 @@ local function SkinItemButton(button)
 	icon:SetTexCoords()
 	icon:SetParent(holder)
 	icon:CreateBackdrop()
-
-	button.IsSkinned = true
 end
 
 local function Tab_UpdateBorder(tab)
@@ -136,9 +136,9 @@ end
 local function BossContent_SetHeight(content)
 	for _, row in next, { content:GetChildren() } do
 		if not row.IsSkinned then
+			SkinListRow(row)
 			row:Width(row:GetWidth() - 9)
 			hooksecurefunc(row, 'SetSize', BossRow_SetSize)
-			SkinListRow(row)
 		end
 	end
 end
@@ -198,14 +198,14 @@ local function FavouritesContent_SetHeight(content)
 end
 
 local function SkinCard(card)
+	card.IsSkinned = true
+
 	SkinPanel(card)
 	card.backdrop:SetInside(card, 3, 3)
 	card.innerGlow:Hide()
 
 	card:HookScript('OnEnter', S.SetModifiedBackdrop)
 	card:HookScript('OnLeave', S.SetOriginalBackdrop)
-
-	card.IsSkinned = true
 end
 
 local function HomeContent_SetHeight(content)
@@ -247,6 +247,7 @@ end
 local function PvPRewards_Open()
 	local page = ForeverDungeonJournalPvPRewardsPage
 	if not page or page.IsSkinned then return end
+	page.IsSkinned = true
 
 	for _, button in next, { page.compact, page.quests, page.questLink } do
 		SkinBackdropButton(button)
@@ -264,8 +265,6 @@ local function PvPRewards_Open()
 
 	hooksecurefunc(page.content, 'SetHeight', ItemContent_SetHeight)
 	ItemContent_SetHeight(page.content)
-
-	page.IsSkinned = true
 end
 
 local function RouteContent_SetHeight(content)
@@ -415,6 +414,7 @@ end
 local function Skin_LootFilterWindow(frame)
 	local window = frame.lootFilterWindow
 	if window.IsSkinned then return end
+	window.IsSkinned = true
 
 	window:SetTemplate()
 	S:HandleCloseButton((window:GetChildren()))
@@ -455,13 +455,12 @@ local function Skin_LootFilterWindow(frame)
 	for _, button in next, { window.toggle, window.clear, window.ok, window.show } do
 		S:HandleButton(button)
 	end
-
-	window.IsSkinned = true
 end
 
 local function Skin_LootFilterResults(frame)
 	local panel = frame.lootFilterResults
 	if panel.IsSkinned then return end
+	panel.IsSkinned = true
 
 	panel:SetTemplate()
 	S:HandleButton(panel.back)
@@ -470,8 +469,6 @@ local function Skin_LootFilterResults(frame)
 
 	hooksecurefunc(panel.content, 'SetHeight', Results_SetHeight)
 	Results_SetHeight(panel.content)
-
-	panel.IsSkinned = true
 end
 
 local function Skin_LootFilterLoading(frame)
@@ -496,6 +493,7 @@ local function Skin_TierPanel()
 	end
 
 	if panel.IsSkinned then return end
+	panel.IsSkinned = true
 
 	SkinBackdropButton(panel.compact)
 	S:HandleButton(panel.classes)
@@ -506,8 +504,6 @@ local function Skin_TierPanel()
 	end
 
 	S:HandleScrollBar(panel.scroll.ScrollBar)
-
-	panel.IsSkinned = true
 end
 
 local function TierBack_Update()
@@ -528,6 +524,7 @@ end
 local function Skin_FavouritesWindow(frame)
 	local window = frame.favouritesWindow
 	if window.IsSkinned then return end
+	window.IsSkinned = true
 
 	S:HandlePortraitFrame(window)
 	window.fdjStarBackground:Hide()
@@ -536,8 +533,6 @@ local function Skin_FavouritesWindow(frame)
 
 	hooksecurefunc(window.fdjContent, 'SetHeight', FavouritesContent_SetHeight)
 	FavouritesContent_SetHeight(window.fdjContent)
-
-	window.IsSkinned = true
 end
 
 local function RunLogList_SetHeight(list)
@@ -579,6 +574,7 @@ end
 local function Skin_RunLogWindow()
 	local window = ForeverDungeonJournalRunLog
 	if window.IsSkinned then return end
+	window.IsSkinned = true
 
 	S:HandlePortraitFrame(window)
 	S:HandleScrollBar(window.listScroll.ScrollBar)
@@ -594,8 +590,6 @@ local function Skin_RunLogWindow()
 	hooksecurefunc(window.detail, 'SetHeight', RunLogDetail_SetHeight)
 	RunLogList_SetHeight(window.list)
 	RunLogDetail_SetHeight(window.detail)
-
-	window.IsSkinned = true
 end
 
 local function Skin_FavouriteMenu()
@@ -712,6 +706,7 @@ end
 local function Skin_SettingsPanel()
 	local panel = ForeverDungeonJournalSettings
 	if panel.IsSkinned then return end
+	panel.IsSkinned = true
 
 	if panel.fdjNine then
 		panel.fdjNine:Hide()
@@ -746,8 +741,6 @@ local function Skin_SettingsPanel()
 	end
 
 	SkinSettingsRows(panel)
-
-	panel.IsSkinned = true
 end
 
 -- Scarlet Monastery adds wing buttons, the current wing is disabled
@@ -958,6 +951,7 @@ end
 local function Skin_RealsPanel()
 	local panel = ForeverDungeonJournalRealsPanel
 	if not panel or panel.IsSkinned then return end
+	panel.IsSkinned = true
 
 	SkinBackdropButton(panel.compact)
 	SkinBackdropButton(panel.track)
@@ -966,14 +960,9 @@ local function Skin_RealsPanel()
 
 	hooksecurefunc(panel.content, 'SetHeight', RealsContent_SetHeight)
 	RealsContent_SetHeight(panel.content)
-
-	panel.IsSkinned = true
 end
 
-local function Skin_Frame()
-	local frame = ForeverDungeonJournalFrame
-	if not frame then return end
-
+local function Skin_Window(frame)
 	frame:SetBackdrop()
 	frame:StripTextures()
 	frame:CreateBackdrop('Transparent')
@@ -1000,7 +989,9 @@ local function Skin_Frame()
 	local searchResults = frame.searchResultsFrame
 	searchResults:SetTemplate('Transparent')
 	hooksecurefunc(searchResults, 'SetHeight', Results_SetHeight)
+end
 
+local function Skin_HomePage(frame)
 	local home = frame.homePanel
 	home:SetBackdrop()
 	home:StripTextures()
@@ -1044,7 +1035,9 @@ local function Skin_Frame()
 
 	hooksecurefunc(frame.homeCardsContent, 'SetHeight', HomeContent_SetHeight)
 	HomeContent_SetHeight(frame.homeCardsContent)
+end
 
+local function Skin_DungeonPage(frame)
 	frame.contentPanel:SetBackdrop()
 	frame.contentParchment:Hide()
 	frame.atmosphere:Hide()
@@ -1075,7 +1068,9 @@ local function Skin_Frame()
 	hooksecurefunc(FDJ, 'UpdateBossSummon', BossSummon_Update)
 	BossContent_SetHeight(frame.bossContent)
 	LootContent_SetHeight(frame.lootContent)
+end
 
+local function Skin_QuestPage(frame)
 	SkinPanel(frame.questLeftPanel)
 	SkinPanel(frame.questRightPanel)
 	frame.questLeftParchment:Hide()
@@ -1129,7 +1124,9 @@ local function Skin_Frame()
 	hooksecurefunc(frame.questDetailContent, 'SetHeight', QuestDetail_Buttons)
 	hooksecurefunc(frame.questDetailContent, 'SetHeight', QuestDetail_Extras)
 	ItemContent_SetHeight(frame.questDetailContent)
+end
 
+local function Skin_MapPage(frame)
 	frame.dungeonMapPanel:SetTemplate()
 	frame.dungeonMapCanvas:SetBackdrop()
 	hooksecurefunc(FDJ, 'RenderCustomDungeonMap', Map_Render)
@@ -1143,7 +1140,9 @@ local function Skin_Frame()
 	S:HandleButton(frame.routeMapButton)
 	S:HandleScrollBar(frame.routeStepScroll.ScrollBar)
 	hooksecurefunc(frame.routeStepContent, 'SetHeight', RouteContent_SetHeight)
+end
 
+local function Skin_Settings()
 	hooksecurefunc(FDJ, 'ToggleSettingsPanel', Skin_SettingsPanel)
 	hooksecurefunc(FDJ, 'OpenSettingsAt', Skin_SettingsPanel)
 	hooksecurefunc(FDJ, 'OpenExportTab', Skin_SettingsPanel)
@@ -1154,17 +1153,29 @@ local function Skin_Frame()
 			S:HandleButton(button)
 		end
 	end
+end
 
+local function Skin_Tooltips()
 	local blizzard = E.private.skins.blizzard
-	if blizzard.enable and blizzard.tooltip then
-		ForeverDungeonJournalCompareTooltip1.fdjSolidBackground:Hide()
-		ForeverDungeonJournalCompareTooltip2.fdjSolidBackground:Hide()
+	if not (blizzard.enable and blizzard.tooltip) then return end
 
-		for _, tooltip in next, { GameTooltip, ShoppingTooltip1, ShoppingTooltip2 } do
-			local backing = tooltip:CreateTexture()
-			backing:Hide()
-			tooltip.fdjJournalBacking = backing
-		end
+	ForeverDungeonJournalCompareTooltip1.fdjSolidBackground:Hide()
+	ForeverDungeonJournalCompareTooltip2.fdjSolidBackground:Hide()
+
+	for _, tooltip in next, { GameTooltip, ShoppingTooltip1, ShoppingTooltip2 } do
+		local backing = tooltip:CreateTexture()
+		backing:Hide()
+		tooltip.fdjJournalBacking = backing
+	end
+end
+
+local function Skin_Frame()
+	local frame = ForeverDungeonJournalFrame
+	if not frame then return end
+
+	-- Every part runs on its own, a key missing after an update only breaks that part
+	for _, skin in next, { Skin_Window, Skin_HomePage, Skin_DungeonPage, Skin_QuestPage, Skin_MapPage, Skin_Settings, Skin_Tooltips } do
+		E:CallLoadFunc(skin, frame)
 	end
 end
 

@@ -203,14 +203,14 @@ local function RefreshQueuePanel(addon)
 
 	for _, row in next, rows do
 		if not row.IsSkinned then
+			row.IsSkinned = true
+
 			S:HandleIcon(row.icon, true)
 			S:HandleButton(row.btn)
 			S:HandleButton(row.hideBtn)
 			HandleButton(row.optBtn)
 			S:HandleNextPrevButton(row.up, 'up')
 			S:HandleNextPrevButton(row.down, 'down')
-
-			row.IsSkinned = true
 		end
 	end
 end
@@ -335,6 +335,7 @@ end
 local function Skin_Options(addon)
 	local frame = addon.options
 	if frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	S:HandleCloseButton((frame:GetChildren()))
 
@@ -368,8 +369,6 @@ local function Skin_Options(addon)
 	end
 
 	S:HandleScrollBar(_G.ForeverTrinketMenuQueueScroll.ScrollBar)
-
-	frame.IsSkinned = true
 end
 
 local function Skin_ForeverTrinketMenu()

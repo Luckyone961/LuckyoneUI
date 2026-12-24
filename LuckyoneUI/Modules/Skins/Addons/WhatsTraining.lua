@@ -26,7 +26,8 @@ local function GroupingPopup_OnShow(popup)
 end
 
 local function SkinOptionsPopup(popup)
-	if popup.isSkinned then return end
+	if popup.IsSkinned then return end
+	popup.IsSkinned = true
 
 	local name = popup:GetName()
 	popup:SetTemplate('Transparent')
@@ -48,8 +49,6 @@ local function SkinOptionsPopup(popup)
 		S:HandleCheckBox(popup.hideMinimap)
 		S:HandleCheckBox(popup.enableProfessions)
 	end
-
-	popup.isSkinned = true
 end
 
 local function SkinCompactFrame(frame)
@@ -78,7 +77,7 @@ end
 
 local function Skin_Legacy()
 	local frame = WhatsTrainingFrame
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
 
 	-- The SpellBookFrame holds secure spell buttons, retried on the next open
 	if InCombatLockdown() then return end
@@ -92,7 +91,7 @@ local function Skin_Legacy()
 
 	SpellBookCloseButton:SetFrameStrata('HIGH')
 
-	frame.isSkinned = true
+	frame.IsSkinned = true
 end
 
 local function LayoutTabIcon(tab)
@@ -182,7 +181,8 @@ local function Menu_OpenSubmenu(menu)
 end
 
 function SkinMenu(menu)
-	if menu.isSkinned then return end
+	if menu.IsSkinned then return end
+	menu.IsSkinned = true
 
 	menu.backing:SetAlpha(0)
 	menu:CreateBackdrop('Transparent')
@@ -193,8 +193,6 @@ function SkinMenu(menu)
 	hooksecurefunc(menu, 'Rebuild', Menu_Rebuild)
 	hooksecurefunc(menu, 'OpenSubmenu', Menu_OpenSubmenu)
 	Menu_Rebuild(menu)
-
-	menu.isSkinned = true
 end
 
 local function Dropdown_OpenMenu(dropdown)
@@ -235,7 +233,8 @@ end
 
 local function Skin_Forever()
 	local frame = WhatsTrainingFrame
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	SkinTab(WhatsTrainingLauncher)
 	SkinTab(WhatsTrainingOverlay.returnTab)
@@ -268,13 +267,12 @@ local function Skin_Forever()
 
 	hooksecurefunc(dropdown, 'OpenMenu', Dropdown_OpenMenu)
 	hooksecurefunc(priceDropdown, 'OpenMenu', Dropdown_OpenMenu)
-
-	frame.isSkinned = true
 end
 
 local function Skin_FloatingFrame()
 	local frame = WhatsTrainingFloatingFrame
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	S:HandleFrame(frame)
 	S:HandleCloseButton(WhatsTrainingFloatingFrameClose)
@@ -297,8 +295,6 @@ local function Skin_FloatingFrame()
 	if Private.isForever then
 		hooksecurefunc(filterDropdown, 'OpenMenu', Dropdown_OpenMenu)
 	end
-
-	frame.isSkinned = true
 end
 
 local function MinimapLauncher_OnClick(button)
@@ -318,7 +314,7 @@ end
 
 local function ClassTrainerFrame_OnShow()
 	local confirmation = WhatsTrainingTrainAllConfirmation
-	if confirmation.isSkinned then return end
+	if confirmation.IsSkinned then return end
 
 	S:HandleButton(WhatsTrainingTrainAllButton)
 
@@ -327,7 +323,7 @@ local function ClassTrainerFrame_OnShow()
 	S:HandleButton(WhatsTrainingTrainAllAccept)
 	S:HandleButton(WhatsTrainingTrainAllCancel)
 
-	confirmation.isSkinned = true
+	confirmation.IsSkinned = true
 end
 
 local function Skin_Trainer()
@@ -365,7 +361,7 @@ local function CraftingTab_SetPoint(tab, point, relativeTo)
 end
 
 local function SkinCraftingRow(row)
-	if row.isSkinned then return end
+	if row.IsSkinned then return end
 
 	if row.CollapseButton then
 		row:StripTextures()
@@ -376,7 +372,7 @@ local function SkinCraftingRow(row)
 		S:HandleIcon(row.icon, true)
 	end
 
-	row.isSkinned = true
+	row.IsSkinned = true
 end
 
 local function CraftingList_Update(scrollBox)
@@ -385,21 +381,21 @@ end
 
 local function SourcesMapButton_OnClick()
 	for _, pane in next, { WhatsTrainingRecipeSources:GetChildren() } do
-		if pane.view and pane.marks and not pane.isSkinned then
+		if pane.view and pane.marks and not pane.IsSkinned then
 			pane:SetTemplate('Transparent')
-			pane.isSkinned = true
+			pane.IsSkinned = true
 		end
 	end
 end
 
 local function SkinSourcesRow(row)
-	if row.isSkinned then return end
+	if row.IsSkinned then return end
+
+	SkinCraftingRow(row)
 
 	if row.mapButton then
 		row.mapButton:HookScript('OnClick', SourcesMapButton_OnClick)
 	end
-
-	SkinCraftingRow(row)
 end
 
 local function SourcesList_Update(scrollBox)
@@ -407,7 +403,8 @@ local function SourcesList_Update(scrollBox)
 end
 
 function Skin_RecipeSources(popup)
-	if popup.isSkinned then return end
+	if popup.IsSkinned then return end
+	popup.IsSkinned = true
 
 	local icon = popup.icon
 	local iconTexture = icon:GetTexture()
@@ -426,13 +423,12 @@ function Skin_RecipeSources(popup)
 
 	hooksecurefunc(popup.scroll, 'Update', SourcesList_Update)
 	SourcesList_Update(popup.scroll)
-
-	popup.isSkinned = true
 end
 
 local function Skin_Crafting()
 	local page = WhatsTrainingCraftingPage
-	if not page or page.isSkinned then return end
+	if not page or page.IsSkinned then return end
+	page.IsSkinned = true
 
 	local canvas = page:GetChildren()
 	for _, child in next, { page:GetChildren() } do
@@ -470,8 +466,6 @@ local function Skin_Crafting()
 	S:HandleTrimScrollBar(WhatsTrainingCraftingScrollBar)
 
 	hooksecurefunc(WhatsTrainingCraftingScrollBox, 'Update', CraftingList_Update)
-
-	page.isSkinned = true
 end
 
 local function Skin_WhatsTraining()

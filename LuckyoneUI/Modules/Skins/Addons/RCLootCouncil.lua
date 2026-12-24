@@ -87,20 +87,20 @@ local function UI_New(ui, elementType)
 
 	local frames = ui:GetCreatedFramesOfType(elementType)
 	local frame = frames[#frames]
-	if frame and not frame.isSkinned then
+	if frame and not frame.IsSkinned then
 		skin(frame)
-		frame.isSkinned = true
+		frame.IsSkinned = true
 	end
 end
 
 local function SkinDialogs(lib)
 	for _, dialog in next, lib.active_dialogs do
-		if not dialog.isSkinned then
+		if not dialog.IsSkinned then
+			dialog.IsSkinned = true
+
 			SkinTransparent(dialog)
 			hooksecurefunc(dialog, 'Reset', SkinTransparent)
 			S:HandleCloseButton(dialog.close_button)
-
-			dialog.isSkinned = true
 		end
 
 		for _, button in next, dialog.buttons or {} do
@@ -117,10 +117,10 @@ local function SkinDialogs(lib)
 	end
 
 	local dropdown = _G.RCLOOTCOUNCIL_USAGE_DROPDOWN_MENU
-	if dropdown and not dropdown.isSkinned then
+	if dropdown and not dropdown.IsSkinned then
 		S:HandleDropDownBox(dropdown, dropdown:GetWidth())
 
-		dropdown.isSkinned = true
+		dropdown.IsSkinned = true
 	end
 end
 
@@ -129,12 +129,12 @@ local function SkinDropDownLists()
 		local name = 'MSA_DropDownList' .. level
 		local list = _G[name]
 
-		if list and not list.isSkinned then
+		if list and not list.IsSkinned then
 			for _, backdrop in next, { _G[name .. 'Backdrop'], _G[name .. 'MenuBackdrop'] } do
 				backdrop:SetTemplate('Transparent')
 			end
 
-			list.isSkinned = true
+			list.IsSkinned = true
 		end
 	end
 end
@@ -155,15 +155,13 @@ local function PageButton_SetTexture(button, texture)
 end
 
 local function SkinPageButton(button, direction)
-	if button.isSkinned then return end
+	if button.IsSkinned then return end
 
 	S:HandleButton(button)
 	PageButton_SetTexture(button, direction == 'left' and 'PrevPage' or 'NextPage')
 
 	hooksecurefunc(button, 'SetNormalTexture', PageButton_SetTexture)
 	hooksecurefunc(button, 'SetPushedTexture', PageButton_SetTexture)
-
-	button.isSkinned = true
 end
 
 local function SkinStatusBar(bar)
@@ -192,13 +190,13 @@ end
 
 local function SessionData_GetFrame(sessionData)
 	local frame = sessionData.frame
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
 
 	frame.NineSlice:SetAlpha(0)
 
 	frame:SetTemplate('Transparent')
 
-	frame.isSkinned = true
+	frame.IsSkinned = true
 end
 
 local function SessionFrame_GetFrame()
@@ -234,10 +232,10 @@ end
 
 local function EntryManager_GetEntry(manager)
 	for _, entry in ipairs(manager.entries) do
-		if not entry.isSkinned then
-			SkinLootEntry(entry)
+		if not entry.IsSkinned then
+			entry.IsSkinned = true
 
-			entry.isSkinned = true
+			SkinLootEntry(entry)
 		end
 	end
 end

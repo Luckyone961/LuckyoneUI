@@ -22,12 +22,12 @@ local function SkinDropDownLists(lib)
 		local name = 'ElioteDDM_DropDownList' .. level
 		local list = _G[name]
 
-		if list and not list.isSkinned then
+		if list and not list.IsSkinned then
 			for _, backdrop in next, { _G[name .. 'Backdrop'], _G[name .. 'MenuBackdrop'] } do
 				backdrop:SetTemplate('Transparent')
 			end
 
-			list.isSkinned = true
+			list.IsSkinned = true
 		end
 	end
 end
@@ -39,7 +39,7 @@ local function SkinRows(scrollFrame)
 	local r, g, b = unpack(E.media.rgbvaluecolor)
 
 	for _, button in next, buttons do
-		if not button.isSkinned then
+		if not button.IsSkinned then
 			S:HandleCheckBox(button.EnabledButton)
 
 			button.HighlightTexture:SetColorTexture(r, g, b, 0.25)
@@ -51,7 +51,7 @@ local function SkinRows(scrollFrame)
 				expandButton:SetHighlightTexture(E.ClearTexture)
 			end
 
-			button.isSkinned = true
+			button.IsSkinned = true
 		end
 	end
 end
@@ -90,7 +90,8 @@ local function SkinProfilerFrame(frame)
 end
 
 local function SkinSimpleAddonManager(frame)
-	if frame.isSkinned then return end
+	if frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	S:HandleFrame(frame)
 
@@ -116,8 +117,6 @@ local function SkinSimpleAddonManager(frame)
 	hooksecurefunc(addonScrollFrame, 'update', function() ResizeAddonIcons(addonScrollFrame) end)
 
 	SkinProfilerFrame(frame.ProfilerFrame)
-
-	frame.isSkinned = true
 end
 
 local function Skin_SimpleAddonManager()

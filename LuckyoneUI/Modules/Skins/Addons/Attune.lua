@@ -96,7 +96,8 @@ end
 
 local function Skin_QuestDetail()
 	local panel = AttuneQuestDetail
-	if not panel or panel.isSkinned then return end
+	if not panel or panel.IsSkinned then return end
+	panel.IsSkinned = true
 
 	panel:SetTemplate()
 
@@ -114,20 +115,18 @@ local function Skin_QuestDetail()
 
 	hooksecurefunc(panel.rewardChild, 'SetHeight', RewardChild_SetHeight)
 	RewardChild_SetHeight()
-
-	panel.isSkinned = true
 end
 
 local function Skin_ResultHolder()
 	local holder = attunelocal_resultHolder
-	if holder.isSkinned then return end
+	if holder.IsSkinned then return end
 
 	holder:SetTemplate('Transparent')
 
 	S:HandleScrollBar(holder.vbar)
 	S:HandleScrollBar(holder.hbar)
 
-	holder.isSkinned = true
+	holder.IsSkinned = true
 end
 
 local function Skin_SyncProgress()
@@ -167,12 +166,12 @@ end
 
 local function Skin_NextFrame()
 	local frame = AttuneNextFrame
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
 
 	frame:StripTextures()
 	frame:SetTemplate('Transparent')
 
-	frame.isSkinned = true
+	frame.IsSkinned = true
 end
 
 local function Skin_GuildToast()

@@ -19,7 +19,7 @@ local S = E:GetModule('Skins')
 -- The frame is created on first open, so this runs after every GetMainFrame call
 local function SkinSimcFrame()
 	local frame = _G.SimcFrame
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
 
 	S:HandleFrame(frame)
 
@@ -31,7 +31,7 @@ local function SkinSimcFrame()
 		S:HandleCheckBox(checkbox)
 	end
 
-	frame.isSkinned = true
+	frame.IsSkinned = true
 end
 
 local function Skin_Simulationcraft()

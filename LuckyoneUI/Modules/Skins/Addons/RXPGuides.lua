@@ -95,10 +95,10 @@ end
 local function Guide_Load()
 	for _, row in next, addon.RXPFrame.ScrollChild.framePool do
 		if not row.IsSkinned then
+			row.IsSkinned = true
+
 			SkinBackdrop(row, 'Transparent')
 			AddHover(row)
-
-			row.IsSkinned = true
 		end
 	end
 end
@@ -119,6 +119,8 @@ end
 local function CurrentStep_UpdateText()
 	for _, stepFrame in next, addon.RXPFrame.CurrentStepFrame.framePool do
 		if not stepFrame.IsSkinned then
+			stepFrame.IsSkinned = true
+
 			SkinBackdrop(stepFrame, 'Transparent')
 
 			local number = stepFrame.number
@@ -126,8 +128,6 @@ local function CurrentStep_UpdateText()
 			number:ClearAllPoints()
 			number:Point('TOPRIGHT', stepFrame, 'TOPRIGHT')
 			number:OffsetFrameLevel(3, stepFrame)
-
-			stepFrame.IsSkinned = true
 		end
 
 		for _, element in next, stepFrame.elements do
@@ -183,6 +183,8 @@ local function GuideSteps_SetRows(guideSteps)
 	for _, item in next, guideSteps.items do
 		local frame = item.frame
 		if not frame.IsSkinned then
+			frame.IsSkinned = true
+
 			SkinV2Backdrop(frame, 'Transparent')
 			AddHover(frame, frame.backdrop)
 
@@ -190,8 +192,6 @@ local function GuideSteps_SetRows(guideSteps)
 
 			ReplaceFont(item.text)
 			ReplaceFont(item.number)
-
-			frame.IsSkinned = true
 		end
 	end
 end
@@ -239,6 +239,8 @@ local function V2_ReconcileActiveStepItems(v2, playerState)
 
 	for _, item in next, playerState.activeStepItems do
 		if not item.IsSkinned then
+			item.IsSkinned = true
+
 			SkinV2Backdrop(item.card, 'Transparent')
 
 			local title = item.title
@@ -250,8 +252,6 @@ local function V2_ReconcileActiveStepItems(v2, playerState)
 
 			ActiveStepItem_SetElements(item)
 			hooksecurefunc(item, 'SetElements', ActiveStepItem_SetElements)
-
-			item.IsSkinned = true
 		end
 	end
 end

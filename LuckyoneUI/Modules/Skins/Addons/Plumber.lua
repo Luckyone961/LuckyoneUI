@@ -30,14 +30,14 @@ end
 local function HouseList_Update(frame)
 	for _, card in next, frame.cards do
 		if not card.IsSkinned then
+			card.IsSkinned = true
+
 			card:SetTemplate('Transparent')
 			card.Background:SetInside()
 			CropArtwork(card.Background)
 			hooksecurefunc(card, 'SetHouseInfo', Card_SetHouseInfo)
 
 			S:HandleButton(card.VisitHouseButton)
-
-			card.IsSkinned = true
 		end
 	end
 end
@@ -46,14 +46,13 @@ end
 local function ViewHouses_OnClick()
 	local frame = _G.PlumberHouseListFrame
 	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	frame:StripTextures()
 	frame:CreateBackdrop('Transparent')
 	S:HandleCloseButton(frame.CloseButton)
 
 	hooksecurefunc(frame, 'OnHouseListUpdated', HouseList_Update)
-
-	frame.IsSkinned = true
 end
 
 local function Skin_Plumber()

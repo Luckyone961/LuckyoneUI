@@ -19,7 +19,7 @@ local _G = _G
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
-local skinned, sendPopupSkinned, versionLabel
+local sendPopupSkinned, versionLabel
 
 local function CountLabel_SetText(_, text)
 	versionLabel:SetShown(text and text ~= '')
@@ -63,10 +63,9 @@ local function SendButton_OnClick()
 end
 
 local function SkinBugSackFrame()
-	if skinned then return end
-
 	local frame = _G.BugSackFrame
-	if not frame then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	S:HandleFrame(frame)
 
@@ -179,8 +178,6 @@ local function SkinBugSackFrame()
 		hooksecurefunc(countLabel, 'ClearText', CountLabel_SetText)
 		CountLabel_SetText(countLabel, countLabel:GetText())
 	end
-
-	skinned = true
 end
 
 local function Skin_BugSack()

@@ -44,7 +44,7 @@ local EditBoxKeys = { 'CopperBox', 'GoldBox', 'InputBox', 'MaxBox', 'MinBox', 'N
 local auctionHouseSkinned
 
 local function SkinInset(inset)
-	if not inset or inset.isSkinned then return end
+	if not inset or inset.IsSkinned then return end
 
 	inset:StripTextures()
 
@@ -56,16 +56,16 @@ local function SkinInset(inset)
 	end
 
 	inset:SetTemplate('Transparent')
-	inset.isSkinned = true
+	inset.IsSkinned = true
 end
 
 -- The popups spawn on top of the auction house, a solid background keeps them readable
 local function SkinDialog(dialog)
-	if not dialog or dialog.isSkinned then return end
+	if not dialog or dialog.IsSkinned then return end
 
 	dialog:StripTextures()
 	dialog:SetTemplate()
-	dialog.isSkinned = true
+	dialog.IsSkinned = true
 end
 
 local function SkinResetButton(button)
@@ -107,7 +107,7 @@ local function SkinItemIcon(frame)
 end
 
 local function SkinItemButton(button)
-	if not button or button.isSkinned then return end
+	if not button or button.IsSkinned then return end
 
 	button:SetTemplate()
 	button:SetPushedTexture(E.ClearTexture)
@@ -128,7 +128,7 @@ local function SkinItemButton(button)
 		button.Highlight:SetInside()
 	end
 
-	button.isSkinned = true
+	button.IsSkinned = true
 end
 
 local function SkinBagItems(view)
@@ -146,28 +146,27 @@ local function SkinBagItems(view)
 end
 
 local function SkinBagListing(listing)
-	if not listing or listing.isSkinned then return end
+	if not listing or listing.IsSkinned then return end
 
 	local view = listing.View
 	if not view then return end
+	listing.IsSkinned = true
 
 	S:HandleTrimScrollBar(view.ScrollBar)
 
 	SkinBagItems(view)
 	hooksecurefunc(view, 'UpdateFromExisting', SkinBagItems)
-
-	listing.isSkinned = true
 end
 
 local function SkinColumnHeaders(container)
 	if not container then return end
 
 	for _, header in next, { container:GetChildren() } do
-		if not header.isSkinned then
+		if not header.IsSkinned then
 			header:DisableDrawLayer('BACKGROUND')
 			header:CreateBackdrop('Transparent')
 
-			header.isSkinned = true
+			header.IsSkinned = true
 		end
 	end
 end
@@ -176,14 +175,14 @@ local function SkinRowCells(row)
 	if not row.cells then return end
 
 	for _, cell in next, row.cells do
-		if cell.Icon and not cell.isSkinned then
+		if cell.Icon and not cell.IsSkinned then
 			S:HandleIcon(cell.Icon)
 
 			if cell.IconBorder then
 				cell.IconBorder:SetTexture()
 			end
 
-			cell.isSkinned = true
+			cell.IsSkinned = true
 		end
 	end
 end
@@ -193,13 +192,13 @@ local rowR, rowG, rowB
 local function SkinResultRow(row)
 	SkinRowCells(row)
 
-	if row.isSkinned then return end
+	if row.IsSkinned then return end
 
 	if row.NormalTexture then row.NormalTexture:SetAlpha(0) end
 	if row.HighlightTexture then row.HighlightTexture:SetColorTexture(rowR, rowG, rowB, 0.25) end
 	if row.SelectedHighlight then row.SelectedHighlight:SetColorTexture(rowR, rowG, rowB, 0.35) end
 
-	row.isSkinned = true
+	row.IsSkinned = true
 end
 
 local function SkinResultRows(scrollBox)
@@ -209,25 +208,24 @@ local function SkinResultRows(scrollBox)
 end
 
 local function SkinResultsListing(listing)
-	if not listing or listing.isSkinned then return end
+	if not listing or listing.IsSkinned then return end
 
 	local scrollArea = listing.ScrollArea
 	if not scrollArea then return end
+	listing.IsSkinned = true
 
 	S:HandleTrimScrollBar(scrollArea.ScrollBar)
 
 	SkinColumnHeaders(listing.HeaderContainer)
 	SkinResultRows(scrollArea.ScrollBox)
 	hooksecurefunc(scrollArea.ScrollBox, 'Update', SkinResultRows)
-
-	listing.isSkinned = true
 end
 
 local function SkinOptions(frame)
 	if not frame then return end
 
 	for _, child in next, { frame:GetChildren() } do
-		if not child.isSkinned then
+		if not child.IsSkinned then
 			for _, key in next, EditBoxKeys do
 				local box = child[key]
 				if box and box.IsObjectType and box:IsObjectType('EditBox') then
@@ -240,7 +238,7 @@ local function SkinOptions(frame)
 			if child.RadioButton then S:HandleRadioButton(child.RadioButton) end
 			if child.DropDown and child.DropDown:IsObjectType('Button') then
 				S:HandleDropDownBox(child.DropDown, child.DropDown:GetWidth())
-				child.DropDown.isSkinned = true
+				child.DropDown.IsSkinned = true
 			end
 			if child.ResetButton then SkinResetButton(child.ResetButton) end
 			if child.Button and child.Description then S:HandleButton(child.Button) end
@@ -253,7 +251,7 @@ local function SkinOptions(frame)
 				end
 			end
 
-			child.isSkinned = true
+			child.IsSkinned = true
 		end
 
 		SkinOptions(child)
@@ -272,7 +270,7 @@ end
 local function SkinConfigPanels()
 	for _, name in next, ConfigPanels do
 		local panel = _G[name]
-		if panel and not panel.isSkinned then
+		if panel and not panel.IsSkinned then
 			if panel.ScrollBar then
 				S:HandleTrimScrollBar(panel.ScrollBar)
 				panel.ScrollBar:GetThumb().IsSkinned = true
@@ -280,17 +278,17 @@ local function SkinConfigPanels()
 
 			SkinOptions(panel)
 
-			panel.isSkinned = true
+			panel.IsSkinned = true
 		end
 	end
 end
 
 local function SkinExportLists(dialog)
 	for checkBox in dialog.checkBoxPool:EnumerateActive() do
-		if not checkBox.isSkinned then
+		if not checkBox.IsSkinned then
 			S:HandleCheckBox(checkBox.CheckBox)
 
-			checkBox.isSkinned = true
+			checkBox.IsSkinned = true
 		end
 	end
 end
@@ -322,7 +320,8 @@ local function SkinShoppingDialogs(frame)
 end
 
 local function SkinShoppingTab(frame)
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	SkinInset(frame.ShoppingResultsInset)
 	SkinResultsListing(frame.ResultsListing)
@@ -349,8 +348,6 @@ local function SkinShoppingTab(frame)
 	SkinButtons({ frame.NewListButton, frame.ExportButton, frame.ImportButton, frame.ExportCSV, frame.LoadAllPagesButton })
 
 	SkinShoppingDialogs(frame)
-
-	frame.isSkinned = true
 end
 
 local function SkinSaleItem(saleItem)
@@ -362,7 +359,8 @@ local function SkinSaleItem(saleItem)
 end
 
 local function SkinSellingTab(frame)
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	SkinInset(frame.BagInset)
 	SkinInset(frame.HistoricalPriceInset)
@@ -381,12 +379,11 @@ local function SkinSellingTab(frame)
 		S:HandleTab(tabs.PriceHistoryTab)
 		S:HandleTab(tabs.YourHistoryTab)
 	end
-
-	frame.isSkinned = true
 end
 
 local function SkinCancellingTab(frame)
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	SkinInset(frame.HistoricalPriceInset)
 	SkinResultsListing(frame.ResultsListing)
@@ -400,13 +397,12 @@ local function SkinCancellingTab(frame)
 	if scan then
 		SkinButtons({ scan.CancelNextButton, scan.StartScanButton })
 	end
-
-	frame.isSkinned = true
 end
 
 local function SkinConfigTab(frame)
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
 
+	-- Sets the frame's IsSkinned
 	SkinInset(frame)
 
 	SkinButtons({ frame.ScanButton, frame.OptionsButton })
@@ -416,12 +412,11 @@ local function SkinConfigTab(frame)
 			S:HandleEditBox(link.InputBox)
 		end
 	end
-
-	frame.isSkinned = true
 end
 
 local function SkinBuyFrame(frame)
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	SkinInset(frame.Inset)
 	SkinResultsListing(frame.ResultsListing)
@@ -448,12 +443,11 @@ local function SkinBuyFrame(frame)
 
 		SkinButtons({ dialog.AcceptButton, dialog.ContinueButton, dialog.CancelButton, dialog.Cancel, dialog.Buy })
 	end
-
-	frame.isSkinned = true
 end
 
 local function SkinLegacyBuyFrame(frame)
-	if not frame or frame.isSkinned then return end
+	if not frame or frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	SkinButtons({ frame.HistoryButton, frame.ReturnButton })
 
@@ -480,8 +474,6 @@ local function SkinLegacyBuyFrame(frame)
 
 		SkinButtons({ history.PostingHistoryButton, history.RealmHistoryButton })
 	end
-
-	frame.isSkinned = true
 end
 
 local function SkinTabs()
@@ -516,7 +508,7 @@ local function SkinDialogs()
 	local index, dialog = 1, _G.AuctionatorDialog1
 
 	while dialog do
-		if not dialog.isSkinned then
+		if not dialog.IsSkinned then
 			SkinDialog(dialog)
 
 			if dialog.editBox then
@@ -564,14 +556,14 @@ end
 local function SkinCraftingInfo()
 	for _, name in next, CraftingFrames do
 		local frame = _G[name]
-		if frame and not frame.isSkinned then
+		if frame and not frame.IsSkinned then
 			if frame.SearchButton then
 				S:HandleButton(frame.SearchButton)
 			end
 
 			SkinPortraitDialog(frame.CustomQuantity)
 
-			frame.isSkinned = true
+			frame.IsSkinned = true
 		end
 	end
 end

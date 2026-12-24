@@ -52,6 +52,7 @@ end
 
 local function AttachSettingsGear(frame)
 	if frame.IsSkinned then return end
+	frame.IsSkinned = true
 
 	local resizeGrip, closeButton = frame:GetChildren()
 	frame:SetTemplate('Transparent')
@@ -66,7 +67,6 @@ local function AttachSettingsGear(frame)
 	end
 
 	frame.settingsGear:HookScript('OnClick', SettingsGear_OnClick)
-	frame.IsSkinned = true
 end
 
 local function Skin_AccountPlayed()
