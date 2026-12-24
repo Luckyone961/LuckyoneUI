@@ -24,7 +24,6 @@ local StaticPopup_StandardNonEmptyTextHandler = _G.StaticPopup_StandardNonEmptyT
 local ACCEPT = ACCEPT
 local CANCEL = CANCEL
 
--- Profile export, we skip values which match defaults
 function Private:ExportProfile()
 	local data = CopyTable(Private.Addon.db.profile)
 
@@ -37,7 +36,6 @@ function Private:ExportProfile()
 	return compressed and '!L1UI!' .. EncodeBase64(compressed) or ''
 end
 
--- Profile import, string carries the export name
 local function DecodeProfile(text)
 	local encoded = type(text) == 'string' and strmatch(strtrim(text), '^!L1UI!(.+)$')
 	local compressed = encoded and DecodeBase64(encoded)
@@ -69,7 +67,6 @@ local function LoadProfile(name, data, movers)
 	db.profiles[name] = data
 	db:SetProfile(name)
 
-	-- Damage meter windows placed with their own mover
 	if movers and Private.Modules.DamageMeter then
 		Private:DamageMeter_ImportMovers(movers)
 	end
@@ -87,8 +84,6 @@ function Private:ImportProfile(text)
 	end
 end
 
--- Public API for other addons, called with a dot
--- LuckyoneUI.ExportProfile() returns the current profile string
 -- LuckyoneUI.ImportProfile(text[, name]) returns the profile name, or nil for an invalid string
 -- Import overwrites an existing profile and switches to it, no popups, the caller reloads
 _G.LuckyoneUI = {
@@ -103,8 +98,6 @@ _G.LuckyoneUI = {
 	end,
 }
 
--- Import popup, the profile name from the string already exists
--- StaticPopup_Show('LUCKYONE_IMPORT', name, nil, data)
 StaticPopupDialogs['LUCKYONE_IMPORT'] = {
 	text = L["Profile %s already exists.\n\nOverwrite it or enter a new name."],
 	button1 = ACCEPT,

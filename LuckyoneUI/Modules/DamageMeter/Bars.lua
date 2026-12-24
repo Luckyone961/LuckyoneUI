@@ -59,13 +59,13 @@ local TypeSuppressPin = {
 }
 
 local TypeReverseOrder = {
-	[MeterType.Deaths] = true, -- By default first death shows at the bottom, reverse it to the top
+	-- By default the first death shows at the bottom
+	[MeterType.Deaths] = true,
 }
 
 local renderAbbrev, renderFormats
 
--- Expand the ElvUI abbrev to support values below 1k
--- This fixes 13 random decimals showing for low dps/hps numbers
+-- ElvUI's own abbreviation shows 13 random decimals on values below 1k
 local abbrevSource, abbrevOptions
 local function GetAbbreviate()
 	local config = E.Abbreviate.short.config
@@ -76,7 +76,8 @@ local function GetAbbreviate()
 		local data = config:GetAbbreviateNumberData()
 
 		data[#data + 1] = {
-			breakpoint = 1e-9, -- This is 0.000000001 because 0 is not accepted/valid
+			-- 0 is not a valid breakpoint
+			breakpoint = 1e-9,
 			abbreviation = '',
 			significandDivisor = 0.1,
 			fractionDivisor = 10,
@@ -89,15 +90,12 @@ local function GetAbbreviate()
 	return abbrevOptions
 end
 
--- Bracket styling () [] etc
 local BracketChars = {
 	PARENTHESES = { '(', ')' },
 	SQUARE = { '[', ']' },
 	NONE = { '', '' },
 }
 
--- Value formats for the secondary number
--- Only rebuilt when the bracket style changes
 local formatKey, valueFormats
 local function GetValueFormats(db)
 	local style = db.bracketStyle
@@ -200,7 +198,6 @@ local function CreateBar(window)
 	bar.secondary = DM:CreateText(status, 'RIGHT')
 	bar.value = DM:CreateText(status, 'RIGHT')
 
-	-- Custom font string so every name can start at the same position
 	bar.rank = DM:CreateText(status, 'LEFT')
 	bar.name = DM:CreateText(status, 'LEFT')
 
@@ -208,7 +205,6 @@ local function CreateBar(window)
 end
 
 -- Edge textures instead of a backdrop frame per bar
--- Separator is between class/spec icon and the bar
 local BorderEdges = { 'top', 'bottom', 'left', 'right', 'separator' }
 
 local function SetBarBorder(bar, size, iconShown)
@@ -239,7 +235,6 @@ local function SetBarBorder(bar, size, iconShown)
 
 	if not shown then return end
 
-	-- Drawn outside the bar so the icon and the status bar keep their space
 	border.top:Point('BOTTOMLEFT', bar, 'TOPLEFT', -size, 0)
 	border.top:Point('BOTTOMRIGHT', bar, 'TOPRIGHT', size, 0)
 	border.top:Height(size)
@@ -256,15 +251,13 @@ local function SetBarBorder(bar, size, iconShown)
 	border.right:Point('BOTTOMLEFT', bar, 'BOTTOMRIGHT', 0, 0)
 	border.right:Width(size)
 
-	-- Splits the icon and the bar
 	border.separator:SetShown(iconShown)
 	border.separator:Point('TOPLEFT', bar.icon, 'TOPRIGHT', 0, 0)
 	border.separator:Point('BOTTOMLEFT', bar.icon, 'BOTTOMRIGHT', 0, 0)
 	border.separator:Width(size)
 end
 
--- Blizzard styles, Default, Bordered and Thin
--- https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterEntry.lua
+-- Source: https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterEntry.lua
 local function SetBarAnchors(db, bar, iconShown)
 	if bar.iconsShown == iconShown then return end
 	bar.iconsShown = iconShown
@@ -277,7 +270,6 @@ local function SetBarAnchors(db, bar, iconShown)
 	local relative = iconShown and bar.icon or bar
 	local relativePoint = iconShown and 'RIGHT' or 'LEFT'
 
-	-- Bordered wraps the bar and splits off the icon with the same border
 	local border = (style == 'BORDERED') and (E.twoPixelsPlease and 2 or 1) or 0
 	local separator = iconShown and border or 0
 
@@ -291,7 +283,6 @@ local function SetBarAnchors(db, bar, iconShown)
 	status:Height(0)
 
 	if style == 'THIN' then
-		-- Both texts sit on top, the bar only fills the leftover height
 		secondary:Point('TOP', bar, 'TOP', 0, db.valueYOffset)
 		secondary:Point('RIGHT', bar, 'RIGHT', -2 + db.valueXOffset, 0)
 
@@ -306,7 +297,6 @@ local function SetBarAnchors(db, bar, iconShown)
 		name:Point('LEFT', rank, 'RIGHT', 0, 0)
 		name:Point('RIGHT', value, 'LEFT', -8, 0)
 
-		-- Custom height sits on the bottom edge, zero keeps whatever the text leaves over
 		local thinHeight = min(db.thinBarHeight, db.barHeight)
 
 		if thinHeight > 0 then
@@ -327,7 +317,7 @@ local function SetBarAnchors(db, bar, iconShown)
 
 		rank:Point('LEFT', status, 'LEFT', 2 + db.nameXOffset, db.nameYOffset)
 
-		-- It has to cancel out that offset
+		-- Cancels out the vertical offset of the value text
 		name:Point('LEFT', rank, 'RIGHT', 0, 0)
 		name:Point('RIGHT', value, 'LEFT', -8, db.nameYOffset - db.valueYOffset)
 	end
@@ -355,7 +345,6 @@ local function ApplyBarSettings(db, window, bar, index, texture)
 	Private:SetFont(bar.value, db.font, db.fontSize, db.fontOutline)
 	Private:SetFont(bar.secondary, db.font, db.fontSize, db.fontOutline)
 
-	-- Wipe cached states so we can insta display setting changes
 	bar.colorKey = nil
 	bar.iconKey = nil
 	bar.lastName = nil
@@ -363,7 +352,6 @@ local function ApplyBarSettings(db, window, bar, index, texture)
 	bar.iconsShown = nil
 end
 
--- Refreshes the bars afterwards, the width comes from the anchors on its own
 function DM:UpdateWindowGeometry(window, height)
 	local db = DM.db
 	local contentHeight = height - db.headerHeight
@@ -397,6 +385,7 @@ function DM:UpdateWindowGeometry(window, height)
 end
 
 -- A file ID and a class name never collide, so one key covers both
+-- A spec icon of 0 reaches Lua as nil
 local function UpdateBarIcon(bar, entry, spellMode)
 	local fileID, classFilename
 
@@ -404,10 +393,9 @@ local function UpdateBarIcon(bar, entry, spellMode)
 		local details = entry.combatSpellDetails
 		local specIcon = details and details.specIconID
 
-		-- The death log brings its own icon for environment damage
 		if entry.texture then
 			fileID = entry.texture
-		elseif specIcon then -- 0 actually reaches Lua as nil
+		elseif specIcon then
 			fileID = specIcon
 		elseif entry.spellID then
 			-- GetSpellTexture takes secret IDs
@@ -416,14 +404,14 @@ local function UpdateBarIcon(bar, entry, spellMode)
 	else
 		local specIcon = entry.specIconID
 
-		if specIcon then -- 0 actually reaches Lua as nil
+		if specIcon then
 			fileID = specIcon
 		elseif entry.classFilename and entry.classFilename ~= '' then
 			classFilename = entry.classFilename
 		end
 	end
 
-	-- false marks a bar without icon, nil is the wiped cache
+	-- False marks a bar without icon, nil is the wiped cache
 	local key = fileID or classFilename or false
 
 	if issecretvalue(key) then
@@ -460,11 +448,9 @@ local function UpdateBarColor(db, bar, entry, spellMode)
 
 	bar.status:SetStatusBarColor(color.r, color.g, color.b, db.barAlpha)
 
-	-- Backdrop color can be custom
 	local backdrop = db.backdropColorType == 'CUSTOM' and db.backdropColor or color
 	bar.bg:SetVertexColor(backdrop.r, backdrop.g, backdrop.b)
 
-	-- Text color can be custom or class
 	local nameColor = (db.nameColorType == 'CLASS' and classColor) or db.nameColor
 	local valueColor = (db.valueColorType == 'CLASS' and classColor) or db.valueColor
 
@@ -504,14 +490,13 @@ local function UpdateBarName(db, bar, entry, rank, rankColumn, spellMode)
 			unitName = DM:StripRealm(unitName, details.unitClassFilename)
 		end
 
-		-- Blizzard sends an empty name when a spell has no source and secrets cant be compared, WrapString drops the brackets on those
+		-- An empty name can be secret and secrets can't be compared - WrapString drops the brackets on those
 		local creature = creatureName and WrapString(creatureName, CreaturePrefix, CreatureSuffix) or ''
 		local unit = unitName and WrapString(unitName, UnitPrefix, UnitSuffix) or ''
 
 		if spellName then
 			nameText:SetFormattedText('%s%s%s', spellName, creature, unit)
 		elseif creatureName or unitName then
-			-- Enemy damage taken has no spell to name, the source alone beats "Unknown - Name"
 			nameText:SetFormattedText('%s%s', creatureName or '', unitName or '')
 		else
 			nameText:SetText(UNKNOWN)
@@ -528,7 +513,6 @@ local function UpdateBarName(db, bar, entry, rank, rankColumn, spellMode)
 	if not nameSecret and sameRank and rawName == bar.lastName then return end
 	bar.lastName = not nameSecret and rawName or nil
 
-	-- Only when the bar actually moved
 	if not sameRank then
 		bar.lastRank = rank
 
@@ -623,7 +607,6 @@ local function UpdateBarValue(db, bar, entry, sessionTotal, sessionSecret, perse
 	end
 end
 
--- Every rank shares the width of the widest one, that lines up the names behind them
 local function UpdateRankColumn(db, window, lastRank)
 	local width = lastRank > 0 and (GetSampleWidth(db, lastRank < 10 and 9 or lastRank < 100 and 99 or 999) + E:Scale(db.rankSpacing)) or 0
 
@@ -638,7 +621,6 @@ end
 local function UpdateValueColumn(db, window)
 	local width, secret = 0, false
 
-	-- Value spacing only applies if the slider is greater than 0 and Minimal is not hiding the secondary number
 	if db.valueSpacing > 0 and db.numberDisplay ~= 'MINIMAL' then
 		local bars = window.bars
 
@@ -704,14 +686,12 @@ function DM:RenderWindow(window)
 	renderAbbrev = GetAbbreviate()
 	renderFormats = GetValueFormats(db)
 
-	-- Only the session windows carry the availability message
 	local infoText = window.infoText
 	local threatMode = window.meterType == DM.ThreatType
 
 	if infoText then
 		local info = ''
 
-		-- Fake data always renders, only the live data can be unavailable
 		if not DM.testMode and not threatMode then
 			local available, failureReason = IsDamageMeterAvailable()
 
@@ -751,12 +731,10 @@ function DM:RenderWindow(window)
 	local iconsShown = db.showIcons and (spellMode or not TypeSuppressIcon[meterType])
 	local reverseOrder = not spellMode and TypeReverseOrder[meterType]
 
-	-- For the death log, every hit fills its bar instead
 	local fullBars = recapMode and maxAmount == 0
 
 	local pinIndex, pinRow = GetPinnedRow(db, window, entries, numEntries, offset, spellMode, meterType)
 
-	-- Rank spacing only applies if the slider is greater than 0 in the config
 	local rankColumn = db.showRank and db.rankSpacing > 0 and not spellMode
 	local lastRank = rankColumn and max(pinIndex or 0, min(offset + visibleCount, numEntries)) or 0
 
@@ -764,7 +742,6 @@ function DM:RenderWindow(window)
 		local bar = bars[i]
 		local rank = (i == pinRow) and pinIndex or (offset + i)
 
-		-- Only the entry gets mirrored
 		local entry = entries and entries[reverseOrder and (numEntries - rank + 1) or rank]
 
 		if entry then

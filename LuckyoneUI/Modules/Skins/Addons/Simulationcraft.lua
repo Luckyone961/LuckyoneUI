@@ -21,16 +21,12 @@ local function SkinSimcFrame()
 	local frame = _G.SimcFrame
 	if not frame or frame.isSkinned then return end
 
-	-- Main Frame
 	S:HandleFrame(frame)
 
-	-- Scroll Bar
 	S:HandleScrollBar(_G.SimcScrollFrameScrollBar)
 
-	-- Okay Button
 	S:HandleButton(_G.SimcFrameButton)
 
-	-- Checkboxes
 	for _, checkbox in next, { _G.AutomaticClose, _G.SimcOffspecLoadouts } do
 		S:HandleCheckBox(checkbox)
 	end

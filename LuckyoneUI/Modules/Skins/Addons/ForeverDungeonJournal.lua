@@ -22,13 +22,11 @@ local function SkinPanel(panel)
 	panel:CreateBackdrop()
 end
 
--- Buttons that bring their own backdrop, the ElvUI one goes on a child
 local function SkinBackdropButton(button)
 	button:SetBackdrop()
 	S:HandleButton(button, nil, nil, nil, true)
 end
 
--- Transparent backdrop with the hover highlight inside it
 local function SkinRowBackdrop(row)
 	row:SetBackdrop()
 	row:CreateBackdrop('Transparent', nil, nil, nil, nil, nil, nil, true)
@@ -54,7 +52,6 @@ local function Row_SetBackdropColor(row, r, g, b)
 	row.selectedTexture:SetShown(IsSelectedColor(r, g, b))
 end
 
--- Boss and quest rows, faction buttons
 local function SkinListRow(row)
 	local r, g, b = row:GetBackdropColor()
 	SkinRowBackdrop(row)
@@ -71,7 +68,6 @@ local function SkinListRow(row)
 	row.IsSkinned = true
 end
 
--- Completed quests and owned favourites get a green border, quest items from this dungeon a gold one
 local function SkinGlow(glow, r, g, b)
 	glow:SetTemplate(nil, nil, true, true)
 	glow:SetBackdropColor(0, 0, 0, 0)
@@ -79,7 +75,6 @@ local function SkinGlow(glow, r, g, b)
 	glow:SetAllPoints()
 end
 
--- Drop-down style menus
 local function SkinPopupMenu(menu)
 	for _, item in next, { menu:GetChildren() } do
 		item:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
@@ -93,11 +88,9 @@ local function SkinQuestRow(row)
 	SkinListRow(row)
 	SkinGlow(row.completeGlow, 0.12, 1, 0.25)
 
-	-- Quest Chain
 	row.chainPanel:SetTemplate('Transparent')
 end
 
--- Loot rows, quest rewards and the quest item buttons
 local function SkinItemButton(button)
 	SkinRowBackdrop(button)
 
@@ -150,7 +143,6 @@ local function BossContent_SetHeight(content)
 	end
 end
 
--- Recipes, shared loot, repeatable quests
 local function SkinDivider(line)
 	line:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
 	line.IsSkinned = true
@@ -177,7 +169,6 @@ local function ItemContent_SetHeight(content)
 	end
 end
 
--- Loot rows
 local function LootContent_SetHeight(content)
 	ItemContent_SetHeight(content)
 
@@ -189,7 +180,6 @@ local function LootContent_SetHeight(content)
 	end
 end
 
--- The compact view toggle
 local function LootTitle_Show()
 	local button = ForeverDungeonJournalFrame.lootCompactButton
 	if button and not button.IsSkinned then
@@ -197,7 +187,6 @@ local function LootTitle_Show()
 	end
 end
 
--- Favourites rows bring their own highlight, skip the dungeon dividers
 local function FavouritesContent_SetHeight(content)
 	for _, row in next, { content:GetChildren() } do
 		if row.icon and not row.IsSkinned then
@@ -208,7 +197,6 @@ local function FavouritesContent_SetHeight(content)
 	end
 end
 
--- Dungeon and battleground cards, border around the art
 local function SkinCard(card)
 	SkinPanel(card)
 	card.backdrop:SetInside(card, 3, 3)
@@ -228,7 +216,6 @@ local function HomeContent_SetHeight(content)
 	end
 end
 
--- Edit mode menus
 local function HomeTool_OnClick()
 	for _, menu in next, { ForeverDungeonJournalOrderMenu, ForeverDungeonJournalViewMenu } do
 		if not menu.IsSkinned then
@@ -237,7 +224,6 @@ local function HomeTool_OnClick()
 	end
 end
 
--- Edit mode tool bar
 local function HomeEdit_ApplyChrome()
 	for _, button in next, { ForeverDungeonJournalFrame.homePanel:GetChildren() } do
 		if button.fdjKey and not button.IsSkinned then
@@ -247,7 +233,6 @@ local function HomeEdit_ApplyChrome()
 	end
 end
 
--- PvP page cards
 local function PvPPage_Layout()
 	local panel = ForeverDungeonJournalPvPPanel
 	if not panel then return end
@@ -259,12 +244,10 @@ local function PvPPage_Layout()
 	end
 end
 
--- Battleground and honor rewards
 local function PvPRewards_Open()
 	local page = ForeverDungeonJournalPvPRewardsPage
 	if not page or page.IsSkinned then return end
 
-	-- The quest link shows on raid reputation pages
 	for _, button in next, { page.compact, page.quests, page.questLink } do
 		SkinBackdropButton(button)
 	end
@@ -291,7 +274,6 @@ local function RouteContent_SetHeight(content)
 	end
 end
 
--- Search results and loot filter results
 local function Results_SetHeight(results)
 	for _, row in next, { results:GetChildren() } do
 		-- Skip the template borders without thin borders
@@ -321,7 +303,6 @@ local function SkinMapPath()
 	HandleToggle(path.backButton)
 end
 
--- Floating dungeon map
 local function SkinSmallMap()
 	local small = ForeverDungeonJournalSmallMap
 	if not small or small.IsSkinned then return end
@@ -333,7 +314,6 @@ local function SkinSmallMap()
 	small.IsSkinned = true
 end
 
--- Floor buttons of multi level dungeons and the boss icon size control
 local function Map_Render()
 	local frame = ForeverDungeonJournalFrame
 	local mapPanel = frame.dungeonMapPanel
@@ -347,7 +327,6 @@ local function Map_Render()
 		sizer.IsSkinned = true
 	end
 
-	-- Hide quests, Hide kill marks and Disable Live Position
 	for _, toggle in next, { mapPanel.fdjQuestToggle, mapPanel.fdjKillToggle, mapPanel.fdjLiveToggle } do
 		if not toggle.IsSkinned then
 			toggle:SetTemplate('Transparent')
@@ -385,7 +364,6 @@ local function Map_Render()
 	end
 end
 
--- Last Boss Skip Run popup, built on the first click
 local function SkipRun_OnClick()
 	for _, popup in next, { ForeverDungeonJournalFrame:GetChildren() } do
 		if popup.videoLabel and not popup.IsSkinned then
@@ -408,7 +386,6 @@ local function SkipRun_Render()
 	end
 end
 
--- Drop-down options (armor types, resistances, spell schools, weapon skills)
 local function SkinMenuOption(option)
 	option:GetHighlightTexture():SetColorTexture(1, 1, 1, 0.25)
 	option.box:SetTexture()
@@ -435,7 +412,6 @@ local function LootFilterCheck_OnEnter(check)
 	end
 end
 
--- Loot Filter window, built on the first click
 local function Skin_LootFilterWindow(frame)
 	local window = frame.lootFilterWindow
 	if window.IsSkinned then return end
@@ -456,7 +432,6 @@ local function Skin_LootFilterWindow(frame)
 	S:HandleEditBox(window.minBox)
 	S:HandleEditBox(window.maxBox)
 
-	-- Armor type, weapon type and resistance dropdowns
 	for _, dropdown in next, { window.armor, window.weapon, window.resist } do
 		S:HandleButton(dropdown)
 		dropdown.menu:SetTemplate('Transparent')
@@ -468,7 +443,6 @@ local function Skin_LootFilterWindow(frame)
 
 	window.armor.slotMenu:SetTemplate('Transparent')
 
-	-- Spell school and weapon skill drop-downs
 	for _, arrow in next, { window.schoolArrow, window.wskillArrow } do
 		S:HandleNextPrevButton(arrow, 'down', nil, true, nil, nil, 18)
 		arrow.menu:SetTemplate('Transparent')
@@ -485,7 +459,6 @@ local function Skin_LootFilterWindow(frame)
 	window.IsSkinned = true
 end
 
--- Loot Filter results list, covers the journal when no boss matches
 local function Skin_LootFilterResults(frame)
 	local panel = frame.lootFilterResults
 	if panel.IsSkinned then return end
@@ -512,12 +485,10 @@ local function Skin_LootFilterLoading(frame)
 	box.IsSkinned = true
 end
 
--- Tier Sets page
 local function Skin_TierPanel()
 	local panel = ForeverDungeonJournalTierPanel
 	if not panel then return end
 
-	-- Tier 0.5 quest chain and Tier 1 quests, placed after the page opens
 	for _, button in next, { panel.fdjT05, panel.fdjT1Q } do
 		if not button.IsSkinned then
 			SkinBackdropButton(button)
@@ -546,7 +517,6 @@ local function TierBack_Update()
 	end
 end
 
--- Profession icons on Recipes and Patterns pages
 local function LootScrollBar_SetShown()
 	local box = ForeverDungeonJournalFrame.recipeProfBox
 	if box and not box.IsSkinned then
@@ -555,7 +525,6 @@ local function LootScrollBar_SetShown()
 	end
 end
 
--- Favourites window, built on the first click
 local function Skin_FavouritesWindow(frame)
 	local window = frame.favouritesWindow
 	if window.IsSkinned then return end
@@ -571,7 +540,6 @@ local function Skin_FavouritesWindow(frame)
 	window.IsSkinned = true
 end
 
--- Character Logs run list
 local function RunLogList_SetHeight(list)
 	local r, g, b = unpack(E.media.rgbvaluecolor)
 
@@ -586,7 +554,6 @@ local function RunLogList_SetHeight(list)
 	end
 end
 
--- Character Logs details
 local function RunLogDetail_SetHeight(detail)
 	for _, child in next, { detail:GetChildren() } do
 		if not child.IsSkinned then
@@ -609,7 +576,6 @@ local function RunLogDetail_SetHeight(detail)
 	end
 end
 
--- Character Logs window
 local function Skin_RunLogWindow()
 	local window = ForeverDungeonJournalRunLog
 	if window.IsSkinned then return end
@@ -632,7 +598,6 @@ local function Skin_RunLogWindow()
 	window.IsSkinned = true
 end
 
--- Right-click menu on items, built on the first use
 local function Skin_FavouriteMenu()
 	local menu = ForeverDungeonJournalFavouriteContextMenu
 	if not menu or menu.IsSkinned then return end
@@ -643,7 +608,6 @@ local function Skin_FavouriteMenu()
 	menu.IsSkinned = true
 end
 
--- Right-click menu on the Looking For Group eye
 local function Skin_LFGMenu()
 	local menu = ForeverDungeonJournalLFGMenu
 	if menu.IsSkinned then return end
@@ -654,7 +618,6 @@ local function Skin_LFGMenu()
 	menu.IsSkinned = true
 end
 
--- Points at the Group Browser tab
 local function Skin_BrowseHint()
 	local hint = FDJ.browseHint
 	if not hint or hint.IsSkinned then return end
@@ -663,7 +626,6 @@ local function Skin_BrowseHint()
 	hint.IsSkinned = true
 end
 
--- Report window, built on the first click
 local function Skin_BugReportWindow(frame)
 	local window = frame.bugReportWindow
 	if window.IsSkinned then return end
@@ -680,7 +642,6 @@ local function SettingsTab_SetActive(tab, active)
 	tab:SetBackdropBorderColor(unpack(active and E.media.rgbvaluecolor or E.media.bordercolor))
 end
 
--- Content box with the Options view (category list), Export view and Discord view
 local function SkinSettingsBox(box, exportView)
 	for _, view in next, { box:GetChildren() } do
 		-- Category list divider, the Export view only has the pulse behind its code
@@ -692,15 +653,12 @@ local function SkinSettingsBox(box, exportView)
 			end
 		end
 
-		-- Category list header, the Export code box and site link, the Discord link
 		for _, child in next, { view:GetChildren() } do
 			if child:IsObjectType('EditBox') then
-				-- The code box sits in its own backdrop frame
 				if child.Left then
 					S:HandleEditBox(child)
 				end
 			elseif child.scrollBar then
-				-- Scrolling options pages and the search results
 				S:HandleTrimScrollBar(child.scrollBar)
 			elseif child.backdropInfo then
 				child:SetTemplate()
@@ -711,7 +669,6 @@ local function SkinSettingsBox(box, exportView)
 	box:SetTemplate()
 end
 
--- Option rows
 local function SkinSettingsRows(panel)
 	for _, check in next, panel.checks do
 		S:HandleCheckBox(check)
@@ -723,14 +680,12 @@ local function SkinSettingsRows(panel)
 		end
 	end
 
-	-- The key binding button
 	for _, button in next, panel.keybinds do
 		if not button.IsSkinned then
 			SkinBackdropButton(button)
 		end
 	end
 
-	-- Export and Import Progress buttons
 	for _, entry in next, panel.texts do
 		local button = entry[1]
 		if button:IsObjectType('Button') then
@@ -743,7 +698,6 @@ local function SettingsSearch_OnTextChanged(search)
 	SkinSettingsRows(search:GetParent())
 end
 
--- Search box above the content box
 local function SkinSettingsSearch(search)
 	local clear = search:GetChildren()
 	clear:SetNormalTexture(E.Media.Textures.Close)
@@ -755,19 +709,16 @@ local function SkinSettingsSearch(search)
 	search:HookScript('OnTextChanged', SettingsSearch_OnTextChanged)
 end
 
--- Settings window (minimap right-click, /dj options), built on the first toggle
 local function Skin_SettingsPanel()
 	local panel = ForeverDungeonJournalSettings
 	if panel.IsSkinned then return end
 
-	-- Copied Options window art
 	if panel.fdjNine then
 		panel.fdjNine:Hide()
 	end
 
 	panel:StripTextures()
 
-	-- The resize grip stays
 	for _, child in next, { panel:GetChildren() } do
 		if child:IsObjectType('Button') then
 			local normal = child:GetNormalTexture()
@@ -799,7 +750,6 @@ local function Skin_SettingsPanel()
 	panel.IsSkinned = true
 end
 
--- Dungeon map on the world map, the toggle switches back to the world map and the map icon to the floating map
 -- Scarlet Monastery adds wing buttons, the current wing is disabled
 local function Skin_WorldMapButtons()
 	local toggle = ForeverDungeonJournalWorldMapToggle
@@ -825,7 +775,6 @@ local function Text_SetTextColor(text, r, g, b)
 	end
 end
 
--- All of these are created on demand
 local function QuestDetail_SetHeight()
 	local frame = ForeverDungeonJournalFrame
 	for _, text in next, { frame.questAlsoReceiveHeader, frame.questStartRequiresText, frame.questObjectiveMoreText, frame.questAltSpawnText, frame.questRewardSpellLabel } do
@@ -842,7 +791,6 @@ local function QuestDetail_SetHeight()
 	end
 end
 
--- Created on demand too
 local function QuestDetail_Buttons()
 	local frame = ForeverDungeonJournalFrame
 	for _, button in next, { frame.questObjectiveMapButton, frame.questObjectiveMoreButton, frame.questGuideButton, frame.questSummonButton, frame.questAltMapButton, frame.questRewardLeadsButton } do
@@ -854,7 +802,6 @@ local function QuestDetail_Buttons()
 	end
 end
 
--- Item location hint, sub-quest link, reputation bars and the gold border on quest items from this dungeon
 local function QuestDetail_Extras()
 	local frame = ForeverDungeonJournalFrame
 
@@ -891,7 +838,6 @@ local function QuestDetail_Extras()
 	end
 end
 
--- Share and Abandon on a right-clicked quest row, built on the first use
 local function Skin_QuestRowMenu()
 	local menu = FDJ.questRowMenu
 	if menu and not menu.IsSkinned then
@@ -899,14 +845,12 @@ local function Skin_QuestRowMenu()
 	end
 end
 
--- Guide button on guide quest rows
 local function QuestRow_SetGuideButton(row)
 	if row.guideToggle then
 		S:HandleButton(row.guideToggle)
 	end
 end
 
--- Reputation rewards are created on demand
 local function RepPills_Layout()
 	for _, pill in next, ForeverDungeonJournalFrame.questRepPills do
 		if not pill.IsSkinned then
@@ -916,7 +860,6 @@ local function RepPills_Layout()
 	end
 end
 
--- Boss list
 local function BossJump_OnClick()
 	local _, menu = FDJ.BossJumpParts()
 	if not menu then return end
@@ -931,7 +874,6 @@ local function BossJump_OnClick()
 	end
 end
 
--- Jump to boss arrow
 local function BossJump_Update()
 	local arrow = FDJ.BossJumpParts()
 	if arrow and not arrow.IsSkinned then
@@ -949,7 +891,6 @@ local function BossSummon_Update(frame)
 	end
 end
 
--- Raids page
 local function Skin_RaidsPanel()
 	local panel = ForeverDungeonJournalRaidsPanel
 	if not panel then return end
@@ -973,7 +914,6 @@ local function Skin_RaidsPanel()
 	end
 end
 
--- Reputation rewards panel on raid pages
 local function RepTab_OnClick()
 	for _, panel in next, { ForeverDungeonJournalFrame.dungeonMapPanel:GetParent():GetChildren() } do
 		if panel.host and not panel.IsSkinned then
@@ -983,7 +923,6 @@ local function RepTab_OnClick()
 	end
 end
 
--- Reputation tab next to the Map tab
 local function RaidTabs_Update()
 	for _, button in next, { ForeverDungeonJournalFrame.bossesTab:GetParent():GetChildren() } do
 		if button.fdjIconBorder and not button.IsSkinned then
@@ -993,7 +932,6 @@ local function RaidTabs_Update()
 	end
 end
 
--- Contents of the crate reward, built on its first click
 local function RealsRow_OnClick()
 	local popup = ForeverDungeonJournalCrateContents
 	if not popup or popup.IsSkinned then return end
@@ -1008,7 +946,6 @@ local function RealsRow_OnClick()
 	popup.IsSkinned = true
 end
 
--- Undermine Real rewards
 local function RealsContent_SetHeight(content)
 	for _, row in next, { content:GetChildren() } do
 		if not row.IsSkinned then
@@ -1018,12 +955,10 @@ local function RealsContent_SetHeight(content)
 	end
 end
 
--- Undermine Reals page, built on its first open
 local function Skin_RealsPanel()
 	local panel = ForeverDungeonJournalRealsPanel
 	if not panel or panel.IsSkinned then return end
 
-	-- Track shows its state by its text color only
 	SkinBackdropButton(panel.compact)
 	SkinBackdropButton(panel.track)
 	S:HandleCheckBox(panel.mine)
@@ -1039,7 +974,6 @@ local function Skin_Frame()
 	local frame = ForeverDungeonJournalFrame
 	if not frame then return end
 
-	-- Main Frame
 	frame:SetBackdrop()
 	frame:StripTextures()
 	frame:CreateBackdrop('Transparent')
@@ -1047,11 +981,9 @@ local function Skin_Frame()
 	S:HandleCloseButton(frame.closeButton)
 	S:HandleButton(frame.backButton)
 
-	-- Previous and next dungeon
 	S:HandleNextPrevButton(frame.prevDungeonButton, 'left', nil, nil, nil, nil, 24)
 	S:HandleNextPrevButton(frame.nextDungeonButton, 'right', nil, nil, nil, nil, 24)
 
-	-- Language select, Export and Report top right
 	for _, button in next, { frame.languageSelectorButton, frame.exportButton, frame.bugReportButton } do
 		S:HandleButton(button)
 	end
@@ -1059,7 +991,6 @@ local function Skin_Frame()
 	hooksecurefunc(FDJ, 'ToggleBugReportWindow', Skin_BugReportWindow)
 	SkinPopupMenu(frame.languageMenu)
 
-	-- Search
 	local searchBox = frame.searchEditBox
 	searchBox:SetBackdrop()
 	S:HandleEditBox(searchBox)
@@ -1070,7 +1001,6 @@ local function Skin_Frame()
 	searchResults:SetTemplate('Transparent')
 	hooksecurefunc(searchResults, 'SetHeight', Results_SetHeight)
 
-	-- Dungeon List
 	local home = frame.homePanel
 	home:SetBackdrop()
 	home:StripTextures()
@@ -1079,7 +1009,6 @@ local function Skin_Frame()
 	SkinBackdropButton(frame.homeShowAllButton)
 	hooksecurefunc(FDJ, 'ApplyHomeEditChrome', HomeEdit_ApplyChrome)
 
-	-- Loot Filter, the second button sits top right on dungeon pages
 	SkinBackdropButton(frame.lootFilterButton)
 	SkinBackdropButton(frame.lootFilterPageButton)
 
@@ -1087,31 +1016,26 @@ local function Skin_Frame()
 	hooksecurefunc(FDJ, 'ShowLootFilterList', Skin_LootFilterResults)
 	hooksecurefunc(FDJ, 'ShowLootFilterResults', Skin_LootFilterLoading)
 
-	-- Tier Sets
 	hooksecurefunc(FDJ, 'OpenTierPage', Skin_TierPanel)
 	hooksecurefunc(FDJ, 'UpdateDungeonArrows', TierBack_Update)
 	hooksecurefunc(FDJ, 'UpdateDungeonArrows', BossJump_Update)
 
-	-- PvP, the same rewards page also shows raid reputation rewards
 	hooksecurefunc(FDJ, 'OpenPvPPage', PvPPage_Layout)
 	hooksecurefunc(FDJ, 'SetPvPShowAll', PvPPage_Layout)
 	hooksecurefunc(FDJ, 'OpenPvPRewards', PvPRewards_Open)
 	hooksecurefunc(FDJ, 'OpenFactionRewards', PvPRewards_Open)
 
-	-- Raids and Undermine Reals
 	hooksecurefunc(FDJ, 'OpenRaidsPage', Skin_RaidsPanel)
 	hooksecurefunc(FDJ, 'OpenFunnyItems', Skin_RaidsPanel)
 	hooksecurefunc(FDJ, 'OpenLegendaries', Skin_RaidsPanel)
 	hooksecurefunc(FDJ, 'GreyRaidTabs', RaidTabs_Update)
 	hooksecurefunc(FDJ, 'OpenRealsPage', Skin_RealsPanel)
 
-	-- Favourites
 	SkinBackdropButton(frame.favouritesButton)
 
 	hooksecurefunc(FDJ, 'ToggleFavouritesWindow', Skin_FavouritesWindow)
 	hooksecurefunc(FDJ, 'ShowItemFavouriteMenu', Skin_FavouriteMenu)
 
-	-- Character Logs
 	SkinBackdropButton(frame.runLogButton)
 	frame.runLogButton.icon:SetInside()
 	hooksecurefunc(FDJ, 'ToggleRunLog', Skin_RunLogWindow)
@@ -1121,7 +1045,6 @@ local function Skin_Frame()
 	hooksecurefunc(frame.homeCardsContent, 'SetHeight', HomeContent_SetHeight)
 	HomeContent_SetHeight(frame.homeCardsContent)
 
-	-- Dungeon Page
 	frame.contentPanel:SetBackdrop()
 	frame.contentParchment:Hide()
 	frame.atmosphere:Hide()
@@ -1137,7 +1060,6 @@ local function Skin_Frame()
 	hooksecurefunc(FDJ, 'ShowLFGMenu', Skin_LFGMenu)
 	hooksecurefunc(FDJ, 'ShowBrowseHint', Skin_BrowseHint)
 
-	-- Bosses
 	SkinPanel(frame.leftPanel)
 	SkinPanel(frame.rightPanel)
 	frame.leftParchment:Hide()
@@ -1154,7 +1076,6 @@ local function Skin_Frame()
 	BossContent_SetHeight(frame.bossContent)
 	LootContent_SetHeight(frame.lootContent)
 
-	-- Quests
 	SkinPanel(frame.questLeftPanel)
 	SkinPanel(frame.questRightPanel)
 	frame.questLeftParchment:Hide()
@@ -1172,7 +1093,6 @@ local function Skin_Frame()
 	hooksecurefunc(FDJ, 'ShowQuestRowMenu', Skin_QuestRowMenu)
 	QuestContent_SetHeight(frame.questContent)
 
-	-- Quest Details
 	frame.questTextInset:SetBackdrop()
 	frame.questHeaderSeparator:Hide()
 
@@ -1201,7 +1121,6 @@ local function Skin_Frame()
 	S:HandleNextPrevButton(frame.questPrevStepButton, 'left', nil, true)
 	S:HandleNextPrevButton(frame.questNextStepButton, 'right', nil, true)
 
-	-- Same look as the reward rows
 	frame.questXPReward:SetTemplate('Transparent')
 	frame.questMoneyReward:SetTemplate('Transparent')
 	hooksecurefunc(FDJ, 'LayoutRepPills', RepPills_Layout)
@@ -1211,14 +1130,12 @@ local function Skin_Frame()
 	hooksecurefunc(frame.questDetailContent, 'SetHeight', QuestDetail_Extras)
 	ItemContent_SetHeight(frame.questDetailContent)
 
-	-- Dungeon Map
 	frame.dungeonMapPanel:SetTemplate()
 	frame.dungeonMapCanvas:SetBackdrop()
 	hooksecurefunc(FDJ, 'RenderCustomDungeonMap', Map_Render)
 	hooksecurefunc(FDJ, 'RenderCustomDungeonMap', SkipRun_Render)
 	hooksecurefunc(FDJ, 'RefreshWorldMapOverlay', Skin_WorldMapButtons)
 
-	-- Route Guide
 	local routePanel = frame.routePanel
 	routePanel:StripTextures()
 	routePanel:SetTemplate()
@@ -1227,12 +1144,10 @@ local function Skin_Frame()
 	S:HandleScrollBar(frame.routeStepScroll.ScrollBar)
 	hooksecurefunc(frame.routeStepContent, 'SetHeight', RouteContent_SetHeight)
 
-	-- Settings window
 	hooksecurefunc(FDJ, 'ToggleSettingsPanel', Skin_SettingsPanel)
 	hooksecurefunc(FDJ, 'OpenSettingsAt', Skin_SettingsPanel)
 	hooksecurefunc(FDJ, 'OpenExportTab', Skin_SettingsPanel)
 
-	-- Options > AddOns page
 	local options = ForeverDungeonJournalOptionsPanel
 	if options then
 		for _, button in next, { options:GetChildren() } do
@@ -1240,7 +1155,6 @@ local function Skin_Frame()
 		end
 	end
 
-	-- Item tooltips
 	local blizzard = E.private.skins.blizzard
 	if blizzard.enable and blizzard.tooltip then
 		ForeverDungeonJournalCompareTooltip1.fdjSolidBackground:Hide()

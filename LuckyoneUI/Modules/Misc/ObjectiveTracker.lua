@@ -16,7 +16,8 @@ local NORMAL_FONT_COLOR = NORMAL_FONT_COLOR
 local RAID_CLASS_COLORS = RAID_CLASS_COLORS
 
 local E = Private.ElvUI and ElvUI[1]
-local S -- ElvUI skins, only while its objective tracker skin is active
+-- Only set while ElvUI's objective tracker skin is active
+local S
 
 local hooked
 
@@ -28,9 +29,8 @@ local modules = {}
 local blocks = {}
 local lines = {}
 local skinned = {}
-local poiAnchors = {} -- Blizzard y offset of every quest and adventure icon, refreshed by each layout
+local poiAnchors = {}
 
--- Delve, currency and timer headers inside the scenario widget containers
 local headerWidgets = {
 	[Enum.UIWidgetVisualizationType.ScenarioHeaderCurrenciesAndBackground] = true,
 	[Enum.UIWidgetVisualizationType.ScenarioHeaderDelves] = true,
@@ -48,7 +48,6 @@ end
 local function UpdateUnderline(header, db)
 	local underline = underlines[header]
 	if not underline then
-		-- Below the text and above the Blizzard art, black border behind the bar like the ElvUI templates
 		underline = { border = header:CreateTexture(nil, 'BACKGROUND'), bar = header:CreateTexture(nil, 'BACKGROUND', nil, 1) }
 		underline.border:SetColorTexture(0, 0, 0)
 		underlines[header] = underline
@@ -66,7 +65,6 @@ local function UpdateUnderline(header, db)
 	bar:SetVertexColor(color.r, color.g, color.b)
 
 	-- Grows up from the bottom edge of the header, the block or header below never gets covered
-	-- The bar sits inside the border, zero width follows the header
 	local inset = db.underlineBorder and 1 or 0
 	local width, height, offset = db.underlineWidth, db.underlineHeight, db.underlineOffset
 	local innerWidth, innerHeight = width - inset * 2, height - inset * 2
@@ -92,7 +90,6 @@ local function UpdateUnderline(header, db)
 	border:SetShown(db.underlineBorder)
 
 	-- Zero is not a size to a texture, it falls back to the file dimensions
-	-- Nothing fits inside the border at a height of 1 or 2, so only the border stays
 	if innerHeight > 0 and (dynamic or innerWidth > 0) then
 		bar:SetHeight(innerHeight)
 		bar:Show()
@@ -101,7 +98,6 @@ local function UpdateUnderline(header, db)
 	end
 end
 
--- Main header of the tracker and the header of every module (Quests, Campaign, World Quests)
 local function UpdateHeader(header, db)
 	local text = header.Text
 	Private:SetFont(text, db.font, db.fontSize, db.fontOutline)
@@ -180,7 +176,6 @@ local function SkinFindGroupButtons(module)
 end
 
 -- ElvUI paints the bar backdrop with a darkened copy of the fill color
--- This faded backdrop color fits the rest of the UI better
 local function ColorProgressBar(module, key)
 	if not S then return end
 
@@ -221,7 +216,6 @@ local function SkinHeaderWidget(container, widgetID)
 	-- The level below the widget is only good until the next layout, see UpdateWidgetLevels
 	CreateToastBackdrop(widget)
 
-	-- The bar only shows while the texture kit has a fill
 	local bar = widget.TimerBar
 	if bar then
 		bar:CreateBackdrop()
@@ -257,7 +251,6 @@ local function SkinWidgetContainer(container)
 	hooksecurefunc(container, 'CreateWidget', SkinHeaderWidget)
 	hooksecurefunc(container, 'UpdateWidgetLayout', UpdateWidgetLevels)
 
-	-- Whatever the container already holds, nil before its first widget set
 	if container.widgetFrames then
 		for widgetID in pairs(container.widgetFrames) do
 			SkinHeaderWidget(container, widgetID)
@@ -265,7 +258,6 @@ local function SkinWidgetContainer(container)
 	end
 end
 
--- Fixed block with the dungeon, delve or scenario stage name, Blizzard paints a toast behind it
 -- Alpha zero instead of clearing the textures, every stage change puts the atlas back on them
 local function UpdateStageBackdrop(block)
 	block.backdrop:SetShown(block.NormalBG:IsShown())
@@ -280,7 +272,6 @@ local function SkinSpellButtons(module)
 	for spellFrame in pool:EnumerateActive() do
 		local button = spellFrame.SpellButton
 		if not skinned[button] then
-			-- The ring around the icon goes, ElvUI's hover and yellow click flash take over
 			button:SetNormalTexture(E.ClearTexture)
 			button:StyleButton()
 
@@ -301,7 +292,6 @@ local function SkinScenario(module)
 	SkinWidgetContainer(module.TopWidgetContainerBlock.WidgetContainer)
 	SkinWidgetContainer(module.BottomWidgetContainerBlock.WidgetContainer)
 
-	-- Whatever spells are up right now, enabling from the config comes after the layout
 	SkinSpellButtons(module)
 
 	if skinned[block] then return end
@@ -309,7 +299,8 @@ local function SkinScenario(module)
 	block.NormalBG:SetAlpha(0)
 	block.FinalBG:SetAlpha(0)
 	block.ThemeOverlay:SetAlpha(0)
-	block.GlowTexture:SetTexture(nil) -- The new stage flash animates the alpha, so the texture has to go
+	-- The new stage flash animates the alpha, so the texture has to go
+	block.GlowTexture:SetTexture(nil)
 
 	CreateToastBackdrop(block)
 
@@ -358,7 +349,6 @@ local function CheckAnim_OnFinished(anim)
 	anim:GetParent().CheckGlow:SetAlpha(0)
 end
 
--- Runs as the hook after every layout
 local function Module_LayoutBlock(_, block, stale)
 	-- Mouseover resets the colors
 	-- Blocks built from other templates have no highlight
@@ -370,7 +360,6 @@ local function Module_LayoutBlock(_, block, stale)
 		end
 	end
 
-	-- Only the animated templates have the check
 	if block.usedLines then
 		for _, line in pairs(block.usedLines) do
 			if line.CheckAnim and not lines[line] then
@@ -392,7 +381,8 @@ local function UpdateModule(_, module)
 	if not modules[module] then
 		modules[module] = true
 		hooksecurefunc(module, 'LayoutBlock', Module_LayoutBlock)
-		hooksecurefunc(module, 'EndLayout', SkinFindGroupButtons) -- The right edge frames are all there once the layout is done
+		-- The right edge frames are all there once the layout is done
+		hooksecurefunc(module, 'EndLayout', SkinFindGroupButtons)
 		hooksecurefunc(module, 'GetProgressBar', ColorProgressBar)
 
 		if module == _G.AdventureObjectiveTracker then
@@ -400,7 +390,6 @@ local function UpdateModule(_, module)
 		end
 	end
 
-	-- Whatever is on screen right now, pooled quest blocks and the fixed scenario ones
 	-- Blizzard only lays out again on its own events, enabling from the config would leave the old colors until then
 	if module.usedBlocks then
 		for _, list in pairs(module.usedBlocks) do
@@ -433,7 +422,7 @@ local function Header_SetCollapsed(header, collapsed)
 	button:GetPushedTexture():SetAtlas(collapsed and 'ui-questtrackerbutton-secondary-expand-pressed' or 'ui-questtrackerbutton-secondary-collapse-pressed', true)
 end
 
--- Config, also runs after Edit Mode swaps the font objects for its text size and after ElvUI puts its font on them
+-- Also runs after Edit Mode swaps the font objects for its text size and after ElvUI puts its font on them
 function Private:ObjectiveTracker_Update()
 	if not hooked then return end
 
@@ -451,13 +440,11 @@ function Private:ObjectiveTracker_Update()
 	end
 end
 
--- Restore profile defaults config button
 function Private:ObjectiveTracker_ResetDefaults()
 	Private:ResetDefaults(Private.Addon.db.profile.misc.objectiveTracker, Private.Defaults.profile.misc.objectiveTracker)
 	Private:ObjectiveTracker_Update()
 end
 
--- Runs on enable, the fonts have to be in place before the tracker builds its first layout at PLAYER_ENTERING_WORLD
 function Private:ObjectiveTracker()
 	local db = Private.Addon.db.profile.misc.objectiveTracker
 

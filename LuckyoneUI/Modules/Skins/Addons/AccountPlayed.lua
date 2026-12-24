@@ -23,7 +23,6 @@ local function SkinSidePanel(panel)
 	panel.IsSkinned = true
 end
 
--- Slider, checkboxes and text buttons
 local function SkinOptions(panel)
 	for _, child in next, { panel:GetChildren() } do
 		if child:IsObjectType('CheckButton') then
@@ -36,7 +35,6 @@ local function SkinOptions(panel)
 	end
 end
 
--- Settings panel
 local function SettingsGear_OnClick()
 	local panel = AccountPlayedSettingsPanel
 	if panel.IsSkinned then return end
@@ -45,7 +43,6 @@ local function SettingsGear_OnClick()
 	SkinOptions(panel)
 end
 
--- Character list
 local function ShowCharPanel()
 	local panel = AccountPlayed.charPanel
 	if panel.IsSkinned then return end
@@ -53,11 +50,9 @@ local function ShowCharPanel()
 	SkinSidePanel(panel)
 end
 
--- Runs once the main window and its gear exist
 local function AttachSettingsGear(frame)
 	if frame.IsSkinned then return end
 
-	-- Main Frame
 	local resizeGrip, closeButton = frame:GetChildren()
 	frame:SetTemplate('Transparent')
 	S:HandleCloseButton(closeButton, frame, 0, 0)
@@ -66,7 +61,6 @@ local function AttachSettingsGear(frame)
 
 	resizeGrip:Point('BOTTOMRIGHT', -1, 1)
 
-	-- Class bars
 	for _, row in next, AccountPlayed.popupRows do
 		S:HandleStatusBar(row.bar)
 	end

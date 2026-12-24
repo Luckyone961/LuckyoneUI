@@ -25,14 +25,12 @@ function Private:PrivacyOverlay()
 	texture:SetAllPoints()
 	texture:SetColorTexture(0.1, 0.1, 0.1, 1)
 
-	-- Text on the overlay
 	local text = PrivacyOverlay:CreateFontString()
 	text:SetFontObject(Private.ElvUI and 'ElvUIFontNormal' or 'GameFontNormal')
 	text:SetPoint('CENTER')
 	text:SetTextColor(1, 1, 1, 1)
 	text:SetText(L["Chat Hidden. Click to show."])
 
-	-- Covers the chat again on every mode change (minimize and maximize included), club change and reopen, the parent handles hiding it
 	local function UpdateOverlay()
 		PrivacyOverlay:ClearAllPoints()
 

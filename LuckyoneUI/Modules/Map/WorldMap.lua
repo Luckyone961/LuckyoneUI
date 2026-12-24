@@ -17,8 +17,8 @@ local _G = _G
 local WorldMapFrame = _G.WorldMapFrame
 
 local pin
-local textures = {} -- Reused for every map
-local explored = {} -- First tile of every overlay
+local textures = {}
+local explored = {}
 
 -- Tile files are the next power of two from 16 up, the last row and column hold the remainder
 local function FileSize(pixels)

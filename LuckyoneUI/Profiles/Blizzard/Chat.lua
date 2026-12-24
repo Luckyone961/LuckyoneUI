@@ -21,11 +21,9 @@ local VoiceTranscriptionFrame_UpdateVoiceTab = VoiceTranscriptionFrame_UpdateVoi
 
 local VOICE = VOICE
 
--- Chat setup for tabs, windows and channels
 function Private:Setup_Chat(installer)
 	local chats = _G.CHAT_FRAMES
 
-	-- CVars Chat
 	SetCVar('chatClassColorOverride', 0)
 	SetCVar('chatMouseScroll', 1)
 	SetCVar('chatStyle', 'classic')
@@ -34,11 +32,9 @@ function Private:Setup_Chat(installer)
 	SetCVar('whisperMode', 'inline')
 	SetCVar('wholeChatWindowClickable', 0)
 
-	-- CVars Voice Transcription
 	SetCVar('speechToText', 0)
 	SetCVar('textToSpeech', 0)
 
-	-- Reset chat to Blizzard defaults
 	FCF_ResetChatWindows()
 
 	-- Force initialize text-to-speech (it doesn't get shown)
@@ -46,7 +42,6 @@ function Private:Setup_Chat(installer)
 	FCF_ResetChatWindow(voiceChat, VOICE)
 	FCF_DockFrame(voiceChat, 3)
 
-	-- Open 3 new tabs
 	FCF_OpenNewWindow()
 	FCF_OpenNewWindow()
 	FCF_OpenNewWindow()
@@ -59,10 +54,8 @@ function Private:Setup_Chat(installer)
 			module:FCFTab_UpdateColors(module:GetTab(frame))
 		end
 
-		-- Font size for all tabs
 		FCF_SetChatWindowFontSize(nil, frame, 14)
 
-		-- Tabs
 		if id == 1 then
 			FCF_SetWindowName(frame, 'Main')
 			if Private.ElvUI then
@@ -88,9 +81,9 @@ function Private:Setup_Chat(installer)
 	end
 
 	for id, groups in next, {
-		[4] = { 'WHISPER', 'BN_WHISPER', 'IGNORED' }, -- Whisper tab
-		[5] = { 'GUILD', 'GUILD_ACHIEVEMENT', 'OFFICER' }, -- Guild tab
-		[6] = { 'PARTY', 'PARTY_LEADER', 'RAID', 'RAID_LEADER', 'RAID_WARNING', 'INSTANCE_CHAT', 'INSTANCE_CHAT_LEADER', 'SYSTEM' }, -- Party tab
+		[4] = { 'WHISPER', 'BN_WHISPER', 'IGNORED' },
+		[5] = { 'GUILD', 'GUILD_ACHIEVEMENT', 'OFFICER' },
+		[6] = { 'PARTY', 'PARTY_LEADER', 'RAID', 'RAID_LEADER', 'RAID_WARNING', 'INSTANCE_CHAT', 'INSTANCE_CHAT_LEADER', 'SYSTEM' },
 	} do
 		local frame = _G['ChatFrame' .. id]
 		frame:RemoveAllMessageGroups()
@@ -99,12 +92,10 @@ function Private:Setup_Chat(installer)
 		end
 	end
 
-	-- Remove whispers from main tab
 	_G.ChatFrame1:RemoveMessageGroup('IGNORED')
 	_G.ChatFrame1:RemoveMessageGroup('WHISPER')
 	_G.ChatFrame1:RemoveMessageGroup('BN_WHISPER')
 
-	-- Select the main tab
 	FCFDock_SelectWindow(_G.GENERAL_CHAT_DOCK, _G.ChatFrame1)
 
 	Private:Print(L["Chat setup successful."], installer)

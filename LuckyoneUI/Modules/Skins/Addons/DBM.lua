@@ -23,7 +23,6 @@ local function Area_BackdropColor(area)
 	area:SetBackdropColor(0, 0, 0, 0.25)
 end
 
--- Option groups and spell groups (TooltipBorderBackdropTemplate)
 local function SkinArea(area)
 	area.NineSlice:SetAlpha(0)
 	area.callbackBackdropColor = Area_BackdropColor
@@ -77,7 +76,6 @@ local function SkinWidget(widget)
 	elseif widget.SetColorRGB then
 		SkinColorSelect(widget)
 	elseif widget:IsObjectType('Button') then
-		-- Buttons, note buttons and the color Reset buttons
 		S:HandleButton(widget)
 	end
 end
@@ -92,7 +90,6 @@ local function SkinNewWidgets()
 	end
 end
 
--- Minimal tabs, top tabs on Retail
 local function SkinTab(tab)
 	tab:StripTextures(nil, true)
 	tab:CreateBackdrop('Transparent')
@@ -113,7 +110,6 @@ local function SkinOptionsFrame(frame)
 		S:HandleButton(button)
 	end
 
-	-- Tabs, search box and Clear button
 	for i = 1, #frame.tabs do
 		SkinTab(_G['DBM_GUI_OptionsFrameTab'..i])
 	end
@@ -122,14 +118,12 @@ local function SkinOptionsFrame(frame)
 	S:HandleButton(frame.searchClearButton)
 	frame.searchClearButton:Point('LEFT', frame.searchBox, 'RIGHT', 5, 0)
 
-	-- Category list and panels
 	local list = _G.DBM_GUI_OptionsFrameList
 	local container = _G.DBM_GUI_OptionsFramePanelContainer
 	local wrapper = list:GetParent()
 	wrapper:SetTemplate('Transparent')
 	wrapper:Point('TOPLEFT', 15, -64)
 
-	-- Divider
 	for _, region in next, { wrapper:GetRegions() } do
 		if select(2, region:GetPoint()) == list then
 			region:SetColorTexture(unpack(E.media.bordercolor))
@@ -142,7 +136,6 @@ local function SkinOptionsFrame(frame)
 
 	S:HandleScrollBar(_G.DBM_GUI_OptionsFrameListScrollBar)
 
-	-- Category rows
 	local r, g, b = unpack(E.media.rgbvaluecolor)
 	for _, button in next, list.buttons do
 		local highlight = button:GetHighlightTexture()
@@ -166,7 +159,6 @@ local function SkinOptionsFrame(frame)
 	S:HandleScrollBar(scrollBar)
 end
 
--- Copy link dialog, note editor, import and export popup, Midnight setup wizard
 local function SkinDialog(frame)
 	if frame.IsSkinned then return end
 
@@ -186,7 +178,6 @@ local function SkinDialog(frame)
 		elseif child:IsObjectType('Button') then
 			S:HandleButton(child)
 		else
-			-- Import and export text area box
 			child:SetTemplate()
 		end
 	end
@@ -208,7 +199,6 @@ local function SkinProfilePopup()
 	end
 end
 
--- Refresh icon inside a button border
 local function SkinRefreshButton(button)
 	S:HandleButton(button, nil, nil, nil, nil, nil, nil, true)
 
@@ -220,7 +210,6 @@ local function SkinRefreshButton(button)
 	button:GetPushedTexture():SetInside()
 end
 
--- Raid Checks and Keystones windows (DefaultPanelTemplate with bottom tabs)
 local function SkinToolWindow(frame)
 	S:HandleFrame(frame)
 
@@ -234,7 +223,6 @@ local function SkinToolWindow(frame)
 			if child:GetScript('OnClick') == _G.UIPanelCloseButton_OnClick then
 				S:HandleCloseButton(child)
 			elseif child.Left then
-				-- Gear tab Group and Guild buttons
 				S:HandleButton(child)
 				child:StyleButton(nil, true, true)
 			else
@@ -273,7 +261,6 @@ local function RaidChecks_Show()
 	frame.IsSkinned = true
 end
 
--- Midnight setup wizard (Retail)
 local function MidnightPopup_ShowMidnightPopup()
 	local frame = select(-1, _G.UIParent:GetChildren())
 	if not frame:IsForbidden() and frame.button then
@@ -281,7 +268,6 @@ local function MidnightPopup_ShowMidnightPopup()
 	end
 end
 
--- Battle res timer (Retail)
 local function SkinBattleRez()
 	local frame = _G.DBMBattleRezTimerFrame
 	if not frame or frame.IsSkinned then return end
@@ -297,12 +283,10 @@ local function Skin_DBMCore()
 	local DBM = _G.DBM
 	if not DBM then return end
 
-	-- Raid Checks window
 	if DBM.RaidChecks then
 		hooksecurefunc(DBM.RaidChecks, 'Show', RaidChecks_Show)
 	end
 
-	-- Keystones window and Midnight setup wizard, Retail only
 	local keystones = _G.DBMKeystonesFrame
 	if keystones then
 		SkinToolWindow(keystones)
@@ -316,7 +300,6 @@ local function Skin_DBMCore()
 		hooksecurefunc(DBM, 'IsFontValid', SkinBattleRez)
 	end
 
-	-- Copy link dialog and note editor
 	hooksecurefunc(DBM, 'ShowUpdateReminder', function() SkinDialog(_G.DBMUpdateReminder) end)
 	hooksecurefunc(DBM, 'ShowNoteEditor', function() SkinDialog(_G.DBMNotesEditor) end)
 	hooksecurefunc(DBM, 'ShowTextEditor', function() SkinDialog(_G.DBMNotesEditor) end)
@@ -337,7 +320,6 @@ local function Skin_DBMGUI()
 	hooksecurefunc(DBM_GUI, 'CreateExportProfile', SkinProfilePopup)
 	hooksecurefunc(DBM_GUI, 'CreateImportProfile', SkinProfilePopup)
 
-	-- First pass over the static panels
 	RunNextFrame(SkinNewWidgets)
 end
 

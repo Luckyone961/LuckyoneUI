@@ -38,7 +38,6 @@ local function GetInputBackground(editBox)
 	end
 end
 
--- Entries come from a pool
 local function AutoComplete_DisplayResults(frame)
 	frame.backdrop:SetShown(frame.Background:IsShown())
 
@@ -74,11 +73,9 @@ local function Skin_DeveloperConsole()
 	local console = _G.DeveloperConsole
 	if not console then return end
 
-	-- Filter Bar
 	local filters = console.Filters
 	SkinBarBackground(filters.Background)
 
-	-- Cover the spacing between screen edge and console skin
 	filters.Background:NudgePoint(0, 2, nil, 'TOPLEFT')
 
 	local r, g, b = unpack(E.media.bordercolor)
@@ -92,7 +89,6 @@ local function Skin_DeveloperConsole()
 
 	SkinClearButton(filters.EditBox.ClearTextButton)
 
-	-- Message Frame
 	local messageFrame = console.MessageFrame
 	messageFrame.Background:SetAlpha(0)
 	messageFrame:CreateBackdrop('Transparent')
@@ -101,12 +97,10 @@ local function Skin_DeveloperConsole()
 
 	S:HandleTrimScrollBar(console.ScrollBar)
 
-	-- Input Bar
 	local editBox = console.EditBox
 	SkinBarBackground(GetInputBackground(editBox))
 	SkinClearButton(editBox.ClearTextButton)
 
-	-- Auto Complete
 	SkinAutoComplete(console.AutoComplete)
 end
 

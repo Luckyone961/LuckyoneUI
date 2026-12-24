@@ -25,7 +25,6 @@ local function ResizeButton_OnMouseUp(self)
 	CH.CopyChatFrame:StopMovingOrSizing()
 end
 
--- The scroll bar ends above the button while it is shown
 local function SetResizeButton(show)
 	if show and not resizeButton then
 		local frame = CH.CopyChatFrame
@@ -58,14 +57,12 @@ function Private:CopyChat()
 		SetResizeButton(db.sizing == 'BUTTON')
 		Private:SetFont(editBox, db.font, db.fontSize, db.fontOutline)
 
-		-- Dragged sizes are not stored
 		if db.sizing == 'CUSTOM' then
 			frame:Size(db.width, db.height)
 		end
 
 		styled = true
 	elseif styled then
-		-- Back to the ElvUI font and size
 		SetResizeButton(false)
 		editBox:SetFontObject('ChatFontNormal')
 		frame:Size(700, 200)

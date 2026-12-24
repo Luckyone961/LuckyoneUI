@@ -21,12 +21,10 @@ local S = E:GetModule('Skins')
 
 local skinned, sendPopupSkinned, versionLabel
 
--- Hide it while there is no page count (Options tab, empty sack)
 local function CountLabel_SetText(_, text)
 	versionLabel:SetShown(text and text ~= '')
 end
 
--- Options tab
 local function SkinOptions(options)
 	for _, child in next, { options:GetChildren() } do
 		if child:IsObjectType('CheckButton') then
@@ -70,10 +68,9 @@ local function SkinBugSackFrame()
 	local frame = _G.BugSackFrame
 	if not frame then return end
 
-	-- Main Frame
 	S:HandleFrame(frame)
 
-	-- Scroll Bar (the scroll frame is unnamed, reach it through the text area)
+	-- The scroll frame is unnamed, reach it through the text area
 	local scrollArea = _G.BugSackScrollText:GetParent()
 	if Private.isModern then
 		S:HandleTrimScrollBar(scrollArea.ScrollBar)
@@ -81,7 +78,6 @@ local function SkinBugSackFrame()
 		S:HandleScrollBar(scrollArea.ScrollBar)
 	end
 
-	-- Buttons
 	local prevButton = _G.BugSackPrevButton
 	local nextButton = _G.BugSackNextButton
 	local highlightButton = _G.BugSackHighlightButton
@@ -93,20 +89,18 @@ local function SkinBugSackFrame()
 		button:Height(24)
 	end
 
-	-- Move the paging buttons into the bottom corners
 	prevButton:ClearAllPoints()
 	prevButton:Point('BOTTOMLEFT', frame, 'BOTTOMLEFT', 12, 6)
 	nextButton:ClearAllPoints()
 	nextButton:Point('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -12, 6)
 
-	-- Highlight (bug tabs) and Wipe (Options tab) fill the space between them with a 1px gap on each side
 	for _, button in next, { highlightButton, wipeButton } do
 		button:ClearAllPoints()
 		button:Point('LEFT', prevButton, 'RIGHT', 1, 0)
 		button:Point('RIGHT', nextButton, 'LEFT', -1, 0)
 	end
 
-	-- Tabs under the bottom left corner with a 1px gap, ElvUI insets the tab backdrop by 3px on modern clients and 10px on classic
+	-- ElvUI insets the tab backdrop by 3px on modern clients and 10px on classic
 	local inset = Private.isModern and 3 or 10
 	local lastTab
 
@@ -123,7 +117,7 @@ local function SkinBugSackFrame()
 		lastTab = tab
 	end
 
-	-- Close Button (classic, modern already has it from HandleFrame) and the Options tab
+	-- Modern clients already got their close button from HandleFrame
 	local BugSack = _G.BugSack
 	local closeButton
 
@@ -136,7 +130,6 @@ local function SkinBugSackFrame()
 		end
 	end
 
-	-- Send sits left of the close button
 	closeButton = closeButton or frame.CloseButton
 	local sendButton = _G.BugSackSendButton
 	S:HandleNextPrevButton(sendButton, 'up', nil, true)
@@ -167,7 +160,6 @@ local function SkinBugSackFrame()
 		end
 	end
 
-	-- Addon and game versions left of the page count (top right)
 	if countLabel then
 		local _, elvVersion = E:ParseVersionString('ElvUI')
 		local gameVersion = GetBuildInfo()
@@ -179,7 +171,6 @@ local function SkinBugSackFrame()
 		versionLabel:SetText(format('%sElvUI:|r %s %sLuckyoneUI:|r %s %sPatch:|r %s %sPage:|r', hex, elvVersion, hex, Private.VersionString, hex, gameVersion, hex))
 		versionLabel:SetPoint('RIGHT', countLabel, 'LEFT', -6, 0)
 
-		-- The session label runs up to the count label, end it before ours
 		if sessionLabel then
 			sessionLabel:SetPoint('RIGHT', versionLabel, 'LEFT', -8, 0)
 		end

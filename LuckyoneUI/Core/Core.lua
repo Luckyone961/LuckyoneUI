@@ -53,7 +53,6 @@ local AddOns = {
 	LuckyoneUI = true
 }
 
--- Chat print
 function Private:Print(msg, installer)
 	print(Private.Name .. ': ' .. msg)
 
@@ -62,14 +61,12 @@ function Private:Print(msg, installer)
 	end
 end
 
--- Restore defaults config buttons, the enable toggle survives the wipe
 function Private:ResetDefaults(db, defaults)
 	local enable = db.enable
 	MergeTable(wipe(db), CopyTable(defaults))
 	db.enable = enable
 end
 
--- Font strings and font objects share this
 function Private:SetFont(text, font, size, outline)
 	local shadow = strfind(outline, 'SHADOW')
 	if shadow then
@@ -77,11 +74,11 @@ function Private:SetFont(text, font, size, outline)
 	end
 
 	text:SetFont(LSM:Fetch('font', font), size, outline == 'NONE' and '' or outline)
-	text:SetShadowColor(0, 0, 0, shadow and (outline == '' and 1 or 0.6) or 0) -- Same as ElvUI, lighter under an outline
+	-- Same as ElvUI - lighter under an outline
+	text:SetShadowColor(0, 0, 0, shadow and (outline == '' and 1 or 0.6) or 0)
 	text:SetShadowOffset(1, -1)
 end
 
--- Drag and drop reorder for the scrolling lists (damage meter bookmarks, mailbox favorites)
 -- The list frame keeps rows, offset, total, visible, dropCount and a marker, its Layout fills the rows from the offset
 local function DragList_ScrollTo(frame, offset)
 	offset = min(max(offset, 0), max(frame.total - frame.visible, 0))
@@ -97,7 +94,6 @@ local function DragList_OnMouseWheel(frame, delta)
 	DragList_ScrollTo(frame, frame.offset - delta)
 end
 
--- The row under the cursor
 local function DropIndex(frame, y)
 	for index = 1, frame.dropCount do
 		if y >= frame.rows[index]:GetBottom() then
@@ -108,7 +104,6 @@ local function DropIndex(frame, y)
 	return frame.offset + frame.dropCount
 end
 
--- One row per step while the drag sits on an edge
 local function DragScroll(frame, y, elapsed)
 	-- Nothing to scroll, spare rows past the end have no position either
 	if frame.total <= frame.visible then return end
@@ -133,7 +128,6 @@ local function DragScroll(frame, y, elapsed)
 	DragList_ScrollTo(frame, frame.offset + direction)
 end
 
--- The marker sits above the target while moving up and below it while moving down
 local function DragList_OnUpdate(frame, elapsed)
 	local _, y = GetCursorPosition()
 	y = y / frame:GetEffectiveScale()
@@ -169,7 +163,6 @@ function Private:DragList_Init(frame, layout)
 	frame:SetScript('OnMouseWheel', DragList_OnMouseWheel)
 end
 
--- The dragged row stays dimmed until the layout runs again
 function Private:DragList_Start(frame, row)
 	frame.dragIndex = row.index
 	frame.dropIndex = nil
@@ -182,7 +175,6 @@ function Private:DragList_Start(frame, row)
 	DragList_OnUpdate(frame)
 end
 
--- Ends a running drag, returns where the row came from and where it was dropped
 function Private:DragList_Stop(frame)
 	local from, to = frame.dragIndex, frame.dropIndex
 
@@ -193,7 +185,6 @@ function Private:DragList_Stop(frame)
 	return from, to
 end
 
--- Open settings helper
 local function OpenSettings()
 	if Private.ElvUI then
 		local E = ElvUI[1]
@@ -206,7 +197,6 @@ local function OpenSettings()
 	end
 end
 
--- Installer toggle helper
 local function ToggleInstaller()
 	if Private.Installer:IsShown() then
 		Private.Installer:Hide()
@@ -215,7 +205,6 @@ local function ToggleInstaller()
 	end
 end
 
--- Minimap icon toggle helper
 local function SetMinimapHidden(hide)
 	Private.Addon.db.profile.minimap.hide = hide
 
@@ -226,7 +215,6 @@ local function SetMinimapHidden(hide)
 	end
 end
 
--- Minimap icon
 local LuckyoneLDB = LDB:NewDataObject(Name, {
 	type = 'data source',
 	text = Private.Name,
@@ -249,11 +237,8 @@ local LuckyoneLDB = LDB:NewDataObject(Name, {
 	end,
 })
 
--- Addon Compartment OnClick TOC func
 LuckyoneUI_OnAddonCompartmentClick = OpenSettings
 
--- Reload popup
--- StaticPopup_Show('LUCKYONE_RL')
 StaticPopupDialogs['LUCKYONE_RL'] = {
 	text = L["Reload required - continue?"],
 	button1 = ACCEPT,
@@ -263,8 +248,6 @@ StaticPopupDialogs['LUCKYONE_RL'] = {
 	hideOnEscape = false,
 }
 
--- Editbox popup
--- StaticPopup_Show('LUCKYONE_EDITBOX', text_arg1, text_arg2, data)
 StaticPopupDialogs['LUCKYONE_EDITBOX'] = {
 	text = Private.Name,
 	button1 = OKAY,
@@ -299,7 +282,6 @@ StaticPopupDialogs['LUCKYONE_EDITBOX'] = {
 	hideOnEscape = 1,
 }
 
--- UIParent scale for standalone mode
 function Core:UpdateScale()
 	if Private.ElvUI or not GetCVarBool('useUiScale') then return end
 
@@ -317,7 +299,6 @@ function Core:UpdateScale()
 	end
 end
 
--- Weekly Rewards Frame chat commands
 local function WeeklyRewards()
 	LoadAddOn('Blizzard_WeeklyRewards')
 
@@ -327,7 +308,6 @@ local function WeeklyRewards()
 	frame:SetShown(not frame:IsShown())
 end
 
--- LuckyoneUI chat commands
 local commands = {
 	install = ToggleInstaller,
 	config = OpenSettings,
@@ -341,7 +321,6 @@ local function Toggles(msg)
 	end
 end
 
--- LuckyoneUI ElvUI debug mode
 local function DebugMode(msg)
 	local switch = strlower(msg)
 	local disabled = Private.Addon.db.global.DebugDisabledAddOns
@@ -370,14 +349,13 @@ local function DebugMode(msg)
 	end
 end
 
--- Register all commands
 local function LoadCommands()
 	_G.SLASH_LUCKYONEUI1 = '/lucky'
 	SlashCmdList.LUCKYONEUI = Toggles
 	if Private.isModern then
 		commands.untrack = function() Private:UntrackAllQuests() end
 	end
-	if Private.isRetail then -- Retail chat commands
+	if Private.isRetail then
 		_G.SLASH_LUCKYONEUI_WEEKLY1 = '/vault'
 		_G.SLASH_LUCKYONEUI_WEEKLY2 = '/weekly'
 		SlashCmdList.LUCKYONEUI_WEEKLY = WeeklyRewards

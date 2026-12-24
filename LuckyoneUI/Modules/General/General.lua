@@ -8,7 +8,6 @@ local _G = _G
 local DELETE_ITEM_CONFIRM_STRING = DELETE_ITEM_CONFIRM_STRING
 local StaticPopupDialogs = StaticPopupDialogs
 
--- Prevent GroupLootHistoryFrame from auto-opening after a boss kill or keystone
 local function PreventLootAutoShow()
 	if not (Private.isRetail and Private.Addon.db.profile.qualityOfLife.preventLootAutoShow) then return end
 
@@ -18,7 +17,6 @@ local function PreventLootAutoShow()
 	end
 end
 
--- Easy delete
 local function EasyDelete_OnShow(frame)
 	frame.EditBox:SetText(DELETE_ITEM_CONFIRM_STRING)
 end
@@ -26,12 +24,10 @@ end
 local function EasyDelete()
 	if not Private.Addon.db.profile.qualityOfLife.easyDelete then return end
 
-	-- Higher quality than green, plus quests and quest starters
 	hooksecurefunc(StaticPopupDialogs.DELETE_GOOD_ITEM, 'OnShow', EasyDelete_OnShow)
 	hooksecurefunc(StaticPopupDialogs.DELETE_GOOD_QUEST_ITEM, 'OnShow', EasyDelete_OnShow)
 end
 
--- Removes the Realm names from friendly Nameplates in name-only mode while in a Dungeon/Raid/Battleground
 -- This sets (NamePlateFriendlyFrameOptions.updateNameUsesGetUnitName = nil) without tainting
 local function RemoveNameplateRealm()
 	if not (Private.isModern and Private.Addon.db.profile.misc.removeNameplateRealm) then return end

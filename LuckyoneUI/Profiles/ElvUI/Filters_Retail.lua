@@ -11,16 +11,13 @@ local unpack = unpack
 
 local E = unpack(ElvUI)
 
--- Function to add IDs to a list (fresh table per ID)
 local function Add(list, ids)
 	for _, id in ipairs(ids) do
 		list[id] = list[id] or { enabled = true, color = { r = 1, g = 1, b = 1 } }
 	end
 end
 
--- Aura filters: Retail
 function Private:Setup_Filters(installer)
-	-- General vars
 	local aurawatch = E.global.unitframe.aurawatch
 
 	local ids = {
@@ -236,7 +233,6 @@ function Private:Setup_Filters(installer)
 	aurawatch['EVOKER'][410686]['enabled'] = false -- Symbiotic Bloom
 	aurawatch['EVOKER'][413984]['enabled'] = false -- Shifting Sands
 
-	-- Monk
 	aurawatch['MONK'][119611] = { -- Renewing Mist
 		['enabled'] = true,
 		['displayText'] = true,
@@ -341,7 +337,6 @@ function Private:Setup_Filters(installer)
 		['xOffset'] = 20,
 	}
 
-	-- Discipline
 	aurawatch['PRIEST'][41635] = { -- Prayer of Mending
 		['enabled'] = true,
 		['point'] = 'TOP',
@@ -352,7 +347,9 @@ function Private:Setup_Filters(installer)
 		['style'] = 'texturedIcon',
 		['countX'] = 13,
 	}
-	aurawatch['PRIEST'][17] = {  -- Power Word: Shield
+
+	-- Discipline
+	aurawatch['PRIEST'][17] = { -- Power Word: Shield
 		['enabled'] = true,
 		['point'] = 'TOPRIGHT',
 		['displayText'] = true,

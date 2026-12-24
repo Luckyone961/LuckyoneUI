@@ -11,7 +11,7 @@ local frame
 
 local function CombatText_OnUpdate(self, elapsed)
 	self.elapsed = self.elapsed + elapsed
-	if self.elapsed < 1 then return end -- One second at full alpha before the fade starts
+	if self.elapsed < 1 then return end
 
 	local alpha = 1 - (self.elapsed - 1) / self.fadeTime
 
@@ -47,18 +47,15 @@ function Private:CombatText_Update()
 	frame:SetPoint('CENTER', anchor, 'CENTER', db.xOffset, db.yOffset)
 end
 
--- Restore profile defaults config button
 function Private:CombatText_ResetDefaults()
 	Private:ResetDefaults(Private.Addon.db.profile.misc.combatText, Private.Defaults.profile.misc.combatText)
 	Private:CombatText_Update()
 end
 
--- The Misc hub calls this on PLAYER_REGEN_DISABLED and PLAYER_REGEN_ENABLED
 function Private:CombatText(entering)
 	local db = Private.Addon.db.profile.misc.combatText
 	if not db.enable then return end
 
-	-- Styling only has to run once, the config updates it on the fly
 	if not frame then Private:CombatText_Update() end
 
 	local color = entering and db.enterColor or db.leaveColor

@@ -28,10 +28,10 @@ local Factions = {
 }
 
 local panel, hooked, skinned
-local inset -- Row padding inside the list
-local display = {} -- Filtered copy of the favorites
+local inset
+local display = {}
 local myRealm = strlower(Private.myNormalizedRealm)
-local Layout -- The drag scripts on the buttons redraw through it
+local Layout
 
 local function CreateText(parent, justify)
 	local db = Private.Addon.db.profile.misc.mailbox
@@ -54,7 +54,6 @@ local function IsCurrentRealm(name)
 	return not realm or strlower(gsub(realm, '[%s%-%.]', '')) == myRealm
 end
 
--- The config picks its selected entry through this as well
 function Private:MailboxFavorites_Find(name)
 	if not name then return end
 
@@ -71,7 +70,6 @@ local function MoveFavorite(favorite, target)
 	local _, to = Private:MailboxFavorites_Find(target.name)
 	if not from or not to then return end
 
-	-- Everything between the old and the new spot shifts over
 	tinsert(list, to, tremove(list, from))
 	Private:MailboxFavorites_Update()
 end
@@ -103,7 +101,6 @@ local function Button_OnClick(button)
 	end
 end
 
--- Drag and drop reorder
 local function Button_OnDragStart(button)
 	if not button.favorite then return end
 
@@ -118,12 +115,11 @@ local function Button_OnDragStop()
 	if to and to ~= from then
 		MoveFavorite(panel.entries[from], panel.entries[to])
 	else
-		Layout() -- Takes the dimming off again
+		Layout()
 	end
 end
 
 local function CreateButton(index)
-	-- The Blizzard button brings its own art and highlight, the ElvUI template needs ours
 	local button = CreateFrame('Button', nil, panel.list, skinned and 'BackdropTemplate' or 'UIPanelButtonTemplate')
 	button:RegisterForDrag('LeftButton')
 	button:SetScript('OnClick', Button_OnClick)
@@ -141,7 +137,6 @@ local function CreateButton(index)
 		button.highlight:SetPoint('BOTTOMRIGHT', -1, 1)
 	end
 
-	-- The faction letter keeps its own corner, the name gets trimmed before it
 	button.faction = CreateText(button, 'RIGHT')
 	button.faction:SetPoint('RIGHT', -4, 0)
 
@@ -158,7 +153,6 @@ local function UpdateButton(button, favorite)
 	local color = RAID_CLASS_COLORS[favorite.class] or WHITE_FONT_COLOR
 	local info = Factions[favorite.faction] or Factions.Alliance
 
-	-- The realm only shows up in the tooltip, the click sends the full name
 	button.text:SetText((SplitName(favorite.name)))
 	button.text:SetTextColor(color.r, color.g, color.b)
 	button.faction:SetText(info.label)
@@ -180,7 +174,6 @@ function Layout()
 	local db = Private.Addon.db.profile.misc.mailbox
 	local list = db.favorites
 
-	-- Every Forever favorite is on our realm, the option is hidden there
 	if db.currentRealm and not Private.isForever then
 		wipe(display)
 		for _, favorite in ipairs(list) do
@@ -192,7 +185,6 @@ function Layout()
 		list = display
 	end
 
-	-- Rows grow with the font
 	local rowHeight = db.fontSize + 10
 	local top = inset + (panel.list == panel and rowHeight or 0)
 	local total = #list
@@ -214,7 +206,7 @@ function Layout()
 			button:SetHeight(rowHeight)
 			button:SetPoint('TOPLEFT', inset, y)
 			button:SetPoint('TOPRIGHT', -inset, y)
-			button:SetAlpha((button.index == panel.dragIndex) and 0.4 or 1) -- The dragged one stays dimmed while it scrolls
+			button:SetAlpha((button.index == panel.dragIndex) and 0.4 or 1)
 			UpdateButton(button, button.favorite)
 		end
 
@@ -230,7 +222,6 @@ local function CreatePanel()
 	local MailFrame = _G.MailFrame
 	if not MailFrame then return end
 
-	-- Follow the ElvUI Mail skin so the panel always matches the frame beside it
 	skinned = Private.ElvUI and ElvUI[1].private.skins.blizzard.enable and ElvUI[1].private.skins.blizzard.mail
 
 	-- The Classic DefaultPanel has an empty close button corner
@@ -249,13 +240,11 @@ local function CreatePanel()
 	end
 
 	if header then
-		-- Same header and inset every Blizzard frame is built from
 		panel.list = CreateFrame('Frame', nil, panel, 'InsetFrameTemplate')
 		panel.list:SetPoint('TOPLEFT', 4, -24)
 		panel.list:SetPoint('BOTTOMRIGHT', -6, 4)
 		panel.title = panel.TitleContainer.TitleText
 	else
-		-- These only bring a border
 		panel.list = panel
 		panel.title = CreateText(panel)
 		panel.title:SetPoint('TOP', 0, -inset)
@@ -265,7 +254,6 @@ local function CreatePanel()
 
 	Private:DragList_Init(panel, Layout)
 
-	-- Shows where a dragged favorite lands, above the rows so it stays visible
 	panel.marker = CreateFrame('Frame', nil, panel.list)
 	panel.marker:SetFrameLevel(panel.list:GetFrameLevel() + 3)
 	panel.marker:SetHeight(2)
@@ -275,14 +263,12 @@ local function CreatePanel()
 	panel.marker.texture:SetColorTexture(1, 1, 1, 0.8)
 	panel.marker.texture:SetAllPoints()
 
-	-- A drag does not survive the frame going away
 	panel:SetScript('OnHide', Panel_OnHide)
 end
 
 function Private:MailboxFavorites_Add(name, realm)
 	local entry = strtrim(name or '')
 
-	-- Forever has no realms, the entry is only the main and secondary name
 	if not Private.isForever then
 		-- The send editbox wants the normalized realm, no spaces, hyphens or periods
 		entry = entry .. '-' .. gsub(strtrim(realm or ''), '[%s%-%.]', '')
@@ -301,7 +287,7 @@ function Private:MailboxFavorites_Add(name, realm)
 		return
 	end
 
-	-- Pandaren
+	-- A neutral Pandaren counts as Alliance
 	tinsert(Private.Addon.db.profile.misc.mailbox.favorites, { name = entry, class = Private.myClass, faction = UnitFactionGroup('player') == 'Horde' and 'Horde' or 'Alliance' })
 	Private:MailboxFavorites_Update()
 
@@ -341,7 +327,6 @@ function Private:MailboxFavorites()
 	local SendMailFrame = _G.SendMailFrame
 	if not SendMailFrame then return end
 
-	-- The list only exists on Send Mail tab
 	SendMailFrame:HookScript('OnShow', Private.MailboxFavorites_Update)
 	SendMailFrame:HookScript('OnHide', Private.MailboxFavorites_Update)
 

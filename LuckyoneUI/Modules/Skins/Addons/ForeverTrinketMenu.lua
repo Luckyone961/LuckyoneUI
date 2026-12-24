@@ -42,7 +42,6 @@ local function HandleItemButton(button)
 	-- The classic skin resets the crop
 	button.icon:SetTexCoords()
 
-	-- Gold border on a queued swap
 	if button.queueBorder:IsShown() or (button.bisBorder and button.bisBorder:IsShown()) then
 		button:SetBackdropBorderColor(1, 0.8, 0.1)
 	else
@@ -150,22 +149,11 @@ local function Update(addon)
 		end
 	end
 
-	local pinned = addon.pinned
-	if pinned then
-		HandleBar(pinned, pinned.buttons, db.hideMenuBorder)
+	for _, list in next, { addon.pinned, addon.pinnedGear } do
+		HandleBar(list, list.buttons, db.hideMenuBorder)
 
-		if pinned:IsShown() then
-			Bar_Layout(pinned, pinned.buttons)
-		end
-	end
-
-	-- Pinned gear list, one row per gear slot
-	local pinnedGear = addon.pinnedGear
-	if pinnedGear then
-		HandleBar(pinnedGear, pinnedGear.buttons, db.hideMenuBorder)
-
-		if pinnedGear:IsShown() then
-			Bar_Layout(pinnedGear, pinnedGear.buttons)
+		if list:IsShown() then
+			Bar_Layout(list, list.buttons)
 		end
 	end
 end
@@ -227,7 +215,6 @@ local function RefreshQueuePanel(addon)
 	end
 end
 
--- Per item settings next to the options
 local function ShowItemOptions(addon)
 	local window = addon.options.itemOptions
 	if window.IsSkinned then return end
@@ -245,7 +232,6 @@ local function ShowItemOptions(addon)
 	window.IsSkinned = true
 end
 
--- Saved queues next to the options
 local function ToggleProfiles(addon)
 	local window = addon.options.profiles
 	if window.IsSkinned then return end
@@ -264,7 +250,6 @@ local function ToggleProfiles(addon)
 	window.IsSkinned = true
 end
 
--- Settings profiles next to the options
 local function ToggleSettingsProfiles(addon)
 	local window = addon.options.settingsProfiles
 	if window.IsSkinned then return end
@@ -284,7 +269,6 @@ local function ToggleSettingsProfiles(addon)
 	window.IsSkinned = true
 end
 
--- Item keys next to the options
 local function ToggleItemKeys(addon)
 	local window = addon.options.itemKeys
 	if window.IsSkinned then return end
@@ -306,7 +290,6 @@ local function ToggleItemKeys(addon)
 	window.IsSkinned = true
 end
 
--- Options search results, built on the first search
 local function ShowSearchResults(addon)
 	local results = addon.options.searchResults
 	if not results or results.IsSkinned then return end
@@ -320,7 +303,6 @@ local function ShowSearchResults(addon)
 	results.IsSkinned = true
 end
 
--- Link box for the author's other addons
 local function TryOmniCC(addon)
 	local box = addon.omniccBox
 	if not box or box.IsSkinned then return end
@@ -332,7 +314,6 @@ local function TryOmniCC(addon)
 	box.IsSkinned = true
 end
 
--- Gear bar slots next to the options
 local function ToggleGearSlotPicker(addon)
 	local window = addon.gearPicker
 	if window.IsSkinned then return end
@@ -355,18 +336,14 @@ local function Skin_Options(addon)
 	local frame = addon.options
 	if frame.IsSkinned then return end
 
-	-- The close button
 	S:HandleCloseButton((frame:GetChildren()))
 
-	-- Main Frame
 	frame:SetTemplate('Transparent')
 
-	-- Tabs
 	for _, tab in next, frame.tabs do
 		HandleButton(tab)
 	end
 
-	-- Search box on the title row
 	S:HandleEditBox(frame.search)
 
 	for _, button in next, { frame.pulseSplash, frame.omniccSplash, frame.mogitSplash, frame.fnwbSplash, frame.omniccFold } do
@@ -400,7 +377,6 @@ local function Skin_ForeverTrinketMenu()
 
 	local addon = _G.ForeverTrinketMenuEventFrame
 
-	-- Bars, item list, pinned lists and combat lists
 	hooksecurefunc(addon, 'CreateGearBar', Update)
 	hooksecurefunc(addon, 'PrepareCombatLists', PrepareCombatLists)
 	hooksecurefunc(addon, 'RefreshPinned', Update)
@@ -409,7 +385,6 @@ local function Skin_ForeverTrinketMenu()
 	hooksecurefunc(addon, 'UpdateLockAppearance', UpdateLockAppearance)
 	hooksecurefunc(addon, 'UpdateQueueIndicators', Update)
 
-	-- Options
 	hooksecurefunc(addon, 'RefreshQueuePanel', RefreshQueuePanel)
 	hooksecurefunc(addon, 'ShowItemOptions', ShowItemOptions)
 	hooksecurefunc(addon, 'ShowSearchResults', ShowSearchResults)

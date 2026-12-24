@@ -3,31 +3,25 @@ local L = Private.L
 
 local _G = _G
 
--- Chattynator profile
 function Private:Setup_Chattynator(installer)
 	if not Private.IsAddOnLoaded('Chattynator') then Private:Print('Chattynator ' .. L["is not installed or enabled."]) return end
 
-	-- Disable ElvUI chat
 	if Private.ElvUI then
 		ElvUI[1].private.chat.enable = false
 	end
 
-	-- 1080p
 	local scaled = Private.Addon.db.global.scaled
 
-	-- Profile name
 	local name = (Private.Addon.db.global.dev and 'Luckyone') or 'Luckyone ' .. Private.Version
 
-	-- Profile string
 	local importString = [[CHATTY!1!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]]
 
-	-- Profile import
 	_G.Chattynator.API.ImportString(importString, name)
 
 	-- The values are always ElvUI chat panel db -2
 	local profile = _G.CHATTYNATOR_CONFIG.Profiles[name]
 	if scaled and profile then
-		profile.windows[1].size = { 442, 208 } -- Width, Height
+		profile.windows[1].size = { 442, 208 }
 	end
 
 	Private:Print(L["Chattynator profile has been set."], installer)

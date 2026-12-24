@@ -4,16 +4,6 @@ if not Private.ElvUI then
 	return
 end
 
---[[
-	NOT skinned:
-	- Guide Configurator
-	- Guide importer
-	- feedback and export windows
-	- Leveling report
-	- Active Party Steps
-	- Auction House upgrades tab
-]]
-
 local ceil = ceil
 local next = next
 local unpack = unpack
@@ -83,7 +73,6 @@ local function SkinV2Backdrop(frame, template)
 	frame:CreateBackdrop(template, nil, nil, nil, nil, nil, nil, true)
 	frame.v2Backdrop = true
 
-	-- Icon frames with Hide Background on get no ElvUI background either
 	local background = frame.rxpBackground
 	if not (background and background:IsShown()) then
 		frame.backdrop:Hide()
@@ -103,7 +92,6 @@ local function V2_SetFrameBackdropShown(_, frame, shown)
 	end
 end
 
--- Legacy step list rows, created per step on guide load
 local function Guide_Load()
 	for _, row in next, addon.RXPFrame.ScrollChild.framePool do
 		if not row.IsSkinned then
@@ -133,7 +121,6 @@ local function CurrentStep_UpdateText()
 		if not stepFrame.IsSkinned then
 			SkinBackdrop(stepFrame, 'Transparent')
 
-			-- Step label in the top right corner, above the step text
 			local number = stepFrame.number
 			SkinBackdrop(number)
 			number:ClearAllPoints()
@@ -161,7 +148,6 @@ local function SkinGuideWindow()
 	-- The visible frames sit 3px inside the clamped window, let them reach the screen edge
 	frame:SetClampRectInsets(3, -3, 0, 0)
 
-	-- Step list
 	SkinBackdrop(frame.BottomFrame, 'Transparent')
 	S:HandleScrollBar(frame.ScrollFrame.ScrollBar)
 	hooksecurefunc(frame, 'UpdateScrollBar', ScrollBar_Update)
@@ -169,7 +155,6 @@ local function SkinGuideWindow()
 	Guide_Load()
 	hooksecurefunc(addon, 'LoadGuide', Guide_Load)
 
-	-- Header and footer
 	local guideName = frame.GuideName
 	SkinBackdrop(guideName)
 	guideName.bg:Hide()
@@ -183,7 +168,6 @@ local function SkinGuideWindow()
 	SkinBackdrop(footer)
 	footer.bg:Hide()
 
-	-- Active steps
 	CurrentStep_UpdateText()
 	hooksecurefunc(frame.CurrentStepFrame, 'UpdateText', CurrentStep_UpdateText)
 end
@@ -195,7 +179,6 @@ local function V2Scroll_RefreshVisuals(scroll)
 	scrollBar.ScrollDownButton.Normal:SetVertexColor(1, 1, 1)
 end
 
--- V2 step list rows, pooled and re-themed by SetRow
 local function GuideSteps_SetRows(guideSteps)
 	for _, item in next, guideSteps.items do
 		local frame = item.frame
@@ -203,7 +186,6 @@ local function GuideSteps_SetRows(guideSteps)
 			SkinV2Backdrop(frame, 'Transparent')
 			AddHover(frame, frame.backdrop)
 
-			-- Step number without the badge
 			HideV2Backdrop(item.numberFrame)
 
 			ReplaceFont(item.text)
@@ -225,7 +207,6 @@ local function V2_UpdateMenuTheme(_, listFrame, enabled)
 		menuBackdrop:Show()
 	end
 
-	-- Checkboxes
 	for index = 1, listFrame.numButtons or 0 do
 		local button = _G[name .. 'Button' .. index]
 		local checkbox = button and button.rxpV2Checkbox
@@ -247,7 +228,6 @@ local function ActiveStepItem_SetElements(item)
 			-- RXP disables completed elements, they keep the checked look
 			button:GetDisabledTexture():SetAlpha(0)
 
-			-- Skip icon on hover without the border
 			HideV2Backdrop(button.rxpHoverFrame)
 		end
 	end
@@ -261,7 +241,6 @@ local function V2_ReconcileActiveStepItems(v2, playerState)
 		if not item.IsSkinned then
 			SkinV2Backdrop(item.card, 'Transparent')
 
-			-- Step label in the top right corner, above the element rows and their buttons
 			local title = item.title
 			title:ClearAllPoints()
 			title:Point('TOPRIGHT', item.card, 'TOPRIGHT')
@@ -282,7 +261,6 @@ local function SkinV2GuideWindow()
 	local window = v2:GetGuideWindow()
 	if not window then return end
 
-	-- Header with the logo, guide name and menu buttons
 	local header = window.upperFrame
 	SkinV2Backdrop(header)
 	HideV2Backdrop(window.guideNameFrame)
@@ -305,7 +283,6 @@ local function SkinV2GuideWindow()
 	GuideSteps_SetRows(guideSteps)
 	hooksecurefunc(guideSteps, 'SetRows', GuideSteps_SetRows)
 
-	-- Texts created with the theme font
 	ReplaceFont(window.guideName)
 	ReplaceFont(window.footerText)
 
@@ -353,7 +330,6 @@ local function CandyBar_Stop(_, bar)
 	end
 end
 
--- Active Items, Active Targets and Level Splits, the title sits above the frame
 local function SkinMiniFrame(window, titlePoint, framePoint)
 	local frame, title = window.frame, window.title
 	SkinV2Backdrop(frame, 'Transparent')
@@ -448,7 +424,6 @@ local function ActiveTargets_Update(targeting)
 		first:Point('BOTTOMLEFT', frame, 'BOTTOMLEFT', 6, 6)
 	end
 
-	-- 2px between the enemy and friendly rows, like between buttons
 	frame:Height(12 + (enemyRows + friendlyRows) * 25 + (enemyRows > 0 and friendlyRows > 0 and 2 or 0))
 end
 
@@ -483,7 +458,6 @@ local function SkinFonts()
 	Themes_Convert()
 	hooksecurefunc(addon.v2, 'ConvertThemes', Themes_Convert)
 
-	-- Texts the addon already created with the theme font
 	addon.UpdateGuideFontSize()
 	addon.activeItemWindow:UpdateTheme()
 	addon.targeting:UpdateTheme()
@@ -498,7 +472,6 @@ local function SkinSplitsRow(row)
 	end
 end
 
--- Level Splits rows
 local function Splits_Update(splits)
 	if not splits.window then return end
 
@@ -525,7 +498,6 @@ local function Splits_Create(splits)
 	Splits_Update(splits)
 end
 
--- Talent guides button, styled like the spec tabs it sits below (Vanilla and TBC)
 local function Talents_UpdateButton(talents)
 	local button = talents.talentsButton
 	if not button or button.IsSkinned then return end
@@ -543,12 +515,10 @@ local function Talents_UpdateButton(talents)
 	button.IsSkinned = true
 end
 
--- Buttons the addon adds to Blizzard frames
 local function SkinBlizzardAdditions()
 	local blizzard = E.private.skins.blizzard
 	if not blizzard.enable then return end
 
-	-- Quest log cleanup button below Abandon
 	local cleanupButton = _G.RXPQuestLogCleanupButton
 	if cleanupButton and blizzard[Private.isModern and 'worldmap' or 'quest'] then
 		S:HandleButton(cleanupButton)

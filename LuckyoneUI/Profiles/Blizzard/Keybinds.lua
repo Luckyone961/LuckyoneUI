@@ -180,7 +180,6 @@ bind SHIFT-UP NONE
 bind Y MULTIACTIONBAR4BUTTON6
 ]])
 
--- Reset to defaults, then apply the above
 function Private:Setup_Keybinds()
 	LoadBindings(BindingSet.Default)
 
@@ -204,7 +203,6 @@ function Private:Setup_Keybinds()
 	Private:Print('Keybinds applied.')
 end
 
--- StaticPopup_Show('LUCKYONE_KEYBINDS')
 StaticPopupDialogs['LUCKYONE_KEYBINDS'] = {
 	text = 'Reset all keybinds to default and apply Luckyone\'s keybinds?',
 	button1 = YES,

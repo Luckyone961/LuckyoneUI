@@ -14,7 +14,6 @@ local HasActiveDelve = Private.isModern and C_DelvesUI.HasActiveDelve
 local EventFrame
 local active
 
--- Difficulties are Retail only
 local function IsSelectedContent(db)
 	local _, instanceType, difficultyID = GetInstanceInfo()
 

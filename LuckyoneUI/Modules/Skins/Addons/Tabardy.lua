@@ -18,15 +18,12 @@ local function Skin_Tabardy()
 	local designer = _G.TabardyDesigner
 	if not designer then return end
 
-	-- Main Frame
 	designer:SetTemplate('Transparent')
 	designer.Bg:Hide()
 	designer.NineSlice:Hide()
 
-	-- Close Button
 	S:HandleCloseButton(designer.CloseButton)
 
-	-- Buttons and Pickers
 	local customizations = designer.Customizations
 	for _, button in next, {
 		designer.AcceptButton,

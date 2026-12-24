@@ -22,11 +22,9 @@ local GetSpecializationInfo = C_SpecializationInfo.GetSpecializationInfo
 local NO = NO
 local YES = YES
 
--- Character keys used by the addon databases
 local charKey = Private.myNameRealm
 local compactKey = Private.myName .. '-' .. Private.myNormalizedRealm
 
--- Healers get the healing profiles, everyone else the main ones
 local function GetSpecLayout()
 	local spec = GetSpecialization()
 	if not spec then return 'main' end
@@ -54,8 +52,6 @@ local function GetProfileVersion(profile, base)
 	return version, version and copies
 end
 
--- Developer mode uses the plain profile without any version number
--- Everyone else should load the highest version number, the newest re-import of it when copies exist
 local function FindProfile(profiles, base)
 	if not profiles then return end
 
@@ -75,7 +71,6 @@ local function FindProfile(profiles, base)
 	return bestName
 end
 
--- Profile table inside an addon's SavedVariables
 local function SVProfiles(global, key)
 	return function()
 		local db = _G[global]
@@ -83,7 +78,6 @@ local function SVProfiles(global, key)
 	end
 end
 
--- Live AceDB object of an addon SV
 function Private:FindAceDB(global)
 	local sv, AceDB = _G[global], LibStub('AceDB-3.0', true)
 	if not (sv and AceDB) then return end
@@ -95,7 +89,6 @@ function Private:FindAceDB(global)
 	end
 end
 
--- AceDB: Profiles and character keys share one SV
 local function AceApply(global)
 	return function(profile)
 		local db = _G[global]
@@ -113,11 +106,7 @@ local function SharedApply(global)
 	end
 end
 
--- Name: Addon name (TOC file)
 -- Base: Returns the profile name without the version suffix (Luckyone when not set)
--- Hidden: Skips this handler completely (Wrong game version, no ElvUI, etc)
--- Profiles: Returns the profile table, keyed by profile name
--- Apply: Loads the profile on the current character
 -- ElvUI: Turns off the ElvUI parts the profile replaces (only with ElvUI loaded)
 local handlers = {
 	{
@@ -198,7 +187,6 @@ local handlers = {
 	},
 }
 
--- Quick setup for alts, loads every existing Luckyone profile
 local applied, skipped = {}, {}
 function Private:Setup_Alts(includeChat)
 	local layout = GetSpecLayout()
@@ -243,17 +231,15 @@ function Private:Setup_Alts(includeChat)
 		Private:Print(format('|cff9b9b9b%s %s|r', L["No profile found for:"], concat(skipped, ', ')))
 	end
 
-	-- Prompt for reload to fix everything
 	StaticPopup_Show('LUCKYONE_RL')
 end
 
--- Alt setup popup
--- StaticPopup_Show('LUCKYONE_ALTS')
 StaticPopupDialogs['LUCKYONE_ALTS'] = {
 	text = format('%s\n\n%s', L["Alt Setup"], L["Load your existing profiles and setup your chat tabs?"]),
-	button1 = YES, -- OnAccept
-	button2 = L["Yes, no chat"], -- OnCancel
-	button3 = NO, -- OnAlt
+	button1 = YES,
+	-- Button2 runs OnCancel, button3 runs OnAlt
+	button2 = L["Yes, no chat"],
+	button3 = NO,
 	OnAccept = function() Private:Setup_Alts(true) end,
 	OnCancel = function(_, _, reason)
 		if reason == 'clicked' then

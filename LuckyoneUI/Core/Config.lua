@@ -31,7 +31,6 @@ local function GetIconName(name, icon)
 	return format('|T%s%s.png:14:14:0:0|t %s', Private.IconPath, icon, name)
 end
 
--- Select values from a list of names, the media fallbacks without ElvUI and the LuckyoneDB profiles
 local function NameValues(list)
 	local values = {}
 
@@ -50,14 +49,12 @@ OutlineValues.OUTLINESLUG = 'Outline Slug'
 local BracketValues = { PARENTHESES = '( )', SQUARE = '[ ]', NONE = _G.NONE }
 local ColorTypeValues = { CLASS = L["Class Color"], CUSTOM = L["Custom"] }
 
--- Inline ACH:Group without the extra inline = true
 local function InlineGroup(name, order, get, set, disabled, hidden)
 	local group = ACH:Group(name, nil, order, nil, get, set, disabled, hidden)
 	group.inline = true
 	return group
 end
 
--- Font compatibility (Fallbacks if ElvUI is not installed)
 local function FontGroup(name, order, maxSize, disabled, prefix)
 	prefix = prefix or 'font'
 	local group = InlineGroup(name, order, nil, nil, disabled)
@@ -67,21 +64,18 @@ local function FontGroup(name, order, maxSize, disabled, prefix)
 	return group
 end
 
--- Inline group around a single description
 local function DescriptionGroup(name, order, text, hidden)
 	local group = InlineGroup(name, order, nil, nil, nil, hidden)
 	group.args.desc = ACH:Description(text, 1, 'medium')
 	return group
 end
 
--- Restore LuckyoneUI Defaults group with its single button
 local function DefaultsGroup(order, desc, func)
 	local group = InlineGroup(L["Restore LuckyoneUI Defaults"], order)
 	group.args.restore = ACH:Execute(L["Restore Defaults"], desc, 1, func, nil, true)
 	return group
 end
 
--- Build Setup Section
 local function BuildSetupSection()
 	local section = InlineGroup('', 2)
 	section.args.header = ACH:Header(Private.Name, 1, nil, nil, not Private.ElvUI)
@@ -99,7 +93,6 @@ local function MovableFramesDisabled()
 	return not Private.Addon.db.profile.movableFrames.enable
 end
 
--- Build General Section
 local function BuildGeneralSection()
 	local section = ACH:Group(GetIconName(L["General"], 'General'), nil, 5)
 	section.args.header = ACH:Header(L["General"], 1)
@@ -134,7 +127,6 @@ local function BuildGeneralSection()
 	return section
 end
 
--- Build Addon Profiles Section
 local function BuildAddonProfilesSection()
 	local section = ACH:Group(GetIconName(L["Addon Profiles"], 'Addons'), nil, 10)
 	section.args.header1 = ACH:Header(L["Addon Profiles"], 1)
@@ -158,9 +150,8 @@ local function BuildAddonProfilesSection()
 	return section
 end
 
--- Build PrivateDB Section
 local function BuildPrivateDBSection()
-	if not Private.ElvUI then return end -- ElvUI section
+	if not Private.ElvUI then return end
 	local section = ACH:Group(GetIconName(L["Character Specific"], 'Character'), nil, 15)
 	section.args.header = ACH:Header(L["Character Specific"], 1)
 	section.args.defaults = DefaultsGroup(2, nil, function() Private:Setup_PrivateDB() StaticPopup_Show('LUCKYONE_RL') end)
@@ -168,7 +159,6 @@ local function BuildPrivateDBSection()
 	return section
 end
 
--- Build Chat Section
 local function BuildChatSection()
 	local commands = {}
 	if Private.ElvUI then
@@ -202,7 +192,6 @@ local function BuildChatSection()
 	return section
 end
 
--- Build CVars Section
 local function BuildCVarsSection()
 	local section = ACH:Group(GetIconName(L["Console Variables"], 'Console'), nil, 25)
 	section.args.header = ACH:Header(L["Console Variables"], 1)
@@ -214,7 +203,6 @@ local function BuildCVarsSection()
 	return section
 end
 
--- Cooldown Manager wago profiles (Retail), only the class you are logged into gets built
 local CDMSpecs = Private.isRetail and ({
 	HUNTER = { name = L["Hunter"], { L["Beast Mastery"], 'Beastmastery' }, { L["Marksmanship"], 'Marksmanship' }, { L["Survival"], 'Survival' } },
 	SHAMAN = { name = L["Shaman"], { L["Enhancement"], 'Enhancement' }, { L["Elemental"], 'Elemental' }, { L["Restoration"], 'Restoration-Shaman' } },
@@ -231,9 +219,8 @@ local CDMSpecs = Private.isRetail and ({
 	ROGUE = { name = L["Rogue"], { L["Assassination"], 'Assassination' }, { L["Outlaw"], 'Outlaw' }, { L["Subtlety"], 'Subtlety' } },
 })[Private.myClass]
 
--- Build Cooldown Manager Section
 local function BuildCDMSection()
-	if not Private.isModern then return end -- Retail and Forever only section, Wago specs are Retail only
+	if not Private.isModern then return end
 	local section = ACH:Group(GetIconName(L["Cooldown Manager"], 'Cdm'), nil, 30)
 	section.args.header1 = ACH:Header(L["Cooldown Manager"], 1)
 	if Private.isRetail then
@@ -291,7 +278,6 @@ local function DamageMeterMaxWindows()
 	return count
 end
 
--- Damage Meter window group, one per session window
 local function DamageMeterWindowGroup(index, order)
 	local function WindowGet(info) return Private.Addon.db.profile.damageMeter.windows[index][info[#info]] end
 	local function WindowSet(info, value) Private.Addon.db.profile.damageMeter.windows[index][info[#info]] = value Private:DamageMeter_Update() end
@@ -317,9 +303,8 @@ local function DamageMeterWindowGroup(index, order)
 	return group
 end
 
--- Build Damage Meter Section
 local function BuildDamageMeterSection()
-	if not (Private.ElvUI and Private.isModern) then return end -- Retail/Forever + ElvUI section
+	if not (Private.ElvUI and Private.isModern) then return end
 	local section = ACH:Group(GetIconName(L["Damage Meter"], 'DamageMeter'), nil, 35, 'tab', function(info) return Private.Addon.db.profile.damageMeter[info[#info]] end, function(info, value) Private.Addon.db.profile.damageMeter[info[#info]] = value Private:DamageMeter_Update() end)
 	section.args.header = ACH:Header(L["Damage Meter"], 1)
 	section.args.general = ACH:Group(L["General"], nil, 2)
@@ -414,9 +399,8 @@ local function BuildDamageMeterSection()
 	return section
 end
 
--- Build ElvUI Layouts Section
 local function BuildElvUILayoutSection()
-	if not Private.ElvUI then return end -- ElvUI section
+	if not Private.ElvUI then return end
 	local section = ACH:Group(GetIconName(L["ElvUI Layouts"], 'Layouts'), nil, 40)
 	section.args.header1 = ACH:Header(L["ElvUI Layouts"], 1)
 	section.args.midnight = InlineGroup(L["Midnight Layouts"], 2)
@@ -434,7 +418,6 @@ local function BuildElvUILayoutSection()
 	return section
 end
 
--- Unitframes and nameplates get the same absorb options, each with its own db table
 local function AbsorbsGroup(key, order)
 	local group = InlineGroup(L["Absorbs"], order, function(info) return Private.Addon.db.profile[key][info[#info]] end, function(info, value) Private.Addon.db.profile[key][info[#info]] = value Private:AbsorbTextures_Update(key) end, nil, not (Private.isModern or Private.isMists))
 	group.args.absorbTextureEnable = ACH:Toggle(L["Enable Absorb Texture"], nil, 1, nil, nil, 'double')
@@ -455,9 +438,8 @@ local function CopyChatNotCustom()
 	return not db.enable or db.sizing ~= 'CUSTOM'
 end
 
--- Build ElvUI Tweaks Section
 local function BuildElvUITweaksSection()
-	if not Private.ElvUI then return end -- ElvUI section
+	if not Private.ElvUI then return end
 	local section = ACH:Group(GetIconName(L["ElvUI Tweaks"], 'Tweaks'), nil, 45, 'tab')
 	section.args.header = ACH:Header(L["ElvUI Tweaks"], 1)
 	section.args.general = ACH:Group(L["General"], nil, 2)
@@ -491,7 +473,6 @@ local function BuildElvUITweaksSection()
 	return section
 end
 
--- Build Graphics Section
 local function BuildGraphicsSection()
 	local section = ACH:Group(GetIconName(L["Graphics"], 'Graphics'), nil, 50, nil, function(info) return GetCVarBool(info[#info]) end, function(info, value) SetCVar(info[#info], value and 1 or 0) end)
 	section.args.header = ACH:Header(L["Graphics"], 1)
@@ -515,7 +496,6 @@ local function FogDisabled()
 	return not Private.Addon.db.profile.map.worldMap.fog.enable
 end
 
--- Build Map Section
 local function BuildMapSection()
 	local section = ACH:Group(GetIconName(L["Map"], 'Map'), nil, 55, 'tab')
 	section.args.header = ACH:Header(L["Map"], 1)
@@ -545,10 +525,9 @@ local function CombatTextDisabled()
 	return not Private.Addon.db.profile.misc.combatText.enable
 end
 
--- Mailbox favorites
-local mailboxSelected -- Name of the entry the class and faction options change
-local mailboxName = '' -- Character of the entry being added
-local mailboxRealm = Private.myNormalizedRealm -- Realm of the entry being added, our current one by default
+local mailboxSelected
+local mailboxName = ''
+local mailboxRealm = Private.myNormalizedRealm
 
 local function MailboxColor(class, name)
 	local color = RAID_CLASS_COLORS[class]
@@ -579,8 +558,7 @@ local function MailboxDisabled()
 	return not Private.Addon.db.profile.misc.mailbox.enable
 end
 
--- The class, faction and remove options need a picked entry
--- Their own disabled replaces the group's in ElvUI's AceConfigDialog, so it repeats the enable check
+-- An option's own disabled replaces the group's in ElvUI's AceConfigDialog, so it repeats the enable check
 local function MailboxNoSelection()
 	return MailboxDisabled() or not Private:MailboxFavorites_Find(mailboxSelected)
 end
@@ -589,7 +567,6 @@ local function FriendsListDisabled()
 	return not Private.Addon.db.profile.misc.friendsList.enable
 end
 
--- Objective tracker, both header tabs share the same options
 local ObjectiveTrackerColors = { DEFAULT = L["Default"], CLASS = L["Class Color"], CUSTOM = L["Custom"] }
 
 local function ObjectiveTrackerDisabled()
@@ -600,7 +577,6 @@ local function ObjectiveTrackerSkinDisabled()
 	return ObjectiveTrackerDisabled() or not (E.private.skins.blizzard.enable and E.private.skins.blizzard.objectiveTracker)
 end
 
--- The header and content tabs keep their options in their own table (mainHeader, categoryHeader, content), the option key is the db key
 local function ObjectiveTrackerGetSet(key)
 	local function Get(info)
 		return Private.Addon.db.profile.misc.objectiveTracker[key][info[#info]]
@@ -647,18 +623,15 @@ local function ObjectiveTrackerHeaderGroup(name, key, order)
 	return group
 end
 
--- Combat logging
 local function CombatLoggingDisabled()
 	return not Private.Addon.db.profile.misc.combatLogging.enable
 end
 
--- Difficulties of an instance type that isn't selected do nothing
 local function CombatLoggingDifficultyDisabled(instanceType)
 	local db = Private.Addon.db.profile.misc.combatLogging
 	return not db.enable or not db.instances[instanceType]
 end
 
--- Build Misc Section
 local function BuildMiscSection()
 	local section = ACH:Group(GetIconName(L["Misc"], 'Misc'), nil, 60, 'tab')
 	section.args.header = ACH:Header(L["Misc"], 1)
@@ -752,9 +725,8 @@ local function BuildMiscSection()
 	return section
 end
 
--- Build Skins Section
 local function BuildSkinsSection()
-	if not Private.ElvUI then return end -- ElvUI section
+	if not Private.ElvUI then return end
 	local section = ACH:Group(GetIconName('Skins', 'Skins'), nil, 65)
 	section.args.header = ACH:Header('Skins', 1)
 	section.args.addons = InlineGroup('AddOns', 2, function(info) return Private.Addon.db.profile.skins[info[#info]] end, function(info, value) Private.Addon.db.profile.skins[info[#info]] = value StaticPopup_Show('LUCKYONE_RL') end)
@@ -763,7 +735,7 @@ local function BuildSkinsSection()
 	section.args.addons.args.AtlasLoot = ACH:Toggle('AtlasLoot', L["Skin the Addon in ElvUI style"], 3, nil, nil, nil, nil, nil, nil, not (Private.isForever and Private.IsAddOnLoaded('AtlasLootClassic')))
 	section.args.addons.args.Attune = ACH:Toggle('Attune', L["Skin the Addon in ElvUI style"], 4, nil, nil, nil, nil, nil, nil, not (Private.isForever and Private.IsAddOnLoaded('Attune')))
 	section.args.addons.args.Auctionator = ACH:Toggle('Auctionator', L["Skin the Addon in ElvUI style"], 5, nil, nil, nil, nil, nil, nil, not Private.IsAddOnLoaded('Auctionator'))
-	section.args.addons.args.BigWigs = ACH:Toggle('BigWigs', L["Skin the Keystones viewer (/keys, Retail only) and the LFG queue timer bar in ElvUI style. The rest of the Addon is not skinned."], 6, nil, nil, nil, nil, nil, nil, not ((Private.isRetail or Private.isMists) and Private.IsAddOnLoaded('BigWigs')))
+	section.args.addons.args.BigWigs = ACH:Toggle('BigWigs', L["Skin the Keystones viewer (/keys) in ElvUI style. The rest of the Addon is not skinned."], 6, nil, nil, nil, nil, nil, nil, not (Private.isRetail and Private.IsAddOnLoaded('BigWigs')))
 	section.args.addons.args.BugSack = ACH:Toggle('BugSack', L["Skin the Addon in ElvUI style"], 7, nil, nil, nil, nil, nil, nil, not Private.IsAddOnLoaded('BugSack'))
 	section.args.addons.args.DBM = ACH:Toggle('Deadly Boss Mods', L["Skin the options window, the windows opened from it and the battle res timer in ElvUI style. Timer bars, warnings and other boss fight frames are not skinned."], 8, nil, nil, nil, nil, nil, nil, not Private.IsAddOnLoaded('DBM-Core'))
 	section.args.addons.args.ForeverDungeonJournal = ACH:Toggle('DungeonJournal', L["Skin the Addon in ElvUI style"], 9, nil, nil, nil, nil, nil, nil, not (Private.isForever and Private.IsAddOnLoaded('ForeverDungeonJournal')))
@@ -782,13 +754,12 @@ local function BuildSkinsSection()
 	section.args.addons.args.Simulationcraft = ACH:Toggle('Simulationcraft', L["Skin the Addon in ElvUI style"], 22, nil, nil, nil, nil, nil, nil, not (Private.isModern and Private.IsAddOnLoaded('Simulationcraft')))
 	section.args.addons.args.Tabardy = ACH:Toggle('Tabardy', L["Skin the Addon in ElvUI style"], 23, nil, nil, nil, nil, nil, nil, not (Private.isRetail and Private.IsAddOnLoaded('Tabardy')))
 	section.args.addons.args.WhatsTraining = ACH:Toggle('WhatsTraining', L["Skin the Addon in ElvUI style"], 24, nil, nil, nil, nil, nil, nil, not ((Private.isClassic or Private.isTBC or Private.isForever) and Private.IsAddOnLoaded('WhatsTraining')))
-	section.args.blizzard = InlineGroup('Blizzard', 2, function(info) return Private.Addon.db.profile.skins.Blizzard[info[#info]] end, function(info, value) Private.Addon.db.profile.skins.Blizzard[info[#info]] = value StaticPopup_Show('LUCKYONE_RL') end)
+	section.args.blizzard = InlineGroup('Blizzard', 3, function(info) return Private.Addon.db.profile.skins.Blizzard[info[#info]] end, function(info, value) Private.Addon.db.profile.skins.Blizzard[info[#info]] = value StaticPopup_Show('LUCKYONE_RL') end)
 	section.args.blizzard.args.CooldownViewer = ACH:Toggle(L["Cooldown Settings"], nil, 1, nil, nil, nil, nil, nil, nil, not Private.isModern)
 	section.args.blizzard.args.DeveloperConsole = ACH:Toggle('Developer Console', nil, 2)
 	return section
 end
 
--- Credits
 local Credits = {
 	author = {
 		'|cff33937FLucky|r - LaughingSkull',
@@ -834,7 +805,6 @@ local Credits = {
 	},
 }
 
--- Build Credits Section
 local function BuildCreditsSection()
 	local section = ACH:Group(GetIconName(format('|cfd9b9b9b%s|r', L["Credits"]), 'Credits'), nil, 70)
 	section.args.header = ACH:Header(L["Credits"], 1)
@@ -845,7 +815,6 @@ local function BuildCreditsSection()
 	return section
 end
 
--- Build Links Section
 local function BuildLinksSection()
 	local section = ACH:Group(GetIconName(format('|cfd9b9b9b%s|r', L["Links"]), 'Links'), nil, 75)
 	section.args.header = ACH:Header(L["Links"], 1)
@@ -860,12 +829,10 @@ local function BuildLinksSection()
 	return section
 end
 
--- Luckyone's private section only shows in developer mode
 local function DevHidden()
 	return not Private.Addon.db.global.dev
 end
 
--- Build Dev Section
 local function BuildDevSection()
 	local section = ACH:Group(GetIconName(format('|cff4beb2c%s|r', 'Developer'), 'Developer'), nil, 100)
 	section.args.header1 = ACH:Header('Developer', 1)
@@ -883,16 +850,14 @@ local function BuildDevSection()
 	return section
 end
 
--- LuckyoneDB profiles, a switch to an unknown name creates it
 local function OtherProfileValues()
 	local values = NameValues(Private.Addon.db:GetProfiles())
 	values[Private.Addon.db:GetCurrentProfile()] = nil
 	return values
 end
 
-local exportText -- Generated by the export button, the box stays hidden until then
+local exportText
 
--- Build Profiles Section
 local function BuildProfilesSection()
 	local section = ACH:Group(GetIconName(L["Profiles"], 'Profiles'), nil, 110)
 	section.args.header = ACH:Header(L["Profiles"], 1)
@@ -910,37 +875,35 @@ local function BuildProfilesSection()
 	return section
 end
 
--- LuckyoneUI config panel
 -- Built once, the installer reads names and descriptions from it before ElvUI_Options is loaded
 function Private:BuildConfig()
 	if Private.Config then return end
 
-	-- Header
 	Private.Config = ACH:Group((Private.ElvUI and Private.Name) or format('%s %s', Private.Name, Private.VersionString), nil, 20)
 
-	-- Add sections
-	Private.Config.args.setup = BuildSetupSection() -- 2
-	Private.Config.args.general = BuildGeneralSection() -- 5
-	Private.Config.args.addonProfiles = BuildAddonProfilesSection() -- 10
-	Private.Config.args.privateDB = BuildPrivateDBSection() -- 15
-	Private.Config.args.chat = BuildChatSection() -- 20
-	Private.Config.args.cvars = BuildCVarsSection() -- 25
-	Private.Config.args.cdm = BuildCDMSection() -- 30
-	Private.Config.args.damageMeter = BuildDamageMeterSection() -- 35
-	Private.Config.args.elvuiLayouts = BuildElvUILayoutSection() -- 40
-	Private.Config.args.elvuiTweaks = BuildElvUITweaksSection() -- 45
-	Private.Config.args.graphics = BuildGraphicsSection() -- 50
-	Private.Config.args.map = BuildMapSection() -- 55
-	Private.Config.args.misc = BuildMiscSection() -- 60
-	Private.Config.args.skins = BuildSkinsSection() -- 65
-	Private.Config.args.credits = BuildCreditsSection() -- 70
-	Private.Config.args.links = BuildLinksSection() -- 75
-	Private.Config.args.dev = BuildDevSection() -- 100
-	Private.Config.args.separator = ACH:Group('|TInterface\\Tooltips\\UI-Tooltip-Border:8:120:0:0:100:100:81:94:50:100|t', nil, 105, nil, nil, nil, true) -- Unclickable line above the profiles, same texture slice as the AceGUI headers
-	Private.Config.args.profiles = BuildProfilesSection() -- 110
+	Private.Config.args.setup = BuildSetupSection()
+	Private.Config.args.general = BuildGeneralSection()
+	Private.Config.args.addonProfiles = BuildAddonProfilesSection()
+	Private.Config.args.privateDB = BuildPrivateDBSection()
+	Private.Config.args.chat = BuildChatSection()
+	Private.Config.args.cvars = BuildCVarsSection()
+	Private.Config.args.cdm = BuildCDMSection()
+	Private.Config.args.damageMeter = BuildDamageMeterSection()
+	Private.Config.args.elvuiLayouts = BuildElvUILayoutSection()
+	Private.Config.args.elvuiTweaks = BuildElvUITweaksSection()
+	Private.Config.args.graphics = BuildGraphicsSection()
+	Private.Config.args.map = BuildMapSection()
+	Private.Config.args.misc = BuildMiscSection()
+	Private.Config.args.skins = BuildSkinsSection()
+	Private.Config.args.credits = BuildCreditsSection()
+	Private.Config.args.links = BuildLinksSection()
+	Private.Config.args.dev = BuildDevSection()
+	-- Unclickable line above the profiles, same texture slice as the AceGUI headers
+	Private.Config.args.separator = ACH:Group('|TInterface\\Tooltips\\UI-Tooltip-Border:8:120:0:0:100:100:81:94:50:100|t', nil, 105, nil, nil, nil, true)
+	Private.Config.args.profiles = BuildProfilesSection()
 end
 
--- ElvUI config integration, LibElvUIPlugin calls this once ElvUI_Options is loaded
+-- LibElvUIPlugin calls this once ElvUI_Options is loaded
 function Private:RegisterElvUIConfig()
 	Private:BuildConfig()
 

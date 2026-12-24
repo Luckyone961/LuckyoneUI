@@ -14,7 +14,6 @@ local _G = _G
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
--- Crop cards to the inner art so the ElvUI border "skin" applies properly
 local function CropArtwork(background)
 	local left, top, _, bottom, right = background:GetTexCoord()
 	background:SetTexCoord(left + 64 / 512, right - 24 / 512, top + 24 / 512, bottom - 24 / 512)

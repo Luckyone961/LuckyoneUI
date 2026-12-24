@@ -27,13 +27,12 @@ local UIParent = UIParent
 
 local E = Private.ElvUI and unpack(ElvUI)
 
--- Installer module
 local Installer = {}
 Private.Installer = Installer
 
 local installerFrame
 local pages = {}
-local selections = {} -- Keys of the options picked per page
+local selections = {}
 local currentPage = 0
 
 local function Green(text)
@@ -54,7 +53,6 @@ local function EnableDamageMeter()
 	Private:Print(L["Damage Meter module enabled."], true)
 end
 
--- Our frame 'skin'
 local function ApplyTemplate(frame)
 	frame:SetBackdrop({
 		bgFile = 'Interface\\Buttons\\WHITE8X8',
@@ -62,10 +60,8 @@ local function ApplyTemplate(frame)
 		edgeSize = 1,
 	})
 
-	-- Background color: #0f0f0f + alpha 80
 	frame:SetBackdropColor(0.06, 0.06, 0.06, 0.8)
 
-	-- Border color: #000000 + alpha 100
 	frame:SetBackdropBorderColor(0, 0, 0, 1)
 end
 
@@ -89,7 +85,6 @@ local function CreateHighlight(button)
 	button:SetHighlightTexture(highlight)
 end
 
--- Tooltips sit next to the installer so they never cover a page
 local function ShowTooltip(title, text)
 	GameTooltip:SetOwner(installerFrame, 'ANCHOR_NONE')
 	GameTooltip:SetPoint('TOPLEFT', installerFrame.Sidebar, 'TOPRIGHT', 1, 0)
@@ -102,7 +97,6 @@ local function ShowTooltip(title, text)
 	GameTooltip:Show()
 end
 
--- Our button 'skin'
 local function CreateButton(parent, width, height)
 	local button = CreateFrame('Button', nil, parent, 'BackdropTemplate')
 	button:SetSize(width, height)
@@ -133,12 +127,11 @@ local function SetButtonSelected(button, selected)
 	end
 end
 
--- Sidebar, the check icon doubles as the completed state of a step
 local function UpdateSidebar()
 	for index, button in ipairs(installerFrame.Sidebar.Buttons) do
 		if index == currentPage then
 			button.bg:SetColorTexture(0.2, 0.2, 0.2, 0.9)
-			button.text:SetTextColor(0, 0.702, 1) -- #00b3ff
+			button.text:SetTextColor(0, 0.702, 1)
 		else
 			button.bg:SetColorTexture(0.2, 0.2, 0.2, 0.5)
 			button.text:SetTextColor(1, 1, 1)
@@ -182,7 +175,6 @@ local function CreateStepButton(sidebar, index, name)
 	return button
 end
 
--- Option buttons, a multi page keeps every applied option selected
 local function Option_OnClick(self)
 	local data = self.data
 
@@ -207,7 +199,6 @@ local function Option_OnEnter(self)
 	end
 end
 
--- Rows of up to three, the last row sits at the bottom
 local function LayoutOptions(count)
 	local content = installerFrame.Content
 	local rows = ceil(count / 3)
@@ -225,7 +216,6 @@ local function LayoutOptions(count)
 	end
 end
 
--- Checkboxes, the label belongs to the click area and ElvUI skins the box
 -- Only the db is written, the reload at the end of the installer loads everything
 local function CheckBox_OnClick(self)
 	local toggle = self.toggle
@@ -268,7 +258,6 @@ local function CreateCheckBox(parent)
 	return check
 end
 
--- Two columns, returns the number used so the installer can grow until a page fits
 local function LayoutToggles(page)
 	local content = installerFrame.Content
 	local container = content.Toggles
@@ -332,7 +321,6 @@ local function LayoutToggles(page)
 	return column + 1
 end
 
--- Grow the installer one row at a time until every checkbox page fits in two columns
 local function FitToggles()
 	local desc = installerFrame.Content.Desc
 
@@ -353,7 +341,6 @@ local function UpdateProgress()
 
 	bar:SetValue(currentPage)
 
-	-- Red -> Yellow -> Green (50% brightness)
 	if progress < 0.5 then
 		bar:SetStatusBarColor(0.5, progress, 0)
 	else
@@ -363,7 +350,6 @@ local function UpdateProgress()
 	bar.text:SetFormattedText('%d / %d', currentPage, #pages)
 end
 
--- Frame Creation
 local function CreateMainFrame()
 	local frame = CreateFrame('Frame', 'LuckyoneInstallerFrame', UIParent, 'BackdropTemplate')
 	frame:SetSize(740, 500)
@@ -378,7 +364,6 @@ local function CreateMainFrame()
 
 	ApplyTemplate(frame)
 
-	-- Top Header
 	local header = CreateFrame('Frame', nil, frame)
 	header:SetHeight(36)
 	header:SetPoint('TOPLEFT')
@@ -406,7 +391,6 @@ local function CreateMainFrame()
 	headerLine:SetPoint('TOPLEFT', header, 'BOTTOMLEFT')
 	headerLine:SetPoint('TOPRIGHT', header, 'BOTTOMRIGHT')
 
-	-- Footer: Previous, progress bar, Next
 	local footer = CreateFrame('Frame', nil, frame)
 	footer:SetHeight(40)
 	footer:SetPoint('BOTTOMLEFT')
@@ -426,7 +410,6 @@ local function CreateMainFrame()
 	frame.Next:SetScript('OnClick', function() Installer:SetPage(currentPage + 1) end)
 	frame.Next.text:SetText(L["Next"])
 
-	-- Same backdrop as the buttons
 	local barHolder = CreateFrame('Frame', nil, footer, 'BackdropTemplate')
 	barHolder:SetPoint('TOPLEFT', frame.Prev, 'TOPRIGHT', 6, 0)
 	barHolder:SetPoint('BOTTOMRIGHT', frame.Next, 'BOTTOMLEFT', -6, 0)
@@ -442,7 +425,6 @@ local function CreateMainFrame()
 	bar.text = CreateText(bar, 13)
 	bar.text:SetPoint('CENTER')
 
-	-- Step list, its own frame next to the main one so it moves, hides and grows along with it
 	local sidebar = CreateFrame('Frame', nil, frame, 'BackdropTemplate')
 	sidebar:SetWidth(200)
 	sidebar:SetPoint('TOPLEFT', frame, 'TOPRIGHT', 1, 0)
@@ -461,7 +443,6 @@ local function CreateMainFrame()
 	sidebarLine:SetPoint('TOPLEFT', 0, -36)
 	sidebarLine:SetPoint('TOPRIGHT', 0, -36)
 
-	-- Content: Subtitle, description, checkboxes, option buttons and the status line
 	local content = CreateFrame('Frame', nil, frame)
 	content:SetPoint('TOPLEFT', header, 'BOTTOMLEFT', 0, -1)
 	content:SetPoint('BOTTOMRIGHT', footer, 'TOPRIGHT', 0, 1)
@@ -493,7 +474,6 @@ local function CreateMainFrame()
 		content.Options[index] = button
 	end
 
-	-- Status line, holds for three seconds and fades out over one
 	local status = CreateText(content, 14)
 	status:SetHeight(20)
 	status:SetPoint('BOTTOMLEFT', 20, 12)
@@ -514,17 +494,16 @@ local function CreateMainFrame()
 	return frame
 end
 
--- Used by Private:Print with the installer flag
 function Installer:ShowStatus(msg)
 	local status = installerFrame.Content.Status
 	status:SetText(msg)
 	status:Show()
 	status.fade:Restart()
 
-	PlaySound(888) -- Level Up Sound
+	-- Level up sound
+	PlaySound(888)
 end
 
--- Pages
 function Installer:SetPage(index)
 	local page = pages[index]
 	if not page then return end
@@ -564,7 +543,6 @@ function Installer:SetPage(index)
 		content.Toggles:Show()
 	end
 
-	-- Nothing to go back to on page one, nothing to go forward to on the last
 	SetButtonEnabled(installerFrame.Prev, index > 1)
 	SetButtonEnabled(installerFrame.Next, index < #pages)
 
@@ -572,7 +550,6 @@ function Installer:SetPage(index)
 	UpdateSidebar()
 end
 
--- Checkbox pages only write the db, the note tells the user why nothing changes yet
 local function Page(name, desc, buttons, toggles, hidden, title, multi)
 	if toggles then
 		desc[#desc + 1] = L["Checkbox changes are applied on the reload at the end of the installer and might not be visible until then."]
@@ -585,7 +562,6 @@ local function Button(text, func, key, addon, hidden)
 	return { text = text, func = func, key = key, addon = addon, hidden = hidden }
 end
 
--- Hidden toggles are dropped here so the layout never has to skip them
 local function Group(name, ...)
 	local group = { name = name }
 
@@ -611,7 +587,6 @@ local function ConfigOption(path)
 	return option, hidden
 end
 
--- The db key is the last part of the path
 local function Toggle(section, path, labelPath, descPath)
 	local option, hidden = ConfigOption(path)
 	local label = (labelPath and ConfigOption(labelPath).name) or option.name
@@ -620,7 +595,6 @@ local function Toggle(section, path, labelPath, descPath)
 	return { section = section, key = strmatch(path, '[^.]+$'), label = label, desc = desc, hidden = hidden }
 end
 
--- Toggles in /lucky config order from top to bottom
 local function ConfigGroup(name, section, path)
 	local args = ConfigOption(path).args or {}
 	local keys = {}
@@ -640,7 +614,6 @@ local function ConfigGroup(name, section, path)
 	return Group(name, unpack(keys))
 end
 
--- ElvUI db keys, the mirror path is written along with the value (castbar transparency)
 local function ElvUIToggle(label, path, mirror)
 	return { elvui = true, section = strmatch(path, '(.+)%.'), key = strmatch(path, '[^.]+$'), label = label, mirror = mirror and ElvUIToggle(nil, mirror) }
 end
@@ -649,7 +622,6 @@ local function BuildPages()
 	local recommended = Green(L["Recommended step. Should not be skipped."])
 
 	return {
-		-- Welcome
 		Page(L["Welcome"], {
 			L["The LuckyoneUI installer will guide you through some steps and apply the profiles of your choice."],
 			Green(L["Your existing profiles will not change. The installer will create a fresh profile."]),
@@ -659,7 +631,6 @@ local function BuildPages()
 			Button(CLOSE, function() Installer:Hide() end),
 		}),
 
-		-- UI scale
 		Page(L["LuckyoneUI Scale"], {
 			L["1440p = Default | 1080p = Downscaled"] .. '.',
 			format('|cffC80000%s|r', L["Keep in mind I play on 1440p.\nThe 1080p layout might experience some minor pixel offsets."]),
@@ -669,7 +640,6 @@ local function BuildPages()
 			Button('1080p', function() Private:Setup_Scale(false, true) end, 'scaled'),
 		}),
 
-		-- ElvUI profiles
 		Page(L["ElvUI Layouts"], {
 			L["This step will configure the ElvUI layout of your choice."],
 			L["The ElvUI Nameplates are included in this step."],
@@ -680,7 +650,6 @@ local function BuildPages()
 			Button(L["Healing Horizontal"], function() Private:Setup_Layout('healing', true, 'horizontal') end, 'horizontal'),
 		}, nil, not Private.ElvUI),
 
-		-- Aura indicators (Global)
 		Page(L["ElvUI Filters"], {
 			L["This will apply Luckyones Aura Indicator edit and set the style to Textured."],
 			recommended,
@@ -688,7 +657,6 @@ local function BuildPages()
 			Button(L["Setup Aura Indicators"], function() Private:Setup_Filters(true) end, 'filters'),
 		}, nil, not Private.ElvUI),
 
-		-- UnitFrames color themes
 		Page(L["Color Theme"], {
 			L["Select your preferred UnitFrames color theme."],
 			Green(L["Optional step. Dark is applied by default."]),
@@ -707,7 +675,6 @@ local function BuildPages()
 			)
 		}, not Private.ElvUI),
 
-		-- Chat tabs setup & Chattynator option
 		Page(L["Chat"], {
 			L["This step will configure your two chat panels."],
 			recommended,
@@ -717,7 +684,6 @@ local function BuildPages()
 			Button(L["Use Chattynator Addon"], function() Private:Setup_Chattynator(true) end, 'chattynator', 'Chattynator'),
 		}),
 
-		-- CVars
 		Page(L["Console Variables"], {
 			L["This step will configure some of Blizzards console variables."],
 			recommended,
@@ -726,7 +692,6 @@ local function BuildPages()
 			Button(L["Setup CVars"], function() Private:Setup_CVars(nil, true) end, 'cvars'),
 		}),
 
-		-- Boss Mods choice
 		Page('Boss Mods', {
 			L["Choose between BigWigs and Deadly Boss Mods."],
 			recommended,
@@ -735,7 +700,6 @@ local function BuildPages()
 			Button('Deadly Boss Mods', function() Private:Setup_DBM(true) end, 'dbm', 'DBM-Core'),
 		}, nil, nil, L["Boss Mods Profiles"]),
 
-		-- Damage Meter choice
 		Page(L["Damage Meter"], Private.Modules.DamageMeter and {
 			L["Choose between Details! Damage Meter and the custom LuckyoneUI Damage Meter."],
 			L["The LuckyoneUI Damage Meter is based on the Blizzard API and much more lightweight\nbut offers less options compared to Details."],
@@ -748,7 +712,6 @@ local function BuildPages()
 			Button(L["LuckyoneUI Damage Meter"], EnableDamageMeter, 'luckyone', nil, not Private.Modules.DamageMeter),
 		}),
 
-		-- M+ timer profile
 		Page(L["Mythic+ Addons"], {
 			L["Please click the button below to apply Luckyones profile for MPlusTimer."],
 			recommended,
@@ -756,7 +719,6 @@ local function BuildPages()
 			Button(L["Setup MPlusTimer"], function() Private:Setup_MPlusTimer(true) end, 'mplustimer', 'MPlusTimer'),
 		}, nil, not Private.isRetail),
 
-		-- SCM profile
 		Page(L["Cooldown Manager"], {
 			L["Please click the button below to apply Luckyones profile for SkironCooldownManager."],
 			recommended,
@@ -765,7 +727,6 @@ local function BuildPages()
 			Button('SkironCooldownManager', function() Private:Setup_SkironCooldownManager(true) end, 'scm', 'SkironCooldownManager'),
 		}, nil, not Private.isModern, L["Cooldown Manager profile"]),
 
-		-- Optional addon profiles
 		Page(L["Additional Addons"], {
 			L["Please click the buttons below to apply Luckyones profiles for the Addons you use."],
 			Green(L["Optional step."]),
@@ -779,7 +740,6 @@ local function BuildPages()
 			Button('Plumber', function() Private:Setup_Plumber(true) end, 'plumber', 'Plumber', not (Private.isRetail or Private.isForever or Private.isMists)),
 		}, nil, nil, L["Optional Addon Profiles"], true),
 
-		-- Edit mode string and guide
 		Page(L["Blizzard Edit Mode"], {
 			Green(L["Step 1:"]) .. '\n' .. L["Click the first button for the import.\nUse CTRL+C to copy the string from the popup."],
 			Green(L["Step 2:"]) .. '\n' .. L["Press Escape, click Edit Mode and select Import on the Dropdown.\nUse CTRL+V to paste string, then pick a name and click import."],
@@ -787,7 +747,6 @@ local function BuildPages()
 			Button(L["Copy Editmode String"], function() Private:Setup_EditMode() end, 'copy'),
 		}, nil, not Private.isRetail),
 
-		-- LuckyoneUI module checkboxes
 		Page(L["Modules"], { L["Enable the LuckyoneUI modules you want to use. Hover over a checkbox for details."] }, nil, {
 			Group(L["Modules"],
 				Toggle('map.minimap.buttons', 'map.minimapButtons.generalOptions.enable', 'map.minimapButtons'),
@@ -817,19 +776,16 @@ local function BuildPages()
 			),
 		}),
 
-		-- LuckyoneUI general tab checkboxes
 		Page(L["Quality of Life"], { L["Small tweaks that speed up daily tasks and hide Blizzard frames you do not need."] }, nil, {
 			ConfigGroup(L["Quality of Life"], 'qualityOfLife', 'general.qualityOfLife'),
 			ConfigGroup(L["Hide Blizzard Frames"], 'disabledFrames', 'general.disabledFrames'),
 		}),
 
-		-- LuckyoneUI custom skins
 		Page('Skins', { L["Skin the Addons and Blizzard frames below in ElvUI style. Only installed Addons are listed."] }, nil, {
 			ConfigGroup('AddOns', 'skins', 'skins.addons'),
 			ConfigGroup('Blizzard', 'skins.Blizzard', 'skins.blizzard'),
 		}, not Private.ElvUI),
 
-		-- Final reload and Discord link
 		Page(L["Installation Complete"], {
 			L["You have completed the installation process, please click 'Finished' to reload the UI."],
 			L["Feel free to join our community Discord for support and social chats."],

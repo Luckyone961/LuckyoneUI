@@ -12,7 +12,6 @@ local GetInstanceInfo = GetInstanceInfo
 local E = unpack(ElvUI)
 local UF = E:GetModule('UnitFrames')
 
--- Profile defaults
 local DefaultVisibility = {
 	party = '[@raid6,exists][@party1,noexists] hide;show',
 	raid1 = '[@raid6,noexists][@raid21,exists] hide;show',
@@ -20,7 +19,6 @@ local DefaultVisibility = {
 	raid3 = '[@raid31,noexists] hide;show',
 }
 
--- Force Raid1 in Mythic difficulty
 local MythicVisibility = {
 	party = 'hide',
 	raid1 = '[nogroup] hide;show',
@@ -52,9 +50,7 @@ local function ApplyVisibility(preset)
 	UF:UpdateAllHeaders(true)
 end
 
--- Update visibility for group unitframes based on instance type and difficulty
 local function UpdateRaidVisibility()
-	-- Make sure maxAllowedGroups is enabled
 	E.db.unitframe.maxAllowedGroups = true
 
 	UF:ZONE_CHANGED_NEW_AREA()
@@ -66,10 +62,12 @@ local function UpdateRaidVisibility()
 end
 
 function Private:MythicVisibility()
+	-- UpdateAllHeaders hides Blizzard's party frames even with ElvUI unitframes off
+	if not UF.Initialized then return end
+
 	if Private.Addon.db.profile.misc.mythicVisibility then
 		E:Delay(1, UpdateRaidVisibility)
 	elseif HasVisibility(MythicVisibility) then
-		-- Switching the option off hands the default visibility back
 		ApplyVisibility(DefaultVisibility)
 	end
 end

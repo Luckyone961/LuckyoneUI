@@ -24,7 +24,6 @@ local function Skin_Frame()
 		frame.obj.content:Point('TOPLEFT', frame, 'TOPLEFT', 17, -27)
 	end
 
-	-- Survey and Results Buttons
 	for _, child in next, { frame:GetChildren() } do
 		if child:IsObjectType('Button') and child:GetText() then
 			S:HandleButton(child)
@@ -42,7 +41,6 @@ local function Skin_ToggleView()
 	end
 end
 
--- Icon grid in the selection pane
 local function Skin_IconView()
 	local view = attunelocal_iconView
 	if not view then return end
@@ -56,7 +54,6 @@ local function Skin_IconView()
 	end
 end
 
--- Boxes behind the steps inside the dungeon and the follow-up quests
 local function Skin_Select()
 	local sideBox = Attune_SideBox
 	if sideBox then
@@ -69,11 +66,9 @@ local function Skin_Select()
 	end
 end
 
--- Graph nodes
 local function Skin_Node(step)
 	if step.TYPE == 'Spacer' then return end
 
-	-- Quest state, next step, attunement
 	local node = _G['Attune_Node_'..step.ID]
 	local r, g, b, a = node:GetBackdropColor()
 	local borderR, borderG, borderB, borderA = node:GetBackdropBorderColor()
@@ -83,7 +78,6 @@ local function Skin_Node(step)
 	node:SetBackdropColor(r, g, b, a)
 	node:SetBackdropBorderColor(borderR, borderG, borderB, borderA)
 
-	-- Step Icon
 	local icon = _G['Attune_Icon_'..step.ID]
 	icon:GetNormalTexture():SetTexCoords()
 
@@ -92,7 +86,6 @@ local function Skin_Node(step)
 	end
 end
 
--- Reward rows are created lazily
 local function RewardChild_SetHeight()
 	for _, row in next, AttuneQuestDetail.rows do
 		if not row.icon.backdrop then
@@ -101,20 +94,17 @@ local function RewardChild_SetHeight()
 	end
 end
 
--- Quest details, opened over the tree by clicking a quest step
 local function Skin_QuestDetail()
 	local panel = AttuneQuestDetail
 	if not panel or panel.isSkinned then return end
 
 	panel:SetTemplate()
 
-	-- Close Button
 	S:HandleCloseButton((panel:GetChildren()))
 
 	-- The map border already separates the rewards from the map
 	panel.separator:SetAlpha(0)
 
-	-- Map and Zoom Buttons
 	local map = panel.map
 	map:SetTemplate()
 
@@ -122,14 +112,12 @@ local function Skin_QuestDetail()
 	S:HandleButton(zoomOut)
 	S:HandleButton(zoomIn)
 
-	-- Reward Icons
 	hooksecurefunc(panel.rewardChild, 'SetHeight', RewardChild_SetHeight)
 	RewardChild_SetHeight()
 
 	panel.isSkinned = true
 end
 
--- Results grid
 local function Skin_ResultHolder()
 	local holder = attunelocal_resultHolder
 	if holder.isSkinned then return end
@@ -142,7 +130,6 @@ local function Skin_ResultHolder()
 	holder.isSkinned = true
 end
 
--- Sync progress (/attune sync)
 local function Skin_SyncProgress()
 	Attune_SyncProgress_Frame:SetTemplate('Transparent')
 

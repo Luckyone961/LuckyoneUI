@@ -19,14 +19,12 @@ local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 local TT = E:GetModule('Tooltip')
 
--- Waypoint provider radios
 local function GroupingPopup_OnShow(popup)
 	for _, radio in next, popup.providerRadios do
 		S:HandleRadioButton(radio)
 	end
 end
 
--- Options popup
 local function SkinOptionsPopup(popup)
 	if popup.isSkinned then return end
 
@@ -46,7 +44,6 @@ local function SkinOptionsPopup(popup)
 	S:HandleButton(_G[name..'Done'])
 	S:HandleCheckBox(_G[name..'ShowKnown'])
 
-	-- Vanilla and TBC only
 	if popup.hideMinimap then
 		S:HandleCheckBox(popup.hideMinimap)
 		S:HandleCheckBox(popup.enableProfessions)
@@ -55,19 +52,15 @@ local function SkinOptionsPopup(popup)
 	popup.isSkinned = true
 end
 
--- Compact list, shared by the Vanilla/TBC Spellbook page and the /wt window
 local function SkinCompactFrame(frame)
 	local name = frame:GetName()
 
-	-- Scroll Bar
 	S:HandleScrollBar(_G[name..'ScrollBarScrollBar'])
 
-	-- Edit Box
 	local searchBox = _G[name..'SearchBox']
 	S:HandleEditBox(searchBox)
 	searchBox:Height(24)
 
-	-- Weapon Skill Toggle and Grouping Buttons
 	local toggleButton, groupingButton = frame.weaponSkillToggleButton, frame.groupingButton
 	for _, button in next, { toggleButton, groupingButton } do
 		S:HandleButton(button)
@@ -83,7 +76,6 @@ local function SkinCompactFrame(frame)
 	SkinOptionsPopup(frame.groupingPopup)
 end
 
--- Vanilla and TBC: own page inside the SpellBookFrame
 local function Skin_Legacy()
 	local frame = WhatsTrainingFrame
 	if not frame or frame.isSkinned then return end
@@ -91,16 +83,13 @@ local function Skin_Legacy()
 	-- The SpellBookFrame holds secure spell buttons, retried on the next open
 	if InCombatLockdown() then return end
 
-	-- Main Frame
 	S:HandleFrame(frame, true, 'Default', 11, -50, -32, 76)
 
 	SkinCompactFrame(frame)
 	WhatsTrainingFrameSearchBox:Point('TOPLEFT', frame, 'TOPLEFT', 15, -50)
 
-	-- Frame Positioning
 	frame:Point('TOPLEFT', SpellBookFrame, 'TOPLEFT', 0, 38)
 
-	-- Close Button
 	SpellBookCloseButton:SetFrameStrata('HIGH')
 
 	frame.isSkinned = true
@@ -125,7 +114,6 @@ local function TabActive_SetShown(active, shown)
 	end
 end
 
--- Same look as ElvUI's square Spellbook category tabs
 local function SkinTab(tab)
 	tab.normal:SetAlpha(0)
 	tab.active:SetAlpha(0)
@@ -147,7 +135,6 @@ local function SkinTab(tab)
 	TabActive_SetShown(tab.active, tab.active:IsShown())
 end
 
--- Similar to ElvUI menu skin
 local function Menu_Rebuild(menu)
 	local r, g, b = unpack(E.media.rgbvaluecolor)
 
@@ -194,7 +181,6 @@ local function Menu_OpenSubmenu(menu)
 	end
 end
 
--- WhatsTraining custom menus since 11.0.0-beta29
 function SkinMenu(menu)
 	if menu.isSkinned then return end
 
@@ -247,28 +233,22 @@ local function ContextWatcher_OnEvent()
 	RunNextFrame(FindSpecialFrames)
 end
 
--- Forever: overlay on the PlayerSpellsFrame, the page keeps the WhatsTraining parchment like the Spellbook
 local function Skin_Forever()
 	local frame = WhatsTrainingFrame
 	if not frame or frame.isSkinned then return end
 
-	-- Tabs
 	SkinTab(WhatsTrainingLauncher)
 	SkinTab(WhatsTrainingOverlay.returnTab)
 
-	-- Dropdown
 	local dropdown = frame.displayDropdown
 	S:HandleNextPrevButton(dropdown, 'down', nil, true)
 	dropdown:SetTemplate()
 
-	-- Edit Box
 	S:HandleEditBox(frame.searchBox)
 
-	-- Scroll Bars
 	S:HandleTrimScrollBar(frame.scrollFrame.ScrollBar)
 	S:HandleTrimScrollBar(frame.weaponPage.scrollFrame.ScrollBar)
 
-	-- Price Dropdown
 	local priceDropdown = frame.priceDropdown
 	S:HandleNextPrevButton(priceDropdown, 'down', nil, true, nil, nil, 16)
 	priceDropdown:SetTemplate()
@@ -279,23 +259,19 @@ local function Skin_Forever()
 	frame.total:ClearAllPoints()
 	frame.total:Point('RIGHT', priceDropdown, 'LEFT', -2, 0)
 
-	-- Page Buttons
 	local paging = frame.pagingControls
 	S:HandleNextPrevButton(paging.PrevPageButton, 'left', nil, true)
 	S:HandleNextPrevButton(paging.NextPageButton, 'right', nil, true)
 
-	-- Center the now smaller buttons on the page label row
 	paging.PrevPageButton.align = 'center'
 	paging.NextPageButton.align = 'center'
 
-	-- Menus
 	hooksecurefunc(dropdown, 'OpenMenu', Dropdown_OpenMenu)
 	hooksecurefunc(priceDropdown, 'OpenMenu', Dropdown_OpenMenu)
 
 	frame.isSkinned = true
 end
 
--- /wt window, on Forever also opened by the Broker
 local function Skin_FloatingFrame()
 	local frame = WhatsTrainingFloatingFrame
 	if not frame or frame.isSkinned then return end
@@ -305,7 +281,6 @@ local function Skin_FloatingFrame()
 
 	SkinCompactFrame(frame.spellsPage)
 
-	-- Professions toggle and page
 	local toggle = WhatsTrainingFloatingFrameProfessionToggle
 	S:HandleButton(toggle)
 	toggle:Size(24)
@@ -341,7 +316,6 @@ local function HookMinimapLauncher()
 	end
 end
 
--- Train All and confirmation frame
 local function ClassTrainerFrame_OnShow()
 	local confirmation = WhatsTrainingTrainAllConfirmation
 	if confirmation.isSkinned then return end
@@ -390,7 +364,6 @@ local function CraftingTab_SetPoint(tab, point, relativeTo)
 	end
 end
 
--- Profession headers like ElvUI's recipe list categories
 local function SkinCraftingRow(row)
 	if row.isSkinned then return end
 
@@ -410,7 +383,6 @@ local function CraftingList_Update(scrollBox)
 	scrollBox:ForEachFrame(SkinCraftingRow)
 end
 
--- Map preview
 local function SourcesMapButton_OnClick()
 	for _, pane in next, { WhatsTrainingRecipeSources:GetChildren() } do
 		if pane.view and pane.marks and not pane.isSkinned then
@@ -474,7 +446,6 @@ local function Skin_Crafting()
 
 	SkinCanvas(page)
 
-	-- Cover under the recipe list
 	for _, child in next, { WhatsTrainingCraftingRecipeList:GetChildren() } do
 		if not child:GetName() and child:DoesClipChildren() then
 			SkinCanvas(child)
@@ -484,31 +455,25 @@ local function Skin_Crafting()
 	page:HookScript('OnShow', CraftingPage_OnShow)
 	page:HookScript('OnHide', CraftingPage_OnHide)
 
-	-- Tabs
 	local launcher = WhatsTrainingCraftingTab
 	S:HandleLargeSideTab(launcher)
 	S:HandleLargeSideTab(WhatsTrainingCraftingReturnTab)
 	hooksecurefunc(launcher, 'SetPoint', CraftingTab_SetPoint)
 
-	-- Edit Box
 	S:HandleEditBox(WhatsTrainingCraftingSearchBox)
 
-	-- Filter Dropdown
 	local filterDropdown = WhatsTrainingCraftingFilterDropdown
 	S:HandleButton(filterDropdown, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, true, 'right')
 	S:HandleCloseButton(filterDropdown.ResetButton)
 	hooksecurefunc(filterDropdown, 'OpenMenu', Dropdown_OpenMenu)
 
-	-- Scroll Bar
 	S:HandleTrimScrollBar(WhatsTrainingCraftingScrollBar)
 
-	-- Rows
 	hooksecurefunc(WhatsTrainingCraftingScrollBox, 'Update', CraftingList_Update)
 
 	page.isSkinned = true
 end
 
--- Skin on the first Spellbook open
 local function Skin_WhatsTraining()
 	if not Private.Addon.db.profile.skins.WhatsTraining then return end
 

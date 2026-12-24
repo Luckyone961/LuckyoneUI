@@ -39,7 +39,6 @@ local CraftingFrames = {
 	'AuctionatorEnchantInfoFrame',
 }
 
--- Option widget editboxes
 local EditBoxKeys = { 'CopperBox', 'GoldBox', 'InputBox', 'MaxBox', 'MinBox', 'NumStacks', 'SearchString', 'SilverBox', 'StackSize' }
 
 local auctionHouseSkinned
@@ -189,7 +188,6 @@ local function SkinRowCells(row)
 	end
 end
 
--- ScrollBox update
 local rowR, rowG, rowB
 
 local function SkinResultRow(row)
@@ -262,12 +260,12 @@ local function SkinOptions(frame)
 	end
 end
 
--- Search term options and the custom crafting quantity
 local function SkinPortraitDialog(dialog)
 	if not dialog then return end
 
 	S:HandlePortraitFrame(dialog)
-	dialog:SetTemplate() -- Overwrite the transparent template of the portrait handler
+	-- Overwrite the transparent template of the portrait handler
+	dialog:SetTemplate()
 	SkinOptions(dialog)
 end
 
@@ -298,10 +296,8 @@ local function SkinExportLists(dialog)
 end
 
 local function SkinShoppingDialogs(frame)
-	-- Search Term Options
 	SkinPortraitDialog(frame.itemDialog)
 
-	-- Import, Export, Copy Text (CSV and list export) and Price History
 	for _, dialog in next, { frame.exportDialog, frame.exportDialog.copyTextDialog, frame.importDialog, frame.exportCSVDialog, frame.itemHistoryDialog } do
 		SkinDialog(dialog)
 		SkinInset(dialog.Inset)
@@ -331,7 +327,6 @@ local function SkinShoppingTab(frame)
 	SkinInset(frame.ShoppingResultsInset)
 	SkinResultsListing(frame.ResultsListing)
 
-	-- Search Options
 	local options = frame.SearchOptions
 	if options then
 		S:HandleEditBox(options.SearchString)
@@ -340,7 +335,6 @@ local function SkinShoppingTab(frame)
 		SkinButtons({ options.SearchButton, options.MoreButton, options.AddToListButton })
 	end
 
-	-- Lists and Recent Searches
 	for _, container in next, { frame.ListsContainer, frame.RecentsContainer } do
 		SkinInset(container.Inset)
 		S:HandleTrimScrollBar(container.ScrollBar)
@@ -352,7 +346,6 @@ local function SkinShoppingTab(frame)
 		S:HandleTab(containerTabs.RecentsTab)
 	end
 
-	-- Buttons
 	SkinButtons({ frame.NewListButton, frame.ExportButton, frame.ImportButton, frame.ExportCSV, frame.LoadAllPagesButton })
 
 	SkinShoppingDialogs(frame)
@@ -427,7 +420,6 @@ local function SkinConfigTab(frame)
 	frame.isSkinned = true
 end
 
--- Modern auction house item and commodity purchase frames
 local function SkinBuyFrame(frame)
 	if not frame or frame.isSkinned then return end
 
@@ -460,7 +452,6 @@ local function SkinBuyFrame(frame)
 	frame.isSkinned = true
 end
 
--- Legacy auction house purchase frame
 local function SkinLegacyBuyFrame(frame)
 	if not frame or frame.isSkinned then return end
 
@@ -521,7 +512,6 @@ local function SkinTabs()
 	end
 end
 
--- The popups are created on demand
 local function SkinDialogs()
 	local index, dialog = 1, _G.AuctionatorDialog1
 
@@ -571,7 +561,6 @@ local function SkinAuctionHouse()
 	auctionHouseSkinned = true
 end
 
--- The crafting and enchanting info frames attach to the profession windows
 local function SkinCraftingInfo()
 	for _, name in next, CraftingFrames do
 		local frame = _G[name]

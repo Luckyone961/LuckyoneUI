@@ -31,7 +31,6 @@ local function OnEvent(_, event, autoLoot)
 	end
 end
 
--- Loots everything the moment the data arrives instead of waiting for the loot window
 -- Source and Credits: Azilroka (ProjectAzilroka - FasterLoot) (Re-used with permission)
 function Private:FasterLoot()
 	if not Private.Addon.db.profile.qualityOfLife.fasterLoot then return end

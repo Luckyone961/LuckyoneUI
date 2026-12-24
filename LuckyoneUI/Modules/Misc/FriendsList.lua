@@ -45,8 +45,8 @@ local FactionIcons = {
 }
 
 local hooked
-local character = {} -- Reused for every button
-local buttons = {} -- Every list button the hook has seen
+local character = {}
+local buttons = {}
 
 -- Localized class name to class token, Battle.net only hands us the name
 -- Classes of another game version stay nil on Classic
@@ -86,7 +86,6 @@ local function GetCharacter(button, db)
 		local game = accountInfo and accountInfo.gameAccountInfo
 		if not game then return end
 
-		-- Status for every row, the rest only for online WoW characters
 		character.status = (not game.isOnline and 'OFFLINE') or ((accountInfo.isAFK or game.isGameAFK) and 'AFK') or ((accountInfo.isDND or game.isGameBusy) and 'DND') or 'ONLINE'
 		if not (game.isOnline and game.clientProgram == BNET_CLIENT_WOW) or game.isWowMobile then return character end
 		if not game.characterName or game.characterName == '' then return character end
@@ -120,7 +119,6 @@ local function NameText(db, char)
 	end
 
 	-- |r falls back to the Battle.net name color, so the parts around a class colored name get wrapped on their own
-	-- Brackets in white, the level keeps the Blizzard gold
 	local brackets = BracketChars[db.bracketStyle]
 	local name = code and (code .. char.name .. '|r' .. Wrap(FRIENDS_WOW_NAME_COLOR_CODE, level)) or Wrap(FRIENDS_WOW_NAME_COLOR_CODE, char.name .. level)
 	name = char.account .. ' ' .. Wrap('|cffffffff', brackets[1]) .. name .. Wrap('|cffffffff', brackets[2])
@@ -164,7 +162,6 @@ local function UpdateStatus(button, db, status)
 		square:SetSize(10, 10)
 		square:SetPoint('CENTER', button.status)
 
-		-- Black border with the status color inside, same look as the ElvUI templates
 		local border = square:CreateTexture(nil, 'BACKGROUND')
 		border:SetColorTexture(0, 0, 0)
 		border:SetAllPoints()
@@ -185,7 +182,6 @@ end
 -- Blizzard anchors the star behind the width of its own name text, ours is a different length
 -- Blizzard re-anchors it to the name on every update, so the text boxes may never anchor to the star
 local function UpdateFavorite(button, db)
-	-- Retail and Forever only
 	local favorite = button.Favorite
 	if not favorite then return end
 
@@ -193,7 +189,6 @@ local function UpdateFavorite(button, db)
 	local shown = db.enable and favorite:IsShown()
 	local right = shown and db.favoritePosition == 'RIGHT'
 
-	-- Template anchors, on the right side both text boxes end in front of the star instead of running under it
 	name:ClearAllPoints()
 	name:SetPoint('TOPLEFT', 20, -4)
 	info:ClearAllPoints()
@@ -227,7 +222,6 @@ local function UpdateFriendButton(button)
 
 	UpdateStatus(button, db, char.status)
 
-	-- Offline, mobile or another game keeps the Blizzard text
 	if char.name then
 		button.name:SetText(NameText(db, char))
 
@@ -253,7 +247,7 @@ end
 function Private:FriendsList_Update()
 	local db = Private.Addon.db.profile.misc.friendsList
 
-	-- No-Taint-Please
+	-- FriendsList_Update from addon code would taint the rows
 	for button in next, buttons do
 		if db.enable then
 			ApplyFonts(button, db)
@@ -271,7 +265,6 @@ function Private:FriendsList_Update()
 	end
 end
 
--- Restore profile defaults config button
 function Private:FriendsList_ResetDefaults()
 	Private:ResetDefaults(Private.Addon.db.profile.misc.friendsList, Private.Defaults.profile.misc.friendsList)
 	Private:FriendsList_Update()

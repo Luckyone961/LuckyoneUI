@@ -33,7 +33,6 @@ local function HandleMenu(menu)
 	backdrop:OffsetFrameLevel(nil, menu)
 end
 
--- Submenus get skinned when they are acquired
 local function Menu_Open(manager, _, menuDescription)
 	local menu = manager:GetOpenMenu()
 	if not menu then return end
@@ -42,7 +41,6 @@ local function Menu_Open(manager, _, menuDescription)
 	menuDescription:AddMenuAcquiredCallback(HandleMenu)
 end
 
--- Item icons get the ElvUI border in place of the quick slot frame
 local function SkinIcon(icon, border)
 	border:Hide()
 	S:HandleIcon(icon, true)
@@ -62,14 +60,12 @@ local function ReminderIcon_Init(button)
 	SkinIcon(button.Icon, button.IconBorder)
 end
 
--- The dungeon list and the raid blocks share the inset and the quest log border
 local function List_OnLoad(list)
 	list.BorderFrame:StripTextures()
 	list.Inset:StripTextures()
 	list.Inset:CreateBackdrop('Transparent')
 end
 
--- Raid picker, an inline dropdown
 local function RaidsFrame_OnLoad(frame)
 	local dropdown = frame.DropdownButton
 	dropdown:GetNormalTexture():SetAlpha(0)
@@ -83,7 +79,6 @@ local function RaidsFrame_OnLoad(frame)
 	arrow:Size(14)
 end
 
--- Loot spec cards keep their spec art
 local function ReminderSpec_OnLoad(card)
 	card.NineSlice:Hide()
 	card:CreateBackdrop()
@@ -107,7 +102,6 @@ end
 local function SkinMainFrame(frame)
 	S:HandlePortraitFrame(frame)
 
-	-- Match the tab spacing of the ElvUI skins
 	local tabSystem = frame.TabSystem
 	tabSystem.spacing = -5
 	tabSystem:ClearAllPoints()
@@ -128,10 +122,8 @@ local function Skin_KeystoneLoot()
 	local frame = _G.KeystoneLootFrame
 	if not frame then return end
 
-	-- Main Frame
 	SkinMainFrame(frame)
 
-	-- Popups
 	for _, popup in next, { _G.KeystoneLootReminderFrame, _G.KeystoneLootDropNotificationFrame, _G.KeystoneLootMythicPlusNotificationFrame } do
 		S:HandleFrame(popup)
 	end
@@ -145,7 +137,6 @@ local function Skin_KeystoneLoot()
 	hooksecurefunc(_G.KeystoneLootReminderSpecMixin, 'OnLoad', ReminderSpec_OnLoad)
 	hooksecurefunc(_G.KeystoneLootReminderIconMixin, 'Init', ReminderIcon_Init)
 
-	-- Dropdown and context menus
 	local manager = _G.KSLMenu.GetManager()
 	hooksecurefunc(manager, 'OpenMenu', Menu_Open)
 	hooksecurefunc(manager, 'OpenContextMenu', Menu_Open)

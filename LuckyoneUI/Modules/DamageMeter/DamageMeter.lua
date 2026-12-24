@@ -26,6 +26,7 @@ local HasActiveDelve = C_DelvesUI.HasActiveDelve
 local IsInGroup = IsInGroup
 local MergeTable = MergeTable
 local UnitAffectingCombat = UnitAffectingCombat
+local UnitIsGhost = UnitIsGhost
 local UnitNameFromGUID = UnitNameFromGUID
 local issecretvalue = issecretvalue
 local ResetAllCombatSessions = C_DamageMeter.ResetAllCombatSessions
@@ -66,13 +67,11 @@ function DM:StripRealm(name, classFilename, guid)
 	return Ambiguate(name, 'short')
 end
 
--- Set by the chat command, a reload drops it
 local manualShown
 
 local function ShouldShow()
 	if not DM.db.enable then return false end
 
-	-- The preview ignores the visibility rule, same as Edit Mode
 	if DM.testMode then return true end
 
 	local visibility = DM.db.visibility
@@ -94,22 +93,18 @@ local function ShouldShow()
 	return shown
 end
 
--- Roster updates fire in bursts, only an actual change does any work
 function DM:UpdateShown()
 	local shown = ShouldShow()
 	if shown == DM.holder:IsShown() then return end
 
 	DM.holder:SetShown(shown)
 
-	if shown then
-		DM:RefreshAll()
-	else
+	if not shown then
 		DM:ClosePopup()
 		DM:CloseAllBookmarks()
 	end
 end
 
--- /lucky toggle flips what is on screen
 function Private:DamageMeter_Toggle()
 	if not DM.holder or not DM.db.enable or DM.testMode then return end
 
@@ -117,11 +112,9 @@ function Private:DamageMeter_Toggle()
 	DM:UpdateShown()
 end
 
--- A reload always drops back to the live data
 function DM:SetTestMode(value)
 	DM.testMode = value or nil
 
-	-- Fake data brings its own bar count, start from the top again
 	for _, window in pairs(DM.windows) do
 		window.offset = 0
 	end
@@ -131,7 +124,7 @@ end
 
 local widths, heights = {}, {}
 local hosts, columns, floating = {}, {}, {}
-local activeCount -- Content changes compare against this
+local activeCount
 
 local function BuildRoots(count)
 	wipe(hosts)
@@ -147,7 +140,6 @@ local function BuildRoots(count)
 
 		if hosts[index] == 0 then
 			if wdb.placement == 'CUSTOM' then
-				-- Custom placed windows always bring their own size
 				floating[#floating + 1] = index
 				widths[index], heights[index] = wdb.width, wdb.height
 			else
@@ -203,7 +195,6 @@ local function PlaceAttached(index, count, vertical, inner)
 	end
 end
 
--- ElvUI keeps disabled movers around, this only flips them back and forth
 local function ToggleMover(name, enabled)
 	if enabled then
 		if E.DisabledMovers[name] then
@@ -217,7 +208,6 @@ local function ToggleMover(name, enabled)
 	end
 end
 
--- Custom placed windows are dragged around with their own mover
 local function UpdateWindowMover(window, index, custom)
 	local name = 'LuckyoneUI_DamageMeterWindow' .. index .. 'Mover'
 
@@ -237,7 +227,6 @@ local function UpdateWindowMover(window, index, custom)
 	end
 end
 
--- Custom placed windows are positioned by ElvUI movers, the profile export carries them along
 function Private:DamageMeter_ExportMovers()
 	local movers, db = {}, E.db.movers
 	for index = 1, 4 do
@@ -248,13 +237,12 @@ function Private:DamageMeter_ExportMovers()
 	return movers
 end
 
--- Profile import, the reload applies them through E:SetMoversPositions
+-- The reload applies them through E:SetMoversPositions
 function Private:DamageMeter_ImportMovers(movers)
 	E.db.movers = E.db.movers or {}
 	MergeTable(E.db.movers, movers)
 end
 
--- Windows attached to this one get their own slot back
 local function ReleaseAttached(db, index)
 	for other = 1, 4 do
 		local wdb = db.windows[other]
@@ -266,7 +254,7 @@ local function ReleaseAttached(db, index)
 	end
 end
 
--- Config setters, DM.db follows the profile only in DamageMeter_Update
+-- DM.db follows the profile only in DamageMeter_Update
 function DM:SetWindowPlacement(index, value)
 	local db = Private.Addon.db.profile.damageMeter
 	db.windows[index].placement = value
@@ -291,7 +279,6 @@ function DM:SetWindowAttachTo(index, value)
 	Private:DamageMeter_Update()
 end
 
--- An existing window switches right away
 function DM:SetWindowMeterType(index, value)
 	Private.Addon.db.profile.damageMeter.windows[index].meterType = value
 
@@ -312,7 +299,6 @@ local function GetInstanceType()
 	return instanceType, instanceID
 end
 
--- Content types
 local ContentScopes = {
 	none = 'world',
 	party = 'dungeon',
@@ -322,7 +308,6 @@ local ContentScopes = {
 	arena = 'pvp',
 }
 
--- Override, zero leaves it alone
 local function GetWindowCount()
 	local scope = ContentScopes[GetInstanceType()] or 'world'
 	local override = DM.db.contentWindows[scope]
@@ -330,7 +315,6 @@ local function GetWindowCount()
 	return override > 0 and override or DM.db.windowCount
 end
 
--- Columns split the holder along one axis, custom placed windows sit outside of it
 local function LayoutWindows()
 	local db = DM.db
 	local holder = DM.holder
@@ -342,7 +326,6 @@ local function LayoutWindows()
 
 	BuildRoots(count)
 
-	-- The chat panel gives the holder its size, the columns split it evenly
 	local chat = E.db.chat
 	local holderWidth = chat.separateSizes and chat.panelWidthRight or chat.panelWidth
 	local holderHeight = chat.separateSizes and chat.panelHeightRight or chat.panelHeight
@@ -357,7 +340,6 @@ local function LayoutWindows()
 		end
 	end
 
-	-- Attached windows take their share from the root they sit under
 	for index = 1, count do
 		if hosts[index] == 0 then
 			SplitSlot(index, count, vertical, inner, minSize)
@@ -387,7 +369,6 @@ local function LayoutWindows()
 		PlaceAttached(index, count, vertical, inner)
 	end
 
-	-- The mover owns the position, the layout only keeps the size
 	for _, index in ipairs(floating) do
 		local window = DM.windows[index]
 		window:Size(widths[index], heights[index])
@@ -421,7 +402,6 @@ local function Initialize()
 	-- Attempt to keep data on reloads
 	hooksecurefunc(C_UI, 'Reload', function() reloadingUI = true end)
 
-	-- The holder follows the right chat panel around
 	hooksecurefunc(E:GetModule('Chat'), 'PositionChats', function()
 		if DM.db.enable then
 			LayoutWindows()
@@ -441,7 +421,6 @@ local function Initialize()
 		end
 	end
 
-	-- Make sure both WindTools modules are off
 	-- Their layout forces Blizzard Meter to be shown
 	if Private.IsAddOnLoaded('ElvUI_WindTools') then
 		local layout = E.db.WT and E.db.WT.combat and E.db.WT.combat.damageMeterLayout
@@ -461,26 +440,21 @@ local function Initialize()
 	-- Delves skip the loading screen
 	DM:RegisterEvent('ACTIVE_DELVE_DATA_UPDATE')
 
-	-- Threat meter
 	if Private.isForever then
 		DM:RegisterEvent('UNIT_THREAT_LIST_UPDATE', 'UpdateThreat')
 		DM:RegisterEvent('PLAYER_TARGET_CHANGED', 'UpdateThreat')
 		DM:RegisterEvent('UNIT_TARGET', 'UpdateThreat')
 	end
 
-	-- Combat and group changes only touch the visibility rule
 	DM:RegisterEvent('PLAYER_REGEN_DISABLED', 'UpdateShown')
 	DM:RegisterEvent('GROUP_ROSTER_UPDATE', 'UpdateShown')
 end
 
--- Wipe all sessions, confirmed in chat
 function DM:ResetData()
 	ResetAllCombatSessions()
 	Private:Print(L["Damage Meter data has been reset."])
 end
 
--- Reset data popup
--- StaticPopup_Show('LUCKYONE_DM_RESET')
 _G.StaticPopupDialogs['LUCKYONE_DM_RESET'] = {
 	text = Private.Name .. ' ' .. L["Damage Meter"] .. '|n|n' .. L["Reset all data?"],
 	button1 = OKAY,
@@ -490,7 +464,6 @@ _G.StaticPopupDialogs['LUCKYONE_DM_RESET'] = {
 	hideOnEscape = 1,
 }
 
--- Instance types the auto reset can watch, scenarios cover Delves
 local InstanceScopes = {
 	party = true,
 	raid = true,
@@ -499,7 +472,6 @@ local InstanceScopes = {
 
 local lastInstanceID
 
--- Offer a data reset when the instance actually changes
 -- A Delve keeps the outdoor instance ID, leaving it clears the last one so the next Delve counts again
 local function CheckAutoReset(initLogin, isReload)
 	-- The events stay registered after the module is switched off
@@ -507,6 +479,10 @@ local function CheckAutoReset(initLogin, isReload)
 
 	local instanceType, instanceID = GetInstanceType()
 	local scope = InstanceScopes[instanceType] and instanceType or nil
+
+	-- A corpse run comes back to the same instance
+	if not scope and UnitIsGhost('player') then return end
+
 	local last = lastInstanceID
 
 	-- Track where we are even while the option is off
@@ -535,10 +511,8 @@ local function DisableBlizzardMeter()
 end
 
 function DM:PLAYER_ENTERING_WORLD(_, initLogin, isReload)
-	-- The events stay registered after the module is switched off
 	if not DM.db.enable then return end
 
-	-- New content type?
 	if GetWindowCount() ~= activeCount then
 		Private:DamageMeter_Update()
 	else
@@ -550,9 +524,7 @@ function DM:PLAYER_ENTERING_WORLD(_, initLogin, isReload)
 	CheckAutoReset(initLogin, isReload)
 end
 
--- Fires when a Delve starts or shuts down, without a loading screen
 function DM:ACTIVE_DELVE_DATA_UPDATE()
-	-- The events stay registered after the module is switched off
 	if not DM.db.enable then return end
 
 	if GetWindowCount() ~= activeCount then
@@ -580,12 +552,10 @@ function Private:DamageMeter_Update()
 	local db = Private.Addon.db.profile.damageMeter
 	DM.db = db
 
-	-- The popup and the bookmarks rebuild themselves the next time they open
 	DM:ClosePopup()
 	DM:CloseAllBookmarks()
 
 	if not db.enable then
-		-- Switching the module back on starts from the visibility rule
 		manualShown = nil
 
 		if DM.holder then
@@ -614,7 +584,6 @@ function Private:DamageMeter_Update()
 	DM:RefreshAll()
 end
 
--- Restore profile defaults config button
 function Private:DamageMeter_ResetDefaults()
 	Private:ResetDefaults(Private.Addon.db.profile.damageMeter, Private.Defaults.profile.damageMeter)
 

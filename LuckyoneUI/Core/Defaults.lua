@@ -1,6 +1,5 @@
 local _, Private = ...
 
--- Both objective tracker header tabs share these
 local function ObjectiveTrackerHeader()
 	return {
 		font = Private.Font,
@@ -20,7 +19,6 @@ local function ObjectiveTrackerHeader()
 	}
 end
 
--- Session windows, the meter type each one starts on
 local function DamageMeterWindow(meterType)
 	return {
 		meterType = meterType,
@@ -42,7 +40,6 @@ local function DamageMeterWindow(meterType)
 	}
 end
 
--- LuckyoneDB defaults
 Private.Defaults = {
 	global = {
 		DebugDisabledAddOns = {},
@@ -50,7 +47,6 @@ Private.Defaults = {
 		scaled = false,
 	},
 	profile = {
-		-- Modules
 		damageMeter = {
 			enable = false,
 			visibility = 'SHOW',

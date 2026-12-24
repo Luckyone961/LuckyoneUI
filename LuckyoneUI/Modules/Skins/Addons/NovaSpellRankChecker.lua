@@ -34,7 +34,6 @@ local function SpellBookFrame_Show()
 	button:SetScale(1)
 	button:Size(140, 20)
 
-	-- Left of the search box, 1px apart
 	local searchBox = spellBook.SearchBox
 	button:ClearAllPoints()
 	button:Point('RIGHT', searchBox.backdrop or searchBox.Left, 'LEFT', -1, 0)
@@ -51,12 +50,10 @@ local function Skin_NovaSpellRankChecker()
 	local button = SpellBookFrameScanButton
 	if not button then return end
 
-	-- Skin and resize the spell rank checker button
 	S:HandleButton(button)
 	button:SetFrameStrata('HIGH')
 	button:Size(120, 26)
 
-	-- Move it to the bottom left of the spell book frame
 	NovaSpellRankChecker_PositionButton(button)
 	hooksecurefunc(button, 'SetPoint', NovaSpellRankChecker_PositionButton)
 end

@@ -36,12 +36,10 @@ local function Skin_LFGBulletinBoard()
 
 	local addon = _G.GroupBulletinBoard_Addon
 
-	-- Main Frame
 	local frame = _G.GroupBulletinBoardFrame
 	S:HandleFrame(frame)
 	_G.GroupBulletinBoardFrameBackdrop:Kill()
 
-	-- Tabs
 	for _, tab in next, frame.Tabs do
 		S:HandleTab(tab)
 	end
@@ -49,7 +47,6 @@ local function Skin_LFGBulletinBoard()
 	LayoutTabs(frame, frame.Tabs[1].position)
 	hooksecurefunc(addon.Tool, 'ChangeTabPositions', LayoutTabs)
 
-	-- Header and Footer
 	local header = _G.GroupBulletinBoardFrameHeaderContainer
 	local footer = _G.GroupBulletinBoardFrameFooterContainer
 	for _, button in next, { header.CloseButton, header.SettingsButton, header.RefreshButton, footer.AnnounceChannelSelect, footer.AnnounceButton } do
@@ -58,7 +55,6 @@ local function Skin_LFGBulletinBoard()
 
 	S:HandleEditBox(footer.AnnounceInput)
 
-	-- Chat Requests Tab
 	local filter = _G.GroupBulletinBoardFrameResultsFilter
 	S:HandleEditBox(filter)
 	filter:Height(20)
@@ -66,7 +62,6 @@ local function Skin_LFGBulletinBoard()
 	_G.GroupBulletinBoardFrame_ScrollFrameBackdrop:Kill()
 	S:HandleScrollBar(_G.GroupBulletinBoardFrame_ScrollFrameScrollBar)
 
-	-- LFG Tool Tab
 	local tool = addon.LfgTool
 	tool.CategoryButton:Height(20)
 	S:HandleDropDownBox(tool.CategoryButton.Dropdown, 150)

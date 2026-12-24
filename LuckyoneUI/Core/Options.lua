@@ -51,8 +51,6 @@ local ACCEPT = ACCEPT
 local NO = NO
 local YES = YES
 
--- Confirmation for options
--- StaticPopup_Show('LUCKYONE_CONFIRM', text, nil, { run = func, cancel = func })
 StaticPopupDialogs['LUCKYONE_CONFIRM'] = {
 	text = '%s',
 	button1 = YES,
@@ -63,12 +61,11 @@ StaticPopupDialogs['LUCKYONE_CONFIRM'] = {
 	hideOnEscape = 1,
 }
 
-local proxies = {} -- Every value setting
-local queued = {} -- Subcategory pages, built when the panel opens the first time
-local refreshSetting -- Dummy setting so the disabled states follow the values
+local proxies = {}
+local queued = {}
+-- Dummy setting so the disabled states follow the values
+local refreshSetting
 
--- Values that changed under the hood
--- Every row re-checks its disabled state
 local function Refresh()
 	for i = 1, #proxies do
 		local proxy = proxies[i]
@@ -94,7 +91,6 @@ local function CreateProxy(info, varType, name, get, set)
 	return setting
 end
 
--- AceConfig fields are plain values or functions that get the info table
 local function Resolve(value, info)
 	if type(value) == 'function' then
 		return value(info)
@@ -103,7 +99,6 @@ local function Resolve(value, info)
 	return value
 end
 
--- Groups pass 'disabled' and 'hidden' ACH down to everything inside
 local function Inherit(checks, value, info)
 	if not value then return checks end
 
@@ -123,8 +118,6 @@ local function AnyTrue(checks)
 	end
 end
 
--- Hidden rows leave the list
--- Disabled rows grey out and re-check on every refresh
 local function ApplyChecks(initializer, disabled, hidden)
 	if #hidden > 0 then
 		initializer:AddShownPredicate(function() return not AnyTrue(hidden) end)
@@ -136,7 +129,6 @@ local function ApplyChecks(initializer, disabled, hidden)
 	end
 end
 
--- Confirm is true or a function
 local function Ask(option, info, text, run, cancel)
 	if not Resolve(option.confirm, info) then return run() end
 
@@ -168,7 +160,6 @@ local function SetLabelEnabled(label, enabled)
 	label:SetTextColor(color:GetRGB())
 end
 
--- The scroll box hands us plain frames that we fill on demand
 local function CustomRow(extent, init, release)
 	local initializer = Settings.CreateElementInitializer('Frame', {})
 	initializer.GetExtent = function() return extent end
@@ -198,7 +189,6 @@ local function AddHeader(category, name, hidden, font)
 	Settings.RegisterInitializer(category, initializer)
 end
 
--- Custom backdrop behind descriptions and the multiline inputs
 local function CreateBox(parent)
 	local box = CreateFrame('Frame', nil, parent, 'BackdropTemplate')
 	box:SetBackdrop({ bgFile = 'Interface\\Buttons\\WHITE8x8', edgeFile = 'Interface\\Buttons\\WHITE8x8', edgeSize = 1 })
@@ -241,13 +231,13 @@ local function AddDescription(category, name, hidden)
 	Settings.RegisterInitializer(category, initializer)
 end
 
--- Range
 local function AddRange(category, info, name, desc, get, set, option)
 	local min, max, step = option.min or 0, option.max or 1, option.step or 1
 	local fmt = (step >= 1 and '%.0f') or (step >= 0.1 and '%.1f') or '%.2f'
 
 	local setting = CreateProxy(info, Settings.VarType.Number, name, function() return tonumber(get(info)) or min end, function(value)
-		value = tonumber(format(fmt, value)) -- Sliders hand out float noise
+		-- Sliders hand out float noise
+		value = tonumber(format(fmt, value))
 		if value == get(info) then return end
 
 		set(info, value)
@@ -260,7 +250,6 @@ local function AddRange(category, info, name, desc, get, set, option)
 	return Settings.CreateSlider(category, setting, options, desc)
 end
 
--- Select, the dropdown only knows strings
 local function StripCodes(label)
 	return (gsub(gsub(label, '|c%x%x%x%x%x%x%x%x', ''), '|r', ''))
 end
@@ -310,7 +299,6 @@ local function AddSelect(category, info, name, desc, get, set, option, path)
 	return Settings.CreateDropdown(category, setting, Options, desc)
 end
 
--- Colors
 local hexColor = CreateColor(1, 1, 1)
 local function AddColor(category, info, name, desc, get, set, option, path)
 	if option.hasAlpha then
@@ -334,7 +322,6 @@ local function TooltipLeave()
 	SettingsTooltip:Hide()
 end
 
--- Toggles and executes pack three per row like the ACH layout
 local function EntryEnter(self)
 	SettingsTooltip:SetOwner(self, 'ANCHOR_RIGHT')
 	Settings.InitTooltip(self.entry.name, self.entry.desc)
@@ -371,7 +358,6 @@ local function CreateSlotButton(frame)
 	return button
 end
 
--- The label belongs to the click area of the box
 local function CreateSlotToggle(frame)
 	local check = CreateFrame('CheckButton', nil, frame, 'SettingsCheckboxTemplate')
 	check:SetHitRectInsets(0, -166, 0, 0)
@@ -388,7 +374,6 @@ local function CreateSlotToggle(frame)
 	return check
 end
 
--- Hidden slots drop out
 local function UpdateSlots(frame)
 	local x = 37
 
@@ -448,7 +433,6 @@ local function AddSlots(category, row, rowType, tags)
 		frame.slots = nil
 	end)
 
-	-- All hidden, remove the entire row
 	local allChecked = true
 	initializer:AddSearchTags(unpack(tags))
 	for i = 1, #row do
@@ -469,7 +453,6 @@ local function AddSlots(category, row, rowType, tags)
 	Settings.RegisterInitializer(category, initializer)
 end
 
--- Input, one editbox for a line
 local function InputEnterPressed(self)
 	local row = self:GetParent().row
 	if row.set then
@@ -506,7 +489,6 @@ local function MultilineAccept(self)
 	end
 end
 
--- Multiline input, the scroll frame keeps the cursor in view like Blizzard's InputScrollFrameTemplate
 local function MultilineTextChanged(self)
 	ScrollingEdit_OnTextChanged(self, self:GetParent())
 end
@@ -667,10 +649,10 @@ local function AddInput(category, info, name, desc, get, set, option, disabled)
 	return initializer
 end
 
--- Inline groups turn into headers, the other groups into subcategories
 -- Only one level of subcategories
 local function AddOptions(category, args, path, get, set, disabled, hidden, nested, tags)
-	local pending, pendingType = {}, nil -- Consecutive toggles or executes waiting for their shared row
+	-- Consecutive toggles or executes waiting for their shared row
+	local pending, pendingType = {}, nil
 
 	local function Flush()
 		if #pending > 0 then
@@ -715,11 +697,13 @@ local function AddOptions(category, args, path, get, set, disabled, hidden, nest
 					queued[#queued + 1] = function() AddOptions(subcategory, option.args, subPath, optionGet, optionSet, optionDisabled, optionHidden, true, groupTags) end
 				end
 			elseif optionType == 'header' then
-				if name ~= '' and StripCodes(CategoryName(name)) ~= StripCodes(category:GetName()) then -- The panel already shows the category name as the page title
+				-- The panel already shows the category name as the page title
+				if name ~= '' and StripCodes(CategoryName(name)) ~= StripCodes(category:GetName()) then
 					AddHeader(category, name, optionHidden)
 				end
 			elseif optionType == 'description' then
-				if strtrim(name) ~= '' then -- Spacers are descriptions with a blank name
+				-- Spacers are descriptions with a blank name
+				if strtrim(name) ~= '' then
 					AddDescription(category, name, optionHidden)
 				end
 			elseif optionType == 'toggle' or optionType == 'execute' then
@@ -738,7 +722,7 @@ local function AddOptions(category, args, path, get, set, disabled, hidden, nest
 				initializer:AddSearchTags(unpack(tags))
 				ApplyChecks(initializer, optionDisabled, optionHidden)
 			elseif optionType == 'color' then
-				-- A disabled color leaves the list like a hidden one
+				-- The color swatch has no disabled look, so a disabled color leaves the list
 				local initializer = AddColor(category, info, name, desc, optionGet, optionSet, option, path)
 				initializer:AddSearchTags(unpack(tags))
 				ApplyChecks(initializer, {}, Inherit(optionHidden, #optionDisabled > 0 and function() return AnyTrue(optionDisabled) end))
@@ -757,7 +741,6 @@ local function AddOptions(category, args, path, get, set, disabled, hidden, nest
 	Flush()
 end
 
--- Called once at PLAYER_LOGIN inside Init.lua, the panel keeps the categories for the session
 function Private:RegisterSettings()
 	Private:BuildConfig()
 

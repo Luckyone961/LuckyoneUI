@@ -9,7 +9,6 @@ local StaticPopup_Show = _G.StaticPopup_Show
 local NO = NO
 local YES = YES
 
--- Luckyone characters by GUID
 local Toons = Private.isRetail and {
 	-- (1598: LaughingSkull)
 	['Player-1598-0F5E4639'] = true, -- [A] Druid
@@ -78,7 +77,6 @@ local Toons = Private.isRetail and {
 
 Private.itsLuckyone = Toons and Toons[Private.myGUID]
 
--- ElvDB
 local profileKeys = Private.isRetail and {
 	['Luckywl - Laughing Skull'] = 'Luckyone Main',
 	['Luckypriest - Laughing Skull'] = 'Luckyone Healing',
@@ -135,7 +133,6 @@ local profileKeys = Private.isRetail and {
 	['Luckydruid - Firemaw'] = 'Luckyone Main',
 }
 
--- LibDualSpec
 local dualSpec = Private.isRetail and {
 	['Luckymonkas - Laughing Skull'] = {
 		'Luckyone Main',
@@ -193,7 +190,6 @@ local dualSpec = Private.isRetail and {
 	},
 }
 
--- Setup the correct profile for each character after installation
 function Private:Setup_Personal()
 	if not (Private.itsLuckyone and profileKeys) then return end
 
@@ -201,7 +197,7 @@ function Private:Setup_Personal()
 	local ElvPrivateDB = _G.ElvPrivateDB
 	if not ElvDB or not ElvPrivateDB then return end
 
-	-- ProfileDB and PrivateDB, all chars share the installing character's private profile
+	-- All characters share the installing character's private profile
 	ElvDB.profileKeys = ElvDB.profileKeys or {}
 	ElvPrivateDB.profileKeys = ElvPrivateDB.profileKeys or {}
 	for char, profile in pairs(profileKeys) do
@@ -209,7 +205,6 @@ function Private:Setup_Personal()
 		ElvPrivateDB.profileKeys[char] = Private.myNameRealm
 	end
 
-	-- LibDualSpec
 	if dualSpec then
 		ElvDB.namespaces = ElvDB.namespaces or {}
 		local ns = ElvDB.namespaces['LibDualSpec-1.0'] or {}
@@ -220,7 +215,6 @@ function Private:Setup_Personal()
 		end
 	end
 
-	-- Remove the default profile from the list
 	if ElvDB.profiles then
 		ElvDB.profiles.Default = nil
 	end
@@ -235,7 +229,6 @@ function Private:Setup_CharacterSV()
 	StaticPopup_Show('LUCKYONE_RL')
 end
 
--- StaticPopup_Show('LUCKYONE_CHARSV')
 StaticPopupDialogs['LUCKYONE_CHARSV'] = {
 	text = 'Apply Luckyone\'s character settings (Baganator, Chattynator and DBM profiles)?',
 	button1 = YES,

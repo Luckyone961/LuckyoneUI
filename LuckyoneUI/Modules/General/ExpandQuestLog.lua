@@ -16,7 +16,6 @@ local function QuestLog_UpdateList()
 	list.ScrollBar:SetShown(overflow)
 end
 
--- Doubles the quest log so the quest list and the quest details sit side by side like in Wrath
 function Private:ExpandQuestLog()
 	if not Private.Addon.db.profile.qualityOfLife.expandQuestLog then return end
 
@@ -31,7 +30,6 @@ function Private:ExpandQuestLog()
 	local grown = list:GetWidth() + 34
 	QuestLogFrame:SetWidth(QuestLogFrame:GetWidth() + grown)
 
-	-- Both columns end right above the buttons
 	list:SetHeight(366)
 
 	detail:ClearAllPoints()

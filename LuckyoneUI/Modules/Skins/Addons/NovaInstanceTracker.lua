@@ -16,7 +16,6 @@ local _G = _G
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
--- Windows built on NIT_InputScrollFrameTemplate
 local function SkinScrollWindow(frame, close)
 	frame:SetBackdrop()
 	S:HandleFrame(frame, true, nil, -8, 8, 8, -8)
@@ -27,7 +26,6 @@ local function SkinScrollWindow(frame, close)
 	close:SetHitRectInsets(0, 0, 0, 0)
 end
 
--- Lockouts and Level Log windows
 local function SkinSimpleScrollWindow(frame, scrollTop)
 	S:HandleFrame(frame)
 
@@ -41,7 +39,6 @@ local function SkinSimpleScrollWindow(frame, scrollTop)
 	frame.close:SetHitRectInsets(0, 0, 0, 0)
 end
 
--- Delete buttons
 local function SkinRemoveButton(button)
 	S:HandleButton(button, nil, nil, nil, nil, nil, nil, true)
 
@@ -53,7 +50,6 @@ local function SkinRemoveButton(button)
 	S:HandleFrame(button.tooltip)
 end
 
--- Filter checkboxes and the character dropdown
 local function NIT_OpenInstanceLogFrame(addon)
 	local menu = addon.instanceFrameSelectAltMenu
 	if menu.IsSkinned then return end
@@ -75,7 +71,6 @@ local function NIT_CreateInstanceLineFrame(_, index)
 	SkinRemoveButton(line.removeButton)
 end
 
--- Format checkboxes and the records slider
 local function NIT_OpenTradeCopyFrame(addon)
 	local slider = addon.copyTradeRecordsSlider
 	if slider.IsSkinned then return end
@@ -89,7 +84,6 @@ local function NIT_OpenTradeCopyFrame(addon)
 	slider.IsSkinned = true
 end
 
--- Rested filter
 local function NIT_OpenAltsFrame(addon)
 	local slider = addon.charsMinLevelSlider
 	if slider.IsSkinned then return end
@@ -101,7 +95,6 @@ local function NIT_OpenAltsFrame(addon)
 	if reals then
 		S:HandleButton(reals)
 
-		-- Center the icon so its border matches the button height
 		S:HandleIcon(reals.leftIcon, true)
 		reals.leftIcon:Point('RIGHT', reals, 'LEFT', -3, 0)
 	end
@@ -124,7 +117,6 @@ local function NIT_CreateAltsLineFrame(_, index)
 	line.IsSkinned = true
 end
 
--- Lockouts window, built on its first open
 local function NIT_CreateSimpleScrollFrame(_, name)
 	SkinSimpleScrollWindow(_G[name], -44)
 end
@@ -133,7 +125,6 @@ local function LevelLog_CreateSimpleLineFrame(index)
 	S:HandleFrame(_G['NITLevelLogFrameLineTooltip'..index])
 end
 
--- Reals list
 local function NIT_LoadLootReminderListFrame()
 	local frame = _G.NITLootReminderListFrame
 	if frame.IsSkinned then return end
@@ -143,12 +134,10 @@ local function NIT_LoadLootReminderListFrame()
 	frame.IsSkinned = true
 end
 
--- Level Log window, built on its first open
 local function NIT_CreateLevelLogFrame()
 	local frame = _G.NITLevelLogFrame
 	SkinSimpleScrollWindow(frame, -22)
 
-	-- Title bar above the window
 	local topFrame = frame.topFrame
 	topFrame:SetBackdrop()
 	S:HandleFrame(topFrame, true)
@@ -163,7 +152,6 @@ local function Skin_NovaInstanceTracker()
 	local addon = LibStub('AceAddon-3.0'):GetAddon('NovaInstanceTracker', true)
 	if not addon then return end
 
-	-- Instance Log
 	local instanceFrame = _G.NITInstanceFrame
 	SkinScrollWindow(instanceFrame, _G.NITInstanceFrameClose)
 	S:HandleFrame(_G.NITInstanceDragTooltip)
@@ -176,13 +164,11 @@ local function Skin_NovaInstanceTracker()
 	end
 
 	-- The scroll frame clipped the top 2px of the first row
-	-- Lower it and share one border with Options like the buttons below
 	local rested = _G.NITInstanceFrameRestedButton
 	rested:ClearAllPoints()
 	rested:Point('TOPRIGHT', -6, 0)
 	rested:Height(22)
 
-	-- Reals button
 	local reals = _G.NITInstanceFrameLootReminderButton
 	if reals then
 		S:HandleButton(reals)
@@ -191,7 +177,6 @@ local function Skin_NovaInstanceTracker()
 		reals:Height(22)
 	end
 
-	-- Post Stats popup on a line click
 	_G.NITPostInstanceStatsFrame:SetTemplate()
 
 	SkinScrollWindow(_G.NITInstanceFrameDC, _G.NITInstanceDCFrameClose)
@@ -200,7 +185,6 @@ local function Skin_NovaInstanceTracker()
 	hooksecurefunc(addon, 'openInstanceLogFrame', NIT_OpenInstanceLogFrame)
 	hooksecurefunc(addon, 'createInstanceLineFrame', NIT_CreateInstanceLineFrame)
 
-	-- Copy Paste window
 	local copyFrame = _G.NITCopyFrame
 	copyFrame:SetBackdrop()
 	S:HandleFrame(copyFrame, true, nil, -8, 26, 8, -27)
@@ -208,13 +192,11 @@ local function Skin_NovaInstanceTracker()
 	S:HandleButton(_G.NITCopyFrameBottomButton)
 	_G.NITCopyFrameTopBar:StripTextures()
 
-	-- Trade Log
 	SkinScrollWindow(_G.NITTradeLogFrame, _G.NITTradeLogFrameClose)
 	S:HandleFrame(_G.NITTradeLogDragTooltip)
 	S:HandleButton(_G.NITTradeLogFrameResetButton)
 	S:HandleButton(_G.NITTradeFrameCopyButton)
 
-	-- Trade Copy window
 	local tradeCopy = _G.NITTradeCopyFrame
 	SkinScrollWindow(tradeCopy, _G.NITTradeCopyFrameClose)
 
@@ -225,7 +207,6 @@ local function Skin_NovaInstanceTracker()
 
 	hooksecurefunc(addon, 'openTradeCopyFrame', NIT_OpenTradeCopyFrame)
 
-	-- Your Characters
 	SkinScrollWindow(_G.NITAltsFrame, _G.NITAltsFrameClose)
 	S:HandleFrame(_G.NITAltsDragTooltip)
 
@@ -235,12 +216,10 @@ local function Skin_NovaInstanceTracker()
 	hooksecurefunc(addon, 'openAltsFrame', NIT_OpenAltsFrame)
 	hooksecurefunc(addon, 'createAltsLineFrame', NIT_CreateAltsLineFrame)
 
-	-- Reals list
 	if addon.loadLootReminderListFrame then
 		hooksecurefunc(addon, 'loadLootReminderListFrame', NIT_LoadLootReminderListFrame)
 	end
 
-	-- Lockouts and Level Log
 	hooksecurefunc(addon, 'createSimpleScrollFrame', NIT_CreateSimpleScrollFrame)
 	hooksecurefunc(addon, 'createLevelLogFrame', NIT_CreateLevelLogFrame)
 end

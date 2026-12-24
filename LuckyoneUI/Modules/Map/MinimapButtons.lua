@@ -29,7 +29,7 @@ local Minimap = _G.Minimap
 local E = unpack(ElvUI)
 local M = E:GetModule('Minimap')
 
-local buttonBar -- Created by the first layout
+local buttonBar
 local hooked, updating, updatePending
 
 local function IsLandingPageButton(button)
@@ -106,7 +106,6 @@ local function FitManagedLandingPage(button)
 	end
 end
 
--- Save the original state so hidden buttons can be restored to the Minimap
 local function CaptureState(button)
 	if button.LuckyoneState then return end
 
@@ -232,7 +231,6 @@ local function ReleaseButton(button)
 	end
 end
 
--- TOPRIGHT leftward: BugSack first, A-Z, landing page last
 local sortRanks, sortNames = {}, {}
 
 local function GetButtonSortRank(button, name)
@@ -265,7 +263,6 @@ local function SortCollectedButtons(buttons)
 	sort(buttons, CompareButtons)
 end
 
--- Reused
 local collected, collectedSeen = {}, {}
 
 local function TryCollect(button)
@@ -424,29 +421,6 @@ local function LayoutButtons(holder, buttons)
 	updating = nil
 end
 
-local function ReleaseAll()
-	local bar = buttonBar
-	if not bar then return end
-
-	updating = true
-
-	for button in pairs(bar.buttons) do
-		-- Clear before releasing so the UpdateIcon hook does not re-fit during restore
-		bar.buttons[button] = nil
-		ReleaseButton(button)
-	end
-
-	bar:Hide()
-	bar:SetSize(0, 0)
-
-	local names = LDBI:GetButtonList()
-	for i = 1, #names do
-		LDBI:Refresh(names[i])
-	end
-
-	updating = nil
-end
-
 local function RunUpdate()
 	updatePending = nil
 	Private:MinimapButtons_Update()
@@ -508,10 +482,7 @@ end
 
 function Private:MinimapButtons_Update()
 	local db = Private.Addon.db.profile.map.minimap.buttons
-	if not db.enable or not E.private.general.minimap.enable then
-		ReleaseAll()
-		return
-	end
+	if not db.enable or not E.private.general.minimap.enable then return end
 
 	RegisterHooks()
 
@@ -531,6 +502,7 @@ function Private:MinimapButtons_Update()
 	if bar then
 		for button in pairs(bar.buttons) do
 			if not keep[button] then
+				-- Clear before releasing so the UpdateIcon hook does not re-fit during restore
 				bar.buttons[button] = nil
 				ReleaseButton(button)
 			end
@@ -540,7 +512,6 @@ function Private:MinimapButtons_Update()
 	LayoutButtons(holder, buttons)
 end
 
--- Restore profile defaults config button
 function Private:MinimapButtons_ResetDefaults()
 	Private:ResetDefaults(Private.Addon.db.profile.map.minimap.buttons, Private.Defaults.profile.map.minimap.buttons)
 	Private:MinimapButtons_Update()

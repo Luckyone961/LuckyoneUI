@@ -42,28 +42,23 @@ Private.Libs = {
 	ACH = LibStub('LibAceConfigHelper'),
 }
 
--- Locales
 local translations = {}
 Private.L = setmetatable({}, {
 	__index = function(_, key) return translations[key] or key end,
 	__newindex = function(_, key, value) if value ~= true then translations[key] = value end end,
 })
 
--- Logo, Name
 Private.Logo = 'Interface\\AddOns\\LuckyoneUI\\Media\\Textures\\Clover.tga'
 Private.Name = '|cff4beb2cLuckyoneUI|r'
 
--- Media
 Private.IconPath = 'Interface\\AddOns\\LuckyoneUI\\Media\\Icons\\'
 Private.Font = 'Expressway'
 Private.Outline = 'OUTLINE'
 Private.Texture = 'Minimalist'
 
--- UI scale values
 Private.UIScale1440 = 768 / 1440
 Private.UIScale1080 = 768 / 1080
 
--- Game flavors
 Private.isClassic = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
 Private.isTBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
 Private.isMists = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
@@ -71,12 +66,10 @@ Private.isForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 Private.isRetail = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
 Private.isModern = Private.isRetail or Private.isForever
 
--- Controller checks
 local inputTypes = Enum.InputDeviceInterfaceType
 local inputCurrent = C_InputInterfaceStyle and C_InputInterfaceStyle.GetCurrentStyle()
 Private.isGamepadUI = inputTypes and inputTypes.Gamepad == inputCurrent
 
--- API checks
 Private.IsAddOnLoaded = IsAddOnLoaded
 
 -- Packager fills the TOC version from the git tag
@@ -89,7 +82,6 @@ if not Private.Version then
 	Private.Version, Private.VersionString = '4.30', '4.30-git'
 end
 
--- Player utils
 Private.myClass = select(2, UnitClass('player'))
 Private.myGUID = UnitGUID('player')
 Private.myName = UnitNameUnmodified('player')
@@ -105,12 +97,10 @@ end
 -- Same as GetNormalizedRealmName, which is still nil this early
 Private.myNormalizedRealm = gsub(myRealm, '[%s%-%.]', '')
 
--- ElvUI compatibility
 Private.ElvUI = Private.IsAddOnLoaded('ElvUI')
 Private.RequiredElvUI = tonumber(GetAddOnMetadata(Name, 'X-Required-ElvUI'))
 
 -- SavedVariables: LuckyoneDB keeps the AceDB layout (profileKeys, profiles, global)
--- Missing keys are filled from the defaults at load and stripped again at logout
 local sv
 local db = {}
 local function FillDefaults(data, defaults)
@@ -127,7 +117,6 @@ local function FillDefaults(data, defaults)
 	end
 end
 
--- Profile export uses this too
 function Private:StripDefaults(data, defaults)
 	for key, value in pairs(data) do
 		local default = defaults[key]
@@ -155,7 +144,6 @@ function db:GetProfiles()
 	return names
 end
 
--- Unknown names start as a new profile with defaults
 function db:SetProfile(name)
 	sv.profileKeys[Private.myNameRealm] = name
 	sv.profiles[name] = sv.profiles[name] or {}
@@ -172,7 +160,6 @@ function db:CopyProfile(name)
 	FillDefaults(self.profile, Private.Defaults.profile)
 end
 
--- Characters on the deleted profile fall back to Default
 function db:DeleteProfile(name)
 	sv.profiles[name] = nil
 
@@ -183,8 +170,6 @@ function db:DeleteProfile(name)
 	end
 end
 
--- Modules: Plain tables with their own event frame
--- Events dispatch to module[method](module, event, ...) (AceEvent style)
 local modules = {}
 local function NewModule()
 	local module, events = {}, {}
@@ -207,7 +192,6 @@ Private.Modules = {
 	Misc = NewModule(),
 }
 
--- SavedVariables are ready at ADDON_LOADED
 -- Modules enable at PLAYER_LOGIN in creation order, OnLogin runs on the first loading screen (login or reload)
 local loader = CreateFrame('Frame')
 loader:RegisterEvent('ADDON_LOADED')
@@ -242,7 +226,6 @@ loader:SetScript('OnEvent', function(self, event, ...)
 	elseif event == 'PLAYER_LOGIN' then
 		self:UnregisterEvent(event)
 
-		-- One failing module doesn't stop the others
 		for i = 1, #modules do
 			local module = modules[i]
 			if module.OnEnable then
@@ -250,7 +233,6 @@ loader:SetScript('OnEvent', function(self, event, ...)
 			end
 		end
 
-		-- Standalone config inside the Blizzard settings panel
 		if not Private.ElvUI then
 			Private:RegisterSettings()
 		end
@@ -265,7 +247,8 @@ loader:SetScript('OnEvent', function(self, event, ...)
 			end
 		end
 	elseif event == 'INPUT_DEVICE_INTERFACE_TRANSITION' then
-		local newMode = ... -- Modules read the gamepad UI mode at login
+		-- Modules read the gamepad UI mode only at login
+		local newMode = ...
 		if (newMode == Enum.InputDeviceInterfaceType.Gamepad) ~= Private.isGamepadUI then
 			StaticPopup_Show('LUCKYONE_RL')
 		end

@@ -4,7 +4,6 @@ local IsShiftKeyDown = IsShiftKeyDown
 
 local _G = _G
 
--- Holding shift on show skips the auto accept
 local function AutoAcceptRole_OnShow(self)
 	if not IsShiftKeyDown() then
 		self:Click()

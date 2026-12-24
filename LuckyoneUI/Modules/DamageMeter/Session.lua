@@ -64,14 +64,12 @@ local SessionType = Enum.DamageMeterSessionType
 -- Defined further down, code above them calls them first
 local CloseBookmarks, LayoutBookmarks, RefreshPopup, UpdateScrollBar
 
--- Localized names come from GlobalStrings, same source as the Blizzard meter
--- https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSessionWindow.lua#L1-L46
+-- Source: https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSessionWindow.lua#L1-L46
 local TypeNames = {
 	[MeterType.DamageDone] = _G.DAMAGE_METER_TYPE_DAMAGE_DONE,
 	[MeterType.Dps] = _G.DAMAGE_METER_TYPE_DPS,
 	[MeterType.HealingDone] = _G.DAMAGE_METER_TYPE_HEALING_DONE,
 	[MeterType.Hps] = _G.DAMAGE_METER_TYPE_HPS,
-	[MeterType.Absorbs] = _G.DAMAGE_METER_TYPE_ABSORBS,
 	[MeterType.Interrupts] = _G.DAMAGE_METER_TYPE_INTERRUPTS,
 	[MeterType.Dispels] = _G.DAMAGE_METER_TYPE_DISPELS,
 	[MeterType.DamageTaken] = _G.DAMAGE_METER_TYPE_DAMAGE_TAKEN,
@@ -81,7 +79,6 @@ local TypeNames = {
 	[DM.ThreatType] = L["Threat"],
 }
 
--- Blizzard keeps Absorbs out of the categories, it has a name but no menu entry
 local TypeCategories = {
 	{ name = _G.DAMAGE_METER_CATEGORY_DAMAGE, types = { MeterType.DamageDone, MeterType.Dps, MeterType.DamageTaken, MeterType.AvoidableDamageTaken, MeterType.EnemyDamageTaken } },
 	{ name = _G.DAMAGE_METER_CATEGORY_HEALING, types = { MeterType.HealingDone, MeterType.Hps } },
@@ -92,7 +89,6 @@ if Private.isForever then
 	tinsert(TypeCategories, { name = L["Custom"], types = { DM.ThreatType } })
 end
 
--- The types the options offer, same set the type menu and the bookmarks build from
 DM.TypeMenuNames = {}
 
 local typeCount = 0
@@ -103,8 +99,7 @@ for _, category in ipairs(TypeCategories) do
 	end
 end
 
--- Fake data for the test mode preview, same names Blizzard uses in Edit Mode
--- https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSessionWindow.lua#L76-L89
+-- Source: https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSessionWindow.lua#L76-L89
 local TestSources = {
 	{ name = _G.DAMAGE_METER_EDIT_MODE_SOURCE_1 or 'Arthas', classFilename = 'DEATHKNIGHT' },
 	{ name = _G.DAMAGE_METER_EDIT_MODE_SOURCE_2 or 'Jaina', classFilename = 'MAGE' },
@@ -117,7 +112,6 @@ local TestSources = {
 
 local testSessions, testThreat = {}, {}
 
--- The windows can have different heights
 local function GetTestSession(count, threat)
 	count = max(count, #TestSources)
 
@@ -142,7 +136,6 @@ local function GetTestSession(count, threat)
 		amount = max(floor(amount * 0.88), 1)
 	end
 
-	-- The last source is the worst one, it previews the pinned player bar
 	sources[count].isLocalPlayer = true
 
 	session = { combatSources = sources, maxAmount = top, totalAmount = total }
@@ -151,7 +144,6 @@ local function GetTestSession(count, threat)
 	return session
 end
 
--- Threat of the group on the hostile target
 local threatPool, threatList = {}, {}
 local threatSession = { combatSources = threatList }
 
@@ -159,7 +151,6 @@ local function SortThreat(a, b)
 	return a.totalAmount > b.totalAmount
 end
 
--- Pets take the class of their owner
 local function AddThreat(count, unit, mob, owner)
 	-- Missing pet token can error
 	if not UnitExists(unit) then return count end
@@ -211,7 +202,6 @@ local function GetThreatSession()
 		end
 	end
 
-	-- The bars fill against the top threat
 	if count > 0 then
 		sort(threatList, SortThreat)
 		threatSession.maxAmount = threatList[1].totalAmount
@@ -220,11 +210,8 @@ local function GetThreatSession()
 	return threatSession
 end
 
--- DamageMeterSessionWindowMixin:GetCombatSession
--- The popup pulls a single source, the windows pull the whole session
--- Fake data replaces the live data
+-- Same as DamageMeterSessionWindowMixin:GetCombatSession
 local function FetchSession(window)
-	-- The death log is built once when the popup opens
 	if window.recapMode then return end
 
 	local session
@@ -276,7 +263,6 @@ end
 local function MarkDirty(window)
 	window.dirty = true
 
-	-- The popup reads the same session as the window it was opened from, the death recap never changes
 	local popup = DM.popup
 	if popup and popup.owner == window and not popup.recapMode then
 		popup.dirty = true
@@ -294,8 +280,6 @@ function DM:MarkAllDirty()
 	end
 end
 
--- The current session stays unmarked, only overall and numbered segments get a suffix
--- Threat does not have sessions
 local function SetHeaderText(text, name, window)
 	if window.sessionType == SessionType.Current or window.meterType == DM.ThreatType then
 		text:SetText(name)
@@ -329,7 +313,6 @@ end
 function DM:UpdateThreat(event, unit)
 	if not DM.db.enable then return end
 
-	-- Only the target of our target matters
 	if event == 'UNIT_TARGET' and unit ~= 'target' then return end
 
 	for _, window in pairs(DM.windows) do
@@ -357,7 +340,6 @@ function DM:DAMAGE_METER_RESET()
 	DM:RefreshAll(true)
 end
 
--- Header colors
 local function HeaderColor()
 	if DM.db.useValueColor then
 		return unpack(E.media.rgbvaluecolor)
@@ -410,14 +392,12 @@ local function UpdateWindowBackdrop(window)
 
 	local backdrop = window.backdrop
 
-	-- Padding grows the backdrop past the window
 	backdrop:SetOutside(window, E.Border + E:Scale(wdb.backdropWidth), E.Border + E:Scale(wdb.backdropHeight), nil, true)
 
 	SetBackdropColor(backdrop, wdb.backdropColorType == 'CUSTOM', wdb.backdropColor)
 	backdrop:Show()
 end
 
--- Session changes, anything open on top of the window goes away with the old data
 local function WindowChanged(window)
 	window.offset = 0
 
@@ -446,7 +426,6 @@ local function SetWindowSession(window, sessionType, sessionID)
 	WindowChanged(window)
 end
 
--- Menus
 local function IsTypeSelected(data)
 	return data.window.meterType == data.meterType
 end
@@ -513,12 +492,12 @@ local function OpenMenu(button, generator, alignRight)
 	Menu.GetManager():OpenMenu(button, rootDescription, anchor)
 end
 
--- Goes by the mouse focus instead of the window bounds, the buttons can be past the windoe edge
+-- Goes by the mouse focus instead of the window bounds, the buttons can sit past the window edge
 function DM:UpdateHeaderButtons(window)
 	if not window.mouseoverButtons then return end
 
 	local alpha = DoesAncestryIncludeAny(window, GetMouseFoci()) and 1 or 0
-	if window.buttonAlpha == alpha then return end -- Avoid firing twice
+	if window.buttonAlpha == alpha then return end
 	window.buttonAlpha = alpha
 
 	window.sessionButton:SetAlpha(alpha)
@@ -535,7 +514,6 @@ local function SetHoverScripts(frame)
 	frame:SetScript('OnLeave', Frame_OnHover)
 end
 
--- Clicks anywhere on screen decide whether a panel stays open
 local function Frame_OnShow(frame)
 	frame:RegisterEvent('GLOBAL_MOUSE_DOWN')
 end
@@ -552,7 +530,6 @@ local function SettingsButton_OnClick()
 	E:ToggleOptions('LuckyoneUI,damageMeter')
 end
 
--- Shift click skips the confirmation
 local function ResetButton_OnClick()
 	if IsShiftKeyDown() then
 		DM:ResetData()
@@ -561,7 +538,6 @@ local function ResetButton_OnClick()
 	end
 end
 
--- Mouse wheel scrolling, the session windows have no scroll bar
 local function Content_OnMouseWheel(content, delta)
 	local window = content.window
 
@@ -579,8 +555,6 @@ local function Content_OnMouseDown(frame, button)
 	end
 end
 
--- Secret safe bookmarks
--- A right click panel over the bar area, it only carries damage meter types (the table)
 -- Every type is stored as its own place in the list so it can be dragged around
 local bookmarkList = {}
 local function SortBookmarks(a, b)
@@ -605,7 +579,6 @@ local function BuildBookmarkList()
 	return bookmarkList
 end
 
--- Dropping one leaves a gap behind, the places are handed out again from the list
 local function SaveBookmarkOrder()
 	local saved = DM.db.bookmarks
 
@@ -614,7 +587,6 @@ local function SaveBookmarkOrder()
 	end
 end
 
--- The list is rebuilt from the places, so the places are what has to move
 local function MoveBookmark(frame, from, to)
 	local list = BuildBookmarkList()
 
@@ -638,7 +610,6 @@ local function AddBookmark(data)
 	LayoutBookmarks(data.window.bookmarks)
 end
 
--- The plus icon only offers types which are still missing in the bookmarks
 local function BookmarkMenu(owner, rootDescription)
 	rootDescription:SetTag('MENU_LUCKYONEUI_DAMAGE_METER_BOOKMARK')
 
@@ -660,7 +631,6 @@ end
 local function BookmarkRow_OnClick(row, mouseButton)
 	local window = row.window
 
-	-- The last slot spawns the menu instead, it has no type of its own
 	if not row.meterType then
 		if mouseButton == 'LeftButton' then
 			OpenMenu(row, BookmarkMenu)
@@ -669,7 +639,6 @@ local function BookmarkRow_OnClick(row, mouseButton)
 		return
 	end
 
-	-- Right click drops the bookmark again, the panel stays open
 	if mouseButton == 'RightButton' then
 		DM:SetBookmark(row.meterType, false)
 		LayoutBookmarks(window.bookmarks)
@@ -693,7 +662,7 @@ local function BookmarkRow_OnDragStop(row)
 	if to and to ~= from then
 		MoveBookmark(frame, from, to)
 	else
-		LayoutBookmarks(frame) -- Takes the dimming off again
+		LayoutBookmarks(frame)
 	end
 end
 
@@ -709,7 +678,8 @@ local function CreateBookmarkRow(frame)
 	local row = CreateFrame('Button', nil, frame)
 	row.window = frame.window
 
-	row:SetFrameLevel(frame:GetFrameLevel() + 2) -- Keeps its backdrop above the one behind the whole panel
+	-- Keeps its backdrop above the one behind the whole panel
+	row:SetFrameLevel(frame:GetFrameLevel() + 2)
 	row:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
 	row:RegisterForDrag('LeftButton')
 	row:SetScript('OnClick', BookmarkRow_OnClick)
@@ -718,11 +688,9 @@ local function CreateBookmarkRow(frame)
 	row:CreateBackdrop('Transparent', nil, nil, nil, nil, nil, nil, true)
 	SetHoverScripts(row)
 
-	-- Marks the type the window is showing right now
 	row.selected = CreateRowTexture(row, 'ARTWORK')
 	CreateRowTexture(row, 'HIGHLIGHT')
 
-	-- Both edges so the longer type names get trimmed instead of spilling out
 	row.text = DM:CreateText(row, 'CENTER')
 	row.text:Point('LEFT', row, 'LEFT', 4, 0)
 	row.text:Point('RIGHT', row, 'RIGHT', -4, 0)
@@ -730,7 +698,6 @@ local function CreateBookmarkRow(frame)
 	return row
 end
 
--- The bars come back whichever way the panel went away
 local function Bookmarks_OnHide(frame)
 	-- Hidden along with its window counts as closed
 	frame:Hide()
@@ -739,7 +706,6 @@ local function Bookmarks_OnHide(frame)
 	frame.window.content:Show()
 end
 
--- Anything on the window keeps it open, the add menu counts as part of it
 local function Bookmarks_OnEvent(frame)
 	if Menu.GetManager():GetOpenMenu() then return end
 	if DoesAncestryIncludeAny(frame.window, GetMouseFoci()) then return end
@@ -766,7 +732,6 @@ local function CreateBookmarks(window)
 	frame:Point('BOTTOMRIGHT', window, 'BOTTOMRIGHT', 0, 0)
 	frame:EnableMouse(true)
 
-	-- Shows where a dragged bookmark lands, above the rows so it stays visible
 	local marker = CreateFrame('Frame', nil, frame)
 	marker:SetFrameLevel(frame:GetFrameLevel() + 4)
 	marker:Hide()
@@ -792,7 +757,6 @@ function LayoutBookmarks(frame, focus)
 	local db = DM.db
 	local list = BuildBookmarkList()
 
-	-- The plus icon goes away once every type is bookmarked
 	local total = #list + ((#list < typeCount) and 1 or 0)
 
 	local spacing = db.barSpacing
@@ -809,7 +773,6 @@ function LayoutBookmarks(frame, focus)
 
 	local offset = min(frame.offset, total - visible)
 
-	-- A type picked somewhere else can sit outside the visible part
 	if focus and window.meterType then
 		for place = 1, #list do
 			if list[place] == window.meterType then
@@ -822,7 +785,6 @@ function LayoutBookmarks(frame, focus)
 		end
 	end
 
-	-- Whatever the list looked like, it comes out of here numbered from the top
 	SaveBookmarkOrder()
 
 	local r, g, b = HeaderColor()
@@ -830,7 +792,8 @@ function LayoutBookmarks(frame, focus)
 	frame.offset = max(offset, 0)
 	frame.total = total
 	frame.visible = visible
-	frame.dropCount = min(visible, #list - frame.offset) -- The plus slot never counts as a drop target
+	-- The plus slot never counts as a drop target
+	frame.dropCount = min(visible, #list - frame.offset)
 	frame.marker:Height(max(spacing, 2))
 	frame.marker.texture:SetVertexColor(r, g, b)
 
@@ -852,7 +815,7 @@ function LayoutBookmarks(frame, focus)
 
 		row.index = place
 		row.meterType = meterType
-		row:SetAlpha((place == frame.dragIndex) and 0.4 or 1) -- The dragged one stays dimmed while it scrolls
+		row:SetAlpha((place == frame.dragIndex) and 0.4 or 1)
 		Private:SetFont(row.text, db.headerFont, db.headerFontSize, db.headerFontOutline)
 		row.text:SetTextColor(r, g, b)
 		row.text:SetText(meterType and TypeNames[meterType] or '+')
@@ -889,8 +852,6 @@ function DM:CloseAllBookmarks()
 	end
 end
 
--- The popup goes first, the bookmarks only take over once it is gone
--- The popup has no bookmarks of its own, a right click on it only closes it
 function DM:OnWindowRightClick(window)
 	local popup = DM.popup
 	local bookmarks = window.bookmarks
@@ -904,11 +865,8 @@ function DM:OnWindowRightClick(window)
 	end
 end
 
--- Spell breakdown popup
--- Same idea as the Blizzard source window, spawned at the cursor instead
--- https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSourceWindow.lua
+-- Source: https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DamageMeter/DamageMeterSourceWindow.lua
 
--- The source it showed is set again by the next OpenPopup
 local function Popup_OnHide(popup)
 	-- Hidden along with UIParent counts as closed, it would come back without an owner
 	popup:Hide()
@@ -918,13 +876,11 @@ local function Popup_OnHide(popup)
 	popup.session = nil
 	popup.recapMode = nil
 
-	-- The next one it opens rebuilds its bars with the current settings
 	popup.lastRows = nil
 	popup.lastWidth = nil
 	popup.scrollShown = nil
 end
 
--- Any click that misses the popup closes it again unless it was pinned
 -- A right click on a session window is left to OnWindowRightClick,
 -- hiding it on the press would let the same click open the bookmarks
 local function Popup_OnEvent(popup, _, button)
@@ -934,7 +890,6 @@ local function Popup_OnEvent(popup, _, button)
 	popup:Hide()
 end
 
--- Only pinned popups are worth moving, the rest close on the next click
 local function PopupHeader_OnDragStart(header)
 	local popup = header.window
 
@@ -956,7 +911,6 @@ local function PopupPin_OnEnter(pin)
 	GameTooltip:Show()
 end
 
--- The cursor corner is the anchor, the popup grows toward the screen center
 local function AnchorToCursor(popup)
 	local parent = popup:GetParent()
 	local scale = popup:GetEffectiveScale()
@@ -967,10 +921,10 @@ local function AnchorToCursor(popup)
 	local vertical = (y > parent:GetHeight() / 2) and 'TOP' or 'BOTTOM'
 
 	popup:ClearAllPoints()
-	popup:SetPoint(vertical .. horizontal, parent, 'BOTTOMLEFT', x, y) -- Not Point, that would snap the cursor position to the pixel grid
+	-- Not Point, that would snap the cursor position to the pixel grid
+	popup:SetPoint(vertical .. horizontal, parent, 'BOTTOMLEFT', x, y)
 end
 
--- The scroll bar works in percent, the render path works in rows
 local function ScrollBar_OnScroll(window, percentage)
 	if window.scrollBar.locked then return end
 
@@ -983,7 +937,6 @@ local function ScrollBar_OnScroll(window, percentage)
 	end
 end
 
--- Only shows up once the list outgrows the popup, the bars give up their right edge for it
 function UpdateScrollBar(window)
 	local scrollBar = window.scrollBar
 	if not scrollBar then return end
@@ -991,7 +944,6 @@ function UpdateScrollBar(window)
 	local maxOffset = max(window.numEntries - window.visibleCount, 0)
 	local shown = maxOffset > 0
 
-	-- The bars only move when the scroll bar comes or goes
 	if window.scrollShown ~= shown then
 		window.scrollShown = shown
 		scrollBar:SetShown(shown)
@@ -1000,7 +952,6 @@ function UpdateScrollBar(window)
 
 	if not shown then return end
 
-	-- One row per stepper click, the thumb covers as much of the track as the popup covers of the list
 	scrollBar.locked = true
 	scrollBar:SetPanExtentPercentage(1 / maxOffset)
 	scrollBar:SetVisibleExtentPercentage(window.visibleCount / window.numEntries)
@@ -1030,7 +981,6 @@ local function SetPassThrough(frame, ...)
 	end
 end
 
--- The session windows and the popup are the same shape, a header on top and the bars below it
 local function CreateWindowFrames(frame)
 	frame.bars = {}
 	frame.offset = 0
@@ -1074,7 +1024,6 @@ local function GetPopup()
 
 	local header, content = CreateWindowFrames(popup)
 
-	-- The header doubles as the drag handle
 	header:EnableMouse(true)
 	header:RegisterForDrag('LeftButton')
 	header:SetScript('OnDragStart', PopupHeader_OnDragStart)
@@ -1096,7 +1045,6 @@ local function GetPopup()
 	pin.icon:Point('CENTER')
 	popup.pin = pin
 
-	-- The Blizzard trim scroll bar with the ElvUI skin, the wheel keeps moving one row at a time
 	local scrollBar = CreateFrame('EventFrame', nil, popup, 'WowTrimScrollBar')
 	scrollBar:EnableMouseWheel(true)
 	scrollBar:SetScript('OnMouseWheel', Content_OnMouseWheel)
@@ -1119,7 +1067,6 @@ function DM:ApplyPopupSettings(popup)
 
 	popup.header:Height(db.headerHeight)
 
-	-- Same spot and size as the reset button on the windows
 	pin:Size(db.headerIconSize, db.headerHeight)
 	pin.icon:Size(db.headerIconSize, db.headerIconSize)
 	pin.icon:SetVertexColor(r, g, b)
@@ -1127,7 +1074,6 @@ function DM:ApplyPopupSettings(popup)
 	pin:Point('RIGHT', popup.header, 'RIGHT', 3 + db.headerResetXOffset, db.headerResetYOffset)
 	pin:SetShown(sticky)
 
-	-- The name hands its right edge over to the pin, the pin offsets cancel out like on the windows
 	popup.typeText:ClearAllPoints()
 	popup.typeText:Point('TOPLEFT', popup.header, 'TOPLEFT', db.headerTypeXOffset, db.headerTypeYOffset)
 
@@ -1140,13 +1086,11 @@ function DM:ApplyPopupSettings(popup)
 	Private:SetFont(popup.typeText, db.headerFont, db.headerFontSize, db.headerFontOutline)
 	popup.typeText:SetTextColor(r, g, b)
 
-	-- Kept off the bars by the same gap the bars keep from each other
 	popup.scrollBar:ClearAllPoints()
 	popup.scrollBar:Point('TOPLEFT', popup.content, 'TOPRIGHT', db.barSpacing, 0)
 	popup.scrollBar:Point('BOTTOMLEFT', popup.content, 'BOTTOMRIGHT', db.barSpacing, 0)
 	popup.scrollBar:Width(22)
 
-	-- Padding follows the window the popup was opened from, the solid ElvUI backdrop keeps the spell text readable
 	popup.backdrop:SetOutside(popup, E.Border + E:Scale(wdb.backdropWidth), E.Border + E:Scale(wdb.backdropHeight), nil, true)
 end
 
@@ -1160,7 +1104,6 @@ function RefreshPopup()
 
 	local entries = popup.session and popup.session.combatSpells
 
-	-- It grows to fit the spells, the window it came from is the ceiling
 	local rows = max(min(entries and #entries or 0, owner.visibleCount), 1)
 	local width = owner:GetWidth() * 1.5
 
@@ -1176,8 +1119,7 @@ function RefreshPopup()
 	UpdateScrollBar(popup)
 end
 
--- Death log
--- https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DeathRecap/Blizzard_DeathRecap.lua
+-- Source: https://github.com/Gethe/wow-ui-source/blob/live/Interface/AddOns/Blizzard_DeathRecap/Blizzard_DeathRecap.lua
 local EnvironmentalIcons = {
 	DROWNING = 'spell_shadow_demonbreath',
 	FALLING = 'ability_rogue_quickrecovery',
@@ -1194,7 +1136,7 @@ local function BuildRecapEntry(event, classFilename, maxHealth, deathTime)
 
 	if not issecretvalue(eventType) then
 		if eventType == 'SWING_DAMAGE' then
-			spellID, spellName = 88163, _G.ACTION_SWING -- Swing damage
+			spellID, spellName = 88163, _G.ACTION_SWING
 		elseif eventType == 'ENVIRONMENTAL_DAMAGE' then
 			local damageType = event.environmentalType
 
@@ -1208,7 +1150,6 @@ local function BuildRecapEntry(event, classFilename, maxHealth, deathTime)
 		end
 	end
 
-	-- Environmental damage has no caster
 	local sourceName
 	if issecretvalue(event.hideCaster) or not event.hideCaster then
 		sourceName = event.sourceName
@@ -1237,12 +1178,11 @@ local function BuildRecapEntry(event, classFilename, maxHealth, deathTime)
 		totalAmount = amount,
 		healthPercent = healthPercent,
 		timeBeforeDeath = timeBeforeDeath,
-		classFilename = classFilename, -- Class color the bar
+		classFilename = classFilename,
 		combatSpellDetails = { unitName = sourceName },
 	}
 end
 
--- The killing blow comes first, the bars keep that order
 local function BuildRecapSession(recapID, classFilename)
 	local events = GetRecapEvents(recapID)
 	if not events or #events == 0 then return end
@@ -1252,7 +1192,6 @@ local function BuildRecapSession(recapID, classFilename)
 		maxHealth = nil
 	end
 
-	-- Bars scale against the biggest hit
 	local maxAmount, deathTime = 0, 0
 
 	for _, event in ipairs(events) do
@@ -1317,7 +1256,6 @@ function DM:OpenPopup(window, entry)
 	popup.recapMode = recapSession ~= nil
 	popup.session = recapSession
 
-	-- Shift click pins it, otherwise the next click anywhere else closes it
 	popup.sticky = IsShiftKeyDown()
 
 	DM:ApplyPopupSettings(popup)
@@ -1334,7 +1272,6 @@ function DM:ClosePopup()
 	end
 end
 
--- Right click carries through to the window like the rest of the header
 local function HeaderButton_OnClick(button, mouseButton)
 	if mouseButton == 'RightButton' then
 		DM:OnWindowRightClick(button.window)
@@ -1343,7 +1280,6 @@ local function HeaderButton_OnClick(button, mouseButton)
 	end
 end
 
--- The click area grows with the header, the artwork stays centered in it
 local function CreateHeaderButton(window, icon, onClick)
 	local button = CreateFrame('Button', nil, window.header)
 	button:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
@@ -1352,7 +1288,6 @@ local function CreateHeaderButton(window, icon, onClick)
 	button.window = window
 	SetHoverScripts(button)
 
-	-- The type button has no artwork, its text fills the click area
 	if icon then
 		button:SetNormalTexture(icon)
 		button.icon = button:GetNormalTexture()
@@ -1370,9 +1305,11 @@ function DM:GetWindow(index)
 	window = CreateFrame('Frame', 'LuckyoneUI_DamageMeterWindow' .. index, DM.holder)
 	window.index = index
 
+	-- A flush skips hidden windows, this catches up after cinematics and Alt-Z
+	window:SetScript('OnShow', RefreshWindow)
+
 	local header, content = CreateWindowFrames(window)
 
-	-- Only the right click belongs to the window, the rest goes through
 	SetPassThrough(header, 'LeftButton', 'MiddleButton')
 	SetPassThrough(content, 'LeftButton', 'MiddleButton')
 
@@ -1396,9 +1333,8 @@ function DM:GetWindow(index)
 	return window
 end
 
--- Header buttons from right to left, every one takes the spot of a hidden one to its right
--- edge is the gap to the header, gap the one to the next button on the right and pad what the
--- tighter settings artwork (trim) hands over to whatever sits on its left
+-- Edge is the gap to the header, gap the one to the next button on the right
+-- Pad is what the tighter settings artwork (trim) hands over to whatever sits on its left
 local HeaderButtons = {
 	{ button = 'resetButton', shown = 'showResetButton', x = 'headerResetXOffset', y = 'headerResetYOffset', edge = 3, trim = 2 },
 	{ button = 'sessionButton', shown = 'showSessionButton', x = 'headerSessionXOffset', y = 'headerSessionYOffset', edge = 3 },
@@ -1425,7 +1361,6 @@ function DM:ApplyWindowSettings(window)
 	local header, typeButton = window.header, window.typeButton
 	local iconSize, headerHeight = db.headerIconSize, db.headerHeight
 
-	-- Hidden buttons stay hidden, mouseover only fades the enabled ones
 	local mouseover = wdb.mouseoverButtons
 	local alpha = (mouseover and not DoesAncestryIncludeAny(window, GetMouseFoci())) and 0 or 1
 	window.mouseoverButtons = mouseover
@@ -1433,7 +1368,6 @@ function DM:ApplyWindowSettings(window)
 
 	header:Height(headerHeight)
 
-	-- The icons bring their own size, the click areas fill the header height and move along with x and y
 	local previous, previousX, previousY, previousPad = nil, 0, 0, 0
 
 	for _, info in ipairs(HeaderButtons) do
@@ -1460,7 +1394,6 @@ function DM:ApplyWindowSettings(window)
 		end
 	end
 
-	-- The type button fills whatever the buttons leave over
 	local typeX, typeY = db.headerTypeXOffset, db.headerTypeYOffset
 
 	typeButton:ClearAllPoints()
@@ -1472,8 +1405,6 @@ function DM:ApplyWindowSettings(window)
 		typeButton:Point('BOTTOMRIGHT', header, 'BOTTOMRIGHT', -2 + typeX, typeY)
 	end
 
-	-- The fade wants the mouse, the bookmark panel wants the right click
-	-- Left and middle clicks pass straight through either way
 	local takeMouse = mouseover or db.showBookmarks
 
 	header:EnableMouse(takeMouse)

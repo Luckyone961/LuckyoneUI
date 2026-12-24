@@ -6,7 +6,6 @@ local type = type
 
 local _G = _G
 
--- Plumber profile
 function Private:Setup_Plumber(installer)
 	if not Private.IsAddOnLoaded('Plumber') then Private:Print('Plumber ' .. L["is not installed or enabled."]) return end
 

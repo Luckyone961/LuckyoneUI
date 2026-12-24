@@ -7,7 +7,6 @@ local LFGListSearchPanelUtil_CanSelectResult = LFGListSearchPanelUtil_CanSelectR
 
 local _G = _G
 
--- Double-click LFG search results to open the signup
 local function QuickSignup_OnDoubleClick(self, button)
 	if button ~= 'LeftButton' then return end
 

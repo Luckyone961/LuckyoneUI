@@ -19,7 +19,7 @@ local _G = _G
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
--- Window content and LibDialog popups, the addon reapplies its own backdrop on every update and reset
+-- The addon reapplies its own backdrop on every update and reset
 local function SkinTransparent(frame)
 	frame:SetTemplate('Transparent')
 end
@@ -28,7 +28,6 @@ local function SkinTitle(title)
 	title:SetTemplate()
 end
 
--- Windows: transparent content with a solid title
 local function SkinFrame(frame)
 	SkinTransparent(frame.content)
 	hooksecurefunc(frame.content, 'Update', SkinTransparent)
@@ -37,7 +36,6 @@ local function SkinFrame(frame)
 	hooksecurefunc(frame.title, 'Update', SkinTitle)
 end
 
--- Item icons
 local function SkinIconBordered(button)
 	button:SetTemplate()
 
@@ -95,7 +93,6 @@ local function UI_New(ui, elementType)
 	end
 end
 
--- LibDialog popups, the dialog frames and their widgets
 local function SkinDialogs(lib)
 	for _, dialog in next, lib.active_dialogs do
 		if not dialog.isSkinned then
@@ -119,7 +116,6 @@ local function SkinDialogs(lib)
 		end
 	end
 
-	-- Loot method picker on the Forever usage popup
 	local dropdown = _G.RCLOOTCOUNCIL_USAGE_DROPDOWN_MENU
 	if dropdown and not dropdown.isSkinned then
 		S:HandleDropDownBox(dropdown, dropdown:GetWidth())
@@ -128,7 +124,6 @@ local function SkinDialogs(lib)
 	end
 end
 
--- MSA dropdown menus
 local function SkinDropDownLists()
 	for level = 1, _G.MSA_DROPDOWNMENU_MAXLEVELS do
 		local name = 'MSA_DropDownList' .. level
@@ -144,7 +139,6 @@ local function SkinDropDownLists()
 	end
 end
 
--- More info toggle on the voting and history frames
 local function PageButton_SetTexture(button, texture)
 	if type(texture) ~= 'string' or texture == E.Media.Textures.ArrowUp then return end
 
@@ -180,7 +174,6 @@ local function SkinStatusBar(bar)
 	E:RegisterStatusBar(bar)
 end
 
--- Voting Frame
 local function VotingFrame_GetFrame()
 	local frame = _G.DefaultRCLootCouncilFrame
 	if not frame then return end
@@ -189,7 +182,6 @@ local function VotingFrame_GetFrame()
 	SkinPageButton(frame.moreInfoBtn, db and db.moreInfo and 'left' or 'right')
 end
 
--- Loot History
 local function LootHistory_GetFrame()
 	local frame = _G.DefaultRCLootHistoryFrame
 	if not frame then return end
@@ -198,7 +190,6 @@ local function LootHistory_GetFrame()
 	S:HandleButton(frame.filter, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, true, 'right')
 end
 
--- Responses popup on history entries
 local function SessionData_GetFrame(sessionData)
 	local frame = sessionData.frame
 	if not frame or frame.isSkinned then return end
@@ -210,14 +201,12 @@ local function SessionData_GetFrame(sessionData)
 	frame.isSkinned = true
 end
 
--- Session Setup
 local function SessionFrame_GetFrame()
 	for _, toggle in next, { _G.DefaultRCSessionSetupFrameToggle, _G.DefaultRCSessionSetupFrameToggleMlToPlayer } do
 		S:HandleCheckBox(toggle)
 	end
 end
 
--- Synchronizer
 local function Sync_Spawn()
 	local frame = _G.DefaultRCLootCouncilSyncFrame
 	if frame then
@@ -225,7 +214,6 @@ local function Sync_Spawn()
 	end
 end
 
--- Loot Frame entries
 local function LootEntry_Update(entry)
 	if entry.frame:GetBackdrop() then
 		entry.frame:SetBackdrop({ edgeFile = E.media.blankTex, edgeSize = E.mult })
@@ -244,7 +232,6 @@ local function SkinLootEntry(entry)
 	hooksecurefunc(entry, 'Update', LootEntry_Update)
 end
 
--- Entries are pooled
 local function EntryManager_GetEntry(manager)
 	for _, entry in ipairs(manager.entries) do
 		if not entry.isSkinned then
@@ -268,17 +255,14 @@ local function Skin_RCLootCouncil()
 	local addon = _G.RCLootCouncil
 	if not addon then return end
 
-	-- Element factory
 	hooksecurefunc(addon.UI, 'New', UI_New)
 	hooksecurefunc(addon.UI, 'NewNamed', UI_New)
 
-	-- Popups
 	local LibDialog = LibStub('LibDialog-1.0', true)
 	if LibDialog then
 		hooksecurefunc(LibDialog, 'Spawn', SkinDialogs)
 	end
 
-	-- Module specific widgets, everything else is covered by the hooks above
 	HookModule(addon, 'RCVotingFrame', 'GetFrame', VotingFrame_GetFrame)
 	HookModule(addon, 'RCLootHistory', 'GetFrame', LootHistory_GetFrame)
 	HookModule(addon, 'RCSessionFrame', 'GetFrame', SessionFrame_GetFrame)
@@ -294,7 +278,6 @@ local function Skin_RCLootCouncil()
 		hooksecurefunc(lootFrame.EntryManager, 'GetEntry', EntryManager_GetEntry)
 	end
 
-	-- Right click and filter menus
 	if _G.MSA_DropDownMenu_CreateFrames then
 		SkinDropDownLists()
 		hooksecurefunc('MSA_DropDownMenu_CreateFrames', SkinDropDownLists)

@@ -25,12 +25,10 @@ local function SetAbsorbTextures(prediction, db)
 	end
 end
 
--- Runs on every unitframe configure
 hooksecurefunc(UF, 'Configure_HealComm', function(_, frame)
 	SetAbsorbTextures(frame.HealthPrediction, Private.Addon.db.profile.unitframes)
 end)
 
--- New nameplates are built with the ElvUI nameplate texture
 hooksecurefunc(NP, 'StylePlate', function(_, nameplate)
 	SetAbsorbTextures(nameplate.HealthPrediction, Private.Addon.db.profile.nameplates)
 end)

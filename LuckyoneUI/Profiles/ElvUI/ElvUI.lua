@@ -15,19 +15,16 @@ local E, _, _, P = unpack(ElvUI)
 local DT = E:GetModule('DataTexts')
 local NP = E:GetModule('NamePlates')
 
--- Profile names by layout, the alt setup and the layout dependent tweaks key on them
 Private.LayoutNames = {
 	main = 'Luckyone Main',
 	healing = 'Luckyone Healing',
 }
 
--- ActionBars DataText width by layout
 Private.ActionBarsDTWidth = {
 	main = 419,
 	healing = 704,
 }
 
--- Layout of the active ElvUI profile, nil for a foreign one
 function Private:GetActiveLayout()
 	local name = E.data:GetCurrentProfile()
 	if strfind(name, Private.LayoutNames.main, 1, true) then
@@ -37,7 +34,6 @@ function Private:GetActiveLayout()
 	end
 end
 
--- LibDualSpec handler
 local function DisableLibDualSpec()
 	if E.Classic and not (E.ClassicSOD or E.ClassicAnniv or E.ClassicAnnivHC) then return end
 
@@ -51,14 +47,12 @@ local function DisableLibDualSpec()
 	libDualSpec.char[charKey].enabled = false
 end
 
--- Frontend refresh
 local function Refresh()
 	E:UIMult()
 	E:UIScale()
 	E:UpdateAll()
 end
 
--- Shared Party
 local function ApplyPartyShared()
 	E.db.unitframe.units.party.customTexts = {}
 	E.db.unitframe.units.party.customTexts.Luckyone_Name = {
@@ -118,7 +112,6 @@ local function ApplyPartyShared()
 	E.db.unitframe.units.party.threatStyle = 'NONE'
 	E.db.unitframe.units.party.verticalSpacing = 1
 
-	-- Party pet frames for nonRetail
 	if not Private.isRetail then
 		E.db.unitframe.units.party.petsGroup.enable = true
 		E.db.unitframe.units.party.petsGroup.healPrediction.absorbStyle = Private.isModern and 'REVERSED' or 'WRAPPED'
@@ -132,7 +125,6 @@ local function ApplyPartyShared()
 	end
 end
 
--- Vertical Party
 local function ApplyPartyVertical()
 	E.db.unitframe.units.party.debuffs.anchorPoint = 'TOPRIGHT'
 	E.db.unitframe.units.party.debuffs.growthY = 'DOWN'
@@ -154,7 +146,6 @@ local function ApplyPartyVertical()
 	E.db.unitframe.units.party.summonIcon.xOffset = -15
 	E.db.unitframe.units.party.width = 220
 
-	-- Party pet frames for nonRetail
 	if not Private.isRetail then
 		E.db.unitframe.units.party.petsGroup.anchorPoint = 'LEFT'
 		E.db.unitframe.units.party.petsGroup.width = 110
@@ -163,7 +154,6 @@ local function ApplyPartyVertical()
 	end
 end
 
--- Horizontal Party
 local function ApplyPartyHorizontal()
 	E.db.unitframe.units.party.debuffs.anchorPoint = 'BOTTOMRIGHT'
 	E.db.unitframe.units.party.debuffs.growthX = 'LEFT'
@@ -193,7 +183,6 @@ local function ApplyPartyHorizontal()
 	E.db.unitframe.units.party.summonIcon.size = 18
 	E.db.unitframe.units.party.width = 140
 
-	-- Party pet frames for nonRetail
 	if not Private.isRetail then
 		E.db.unitframe.units.party.petsGroup.anchorPoint = 'BOTTOMLEFT'
 		E.db.unitframe.units.party.petsGroup.width = 140
@@ -202,7 +191,6 @@ local function ApplyPartyHorizontal()
 	end
 end
 
--- Healing party orientation
 local function SetupHealingParty(partyStyle, scaled)
 	ApplyPartyShared()
 
@@ -217,9 +205,7 @@ local function SetupHealingParty(partyStyle, scaled)
 	E.db.unitframe.units.party.healPrediction.enable = true
 end
 
--- E.global & Custom DataText
 local function Setup_GlobalDB()
-	-- 1080p
 	local scaled = Private.Addon.db.global.scaled
 
 	SetCVar('uiScale', (scaled and Private.UIScale1080) or Private.UIScale1440)
@@ -276,7 +262,6 @@ local function Setup_GlobalDB()
 	MiniMapDT.width = 66
 end
 
--- E.private & Media
 function Private:Setup_PrivateDB()
 
 	E.db.general.font = Private.Font
@@ -321,7 +306,6 @@ function Private:Setup_PrivateDB()
 		E.private.general.classColors = true
 	end
 
-	-- DB keys for the dev profiles
 	if Private.Addon.db.global.dev then
 		E.private.bags.enable = (not Private.IsAddOnLoaded('Baganator'))
 		E.private.chat.enable = (not Private.IsAddOnLoaded('Chattynator'))
@@ -331,19 +315,13 @@ function Private:Setup_PrivateDB()
 	end
 end
 
--- ElvUI profile
 local function Setup_ElvUI(layout, partyStyle)
-
-	-- 1080p
 	local scaled = Private.Addon.db.global.scaled
 
-	-- For the value color values
 	local classColor = E.myClassColor
 
-	-- Mover grid
 	E.db.gridSize = 128
 
-	-- General
 	E.db.general.addonCompartment.hide = true
 	E.db.general.afk = false
 	E.db.general.afkChat = false
@@ -412,7 +390,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.general.talkingHeadFrameScale = 1
 	E.db.general.valuecolor = E:NewColorTable(classColor.r, classColor.g, classColor.b, classColor.a)
 
-	-- Prepare all ActionBars
 	for i = 1, 15 do
 		if i ~= 11 and i ~= 12 then
 			E.db.actionbar['bar'..i].backdrop = false
@@ -426,7 +403,7 @@ local function Setup_ElvUI(layout, partyStyle)
 			E.db.actionbar['bar'..i].countTextPosition = 'BOTTOM'
 			E.db.actionbar['bar'..i].countTextXOffset = 1
 			E.db.actionbar['bar'..i].countTextYOffset = 1
-			E.db.actionbar['bar'..i].enabled = (i == 1 or i == 3 or i == 5 or i == 6) -- Only the bars we use by default
+			E.db.actionbar['bar'..i].enabled = (i == 1 or i == 3 or i == 5 or i == 6)
 			E.db.actionbar['bar'..i].hotkeyFont = Private.Font
 			E.db.actionbar['bar'..i].hotkeyFontOutline = Private.Outline
 			E.db.actionbar['bar'..i].hotkeyFontSize = 11
@@ -444,7 +421,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		end
 	end
 
-	-- Side ActionBar is vertical and on mouseover
 	E.db.actionbar.bar3.buttonsPerRow = 1
 	E.db.actionbar.bar3.mouseover = true
 
@@ -496,7 +472,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.actionbar.zoneActionButton.clean = true
 	E.db.actionbar.zoneActionButton.scale = 0.89
 
-	-- Bags
 	E.db.bags.autoToggle.soulBind = false
 	E.db.bags.bagBar.backdropSpacing = 1
 	E.db.bags.bagBar.font = Private.Font
@@ -531,7 +506,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.bags.warbandSize = (scaled and 32) or 36
 	E.db.bags.warbandWidth = 1080
 
-	-- Auras
 	E.db.auras.buffs.countFont = Private.Font
 	E.db.auras.buffs.countFontOutline = Private.Outline
 	E.db.auras.buffs.countFontSize = 14
@@ -554,7 +528,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.auras.debuffs.sortDir = '+'
 	E.db.auras.debuffs.sortMethod = 'INDEX'
 
-	-- Chat
 	E.db.chat.customTimeColor.b = 1
 	E.db.chat.customTimeColor.g = 1
 	E.db.chat.customTimeColor.r = 1
@@ -594,7 +567,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.chat.timeStampLocalTime = true
 	E.db.chat.useBTagName = true
 
-	-- Cooldown Text
 	E.db.cooldown.actionbar.colors.edge.a = 0
 	E.db.cooldown.actionbar.colors.edgeCharge.a = 0
 	E.db.cooldown.actionbar.colors.edgeLOC.a = 0
@@ -665,7 +637,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.cooldown.zonebutton.offsetX = 1
 	E.db.cooldown.zonebutton.thresholdText.colors.seconds.b = 1
 
-	-- DataBars
 	E.db.databars.azerite.enable = false
 	E.db.databars.experience.font = Private.Font
 	E.db.databars.experience.fontOutline = Private.Outline
@@ -685,7 +656,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.databars.reputation.width = 14
 	E.db.databars.threat.enable = false
 
-	-- DataTexts custom
 	E.db.datatexts.panels.Luckyone_ActionBars_DT = E.db.datatexts.panels.Luckyone_ActionBars_DT or {}
 	E.db.datatexts.panels.Luckyone_ActionBars_DT.enable = true
 	E.db.datatexts.panels.Luckyone_ActionBars_DT[1] = 'System'
@@ -696,7 +666,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.datatexts.panels.Luckyone_MiniMap_DT.enable = true
 	E.db.datatexts.panels.Luckyone_MiniMap_DT[1] = 'Time'
 
-	-- DataTexts default
 	E.db.datatexts.battlePanel.LeftChatDataPanel[1] = ''
 	E.db.datatexts.battlePanel.LeftChatDataPanel[2] = ''
 	E.db.datatexts.battlePanel.LeftChatDataPanel[3] = ''
@@ -725,7 +694,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.datatexts.panels.RightChatDataPanel[2] = ''
 	E.db.datatexts.panels.RightChatDataPanel[3] = ''
 
-	-- Tooltip
 	E.db.tooltip.alwaysShowRealm = true
 	E.db.tooltip.anchorToBags = 'DISABLED'
 	E.db.tooltip.font = Private.Font
@@ -747,7 +715,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.tooltip.targetInfo = false
 	E.db.tooltip.textFontSize = 13
 
-	-- Shared UnitFrames
 	E.db.unitframe.colors.castbar_backdrop.b = 0.05
 	E.db.unitframe.colors.castbar_backdrop.g = 0.05
 	E.db.unitframe.colors.castbar_backdrop.r = 0.05
@@ -800,11 +767,9 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.statusbar = Private.Texture
 	E.db.unitframe.targetOnMouseDown = true
 
-	-- Shared MA/MT
 	E.db.unitframe.units.assist.enable = false
 	E.db.unitframe.units.tank.enable = false
 
-	-- Shared Arena
 	E.db.unitframe.units.arena.customTexts = {}
 	E.db.unitframe.units.arena.customTexts.Luckyone_HP = {
 		attachTextTo = 'Frame',
@@ -909,7 +874,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.arena.spacing = 26
 	E.db.unitframe.units.arena.width = 220
 
-	-- Shared Boss
 	E.db.unitframe.units.boss.customTexts = {}
 	E.db.unitframe.units.boss.customTexts.Luckyone_HP = {
 		attachTextTo = 'Frame',
@@ -1010,7 +974,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.boss.spacing = 26
 	E.db.unitframe.units.boss.width = 220
 
-	-- Shared Focus
 	E.db.unitframe.units.focus.customTexts = {}
 	E.db.unitframe.units.focus.customTexts.Luckyone_Name = {
 		attachTextTo = 'Frame',
@@ -1095,7 +1058,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.focus.threatStyle = 'NONE'
 	E.db.unitframe.units.focus.width = 200
 
-	-- Shared Pet
 	E.db.unitframe.units.pet.customTexts = {}
 	E.db.unitframe.units.pet.customTexts.Luckyone_Name = {
 		attachTextTo = 'Frame',
@@ -1138,7 +1100,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.pet.threatStyle = 'NONE'
 	E.db.unitframe.units.pet.width = 140
 
-	-- Shared Player
 	E.db.unitframe.units.player.customTexts = {}
 	E.db.unitframe.units.player.customTexts.Luckyone_HP = {
 		attachTextTo = 'Frame',
@@ -1249,7 +1210,7 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.player.debuffs.perrow = Private.isModern and 4 or 12
 	E.db.unitframe.units.player.disableMouseoverGlow = true
 	E.db.unitframe.units.player.healPrediction.absorbStyle = Private.isModern and 'REVERSED' or 'WRAPPED'
-	E.db.unitframe.units.player.health.text_format =  Private.isForever and '[pvptimer]' or ''
+	E.db.unitframe.units.player.health.text_format = Private.isForever and '[pvptimer]' or ''
 	E.db.unitframe.units.player.height = (scaled and 53) or 54
 	E.db.unitframe.units.player.partyIndicator.enable = false
 	E.db.unitframe.units.player.power.attachTextTo = 'Power'
@@ -1271,12 +1232,10 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.player.threatStyle = 'NONE'
 	E.db.unitframe.units.player.width = 280
 
-	-- Player power regen ticks for Vanilla, TBC & Forever
 	if Private.isClassic or Private.isTBC or Private.isForever then
 		E.db.unitframe.units.player.power.EnergyManaRegen = true
 	end
 
-	-- Player debuffs anchor for Retail & Forever
 	if Private.isModern then
 		E.db.unitframe.units.player.debuffs.anchorPoint = 'TOPRIGHT'
 		E.db.unitframe.units.player.debuffs.growthX = 'LEFT'
@@ -1284,7 +1243,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.player.debuffs.yOffset = 164
 	end
 
-	-- Shared Target
 	E.db.unitframe.units.target.customTexts = {}
 	E.db.unitframe.units.target.customTexts.Luckyone_HP = {
 		attachTextTo = 'Frame',
@@ -1386,7 +1344,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.target.threatStyle = 'NONE'
 	E.db.unitframe.units.target.width = 280
 
-	-- Shared TargetTarget
 	E.db.unitframe.units.targettarget.customTexts = {}
 	E.db.unitframe.units.targettarget.customTexts.Luckyone_Name = {
 		attachTextTo = 'Frame',
@@ -1413,7 +1370,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.targettarget.raidicon.enable = false
 	E.db.unitframe.units.targettarget.width = 140
 
-	-- Shared Raidpet
 	E.db.unitframe.units.raidpet.buffIndicator.countFont = Private.Font
 	E.db.unitframe.units.raidpet.buffIndicator.countFontSize = 10
 	E.db.unitframe.units.raidpet.buffIndicator.size = 6
@@ -1447,10 +1403,8 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.raidpet.verticalSpacing = 1
 	E.db.unitframe.units.raidpet.width = (scaled and 88) or 108
 
-	-- Shared growth directions
 	E.db.unitframe.units.raidpet.growthDirection = 'RIGHT_DOWN'
 
-	-- Shared Raid1
 	E.db.unitframe.units.raid1.buffIndicator.countFont = Private.Font
 	E.db.unitframe.units.raid1.buffIndicator.countFontSize = 10
 	E.db.unitframe.units.raid1.buffs.anchorPoint = 'BOTTOMLEFT'
@@ -1513,12 +1467,10 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.raid1.threatStyle = 'NONE'
 	E.db.unitframe.units.raid1.verticalSpacing = 1
 
-	-- Shared Raid2
 	E:CopyTable(E.db.unitframe.units.raid2, E.db.unitframe.units.raid1)
 	E.db.unitframe.units.raid2.numGroups = Private.isModern and 6 or 5
 	E.db.unitframe.units.raid2.visibility = Private.isModern and '[@raid21,noexists][@raid31,exists] hide;show' or '[@raid11,noexists][@raid26,exists] hide;show'
 
-	-- Shared Raid3
 	E.db.unitframe.units.raid3.buffIndicator.countFont = Private.Font
 	E.db.unitframe.units.raid3.buffIndicator.countFontSize = 10
 	E.db.unitframe.units.raid3.buffs.enable = false
@@ -1574,7 +1526,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	E.db.unitframe.units.raid3.threatStyle = 'NONE'
 	E.db.unitframe.units.raid3.verticalSpacing = 1
 
-	-- Shared movers
 	E.db.movers.AdditionalPowerMover = (scaled and 'BOTTOM,ElvUIParent,BOTTOM,0,414') or 'BOTTOM,ElvUIParent,BOTTOM,0,534'
 	E.db.movers.AddonCompartmentMover = 'TOPRIGHT,ElvUIParent,TOPRIGHT,-3,-66'
 	E.db.movers.AlertFrameMover = 'TOP,ElvUIParent,TOP,0,-202'
@@ -1668,7 +1619,6 @@ local function Setup_ElvUI(layout, partyStyle)
 			E.db.unitframe.units.party.customTexts.Luckyone_Name.text_format = Private.isModern and '[luckyone:name:short-color-friendly][ ||r- >luckyone:healermana:percent<%]' or '[luckyone:name:short-classcolor][ ||r- >luckyone:healermana:percent]'
 		end
 
-		-- Main Raid1
 		E.db.unitframe.units.raid1.buffIndicator.size = 10
 		E.db.unitframe.units.raid1.height = (scaled and 40) or 50
 		E.db.unitframe.units.raid1.raidicon.attachTo = 'TOPRIGHT'
@@ -1682,7 +1632,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.raid1.roleIcon.size = 14
 		E.db.unitframe.units.raid1.width = (scaled and 88) or 108
 
-		-- Main Raid2
 		E.db.unitframe.units.raid2.buffIndicator.size = 10
 		E.db.unitframe.units.raid2.height = (scaled and 38) or 50
 		E.db.unitframe.units.raid2.raidicon.attachTo = 'TOPRIGHT'
@@ -1696,7 +1645,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.raid2.roleIcon.size = 14
 		E.db.unitframe.units.raid2.width = (scaled and 88) or 108
 
-		-- Main Raid3
 		E.db.unitframe.units.raid3.height = (scaled and 30) or 40
 		E.db.unitframe.units.raid3.raidicon.attachTo = 'TOPRIGHT'
 		E.db.unitframe.units.raid3.raidicon.attachToObject = 'Health'
@@ -1706,14 +1654,11 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.raid3.rdebuffs.yOffset = 8
 		E.db.unitframe.units.raid3.width = (scaled and 88) or 108
 
-		-- Main Heal Prediction
 		E.db.unitframe.units.arena.healPrediction.enable = false
 		E.db.unitframe.units.pet.healPrediction.enable = false
 		E.db.unitframe.units.focus.healPrediction.enable = false
 
 	elseif layout == 'healing' then
-
-		-- Healing Raid1
 		E.db.unitframe.units.raid1.buffIndicator.size = 14
 		E.db.unitframe.units.raid1.buffs.enable = Private.isModern
 		E.db.unitframe.units.raid1.buffs.sizeOverride = 26
@@ -1730,7 +1675,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.raid1.roleIcon.size = 16
 		E.db.unitframe.units.raid1.width = 140
 
-		-- Healing Raid2
 		E.db.unitframe.units.raid2.buffIndicator.size = 14
 		E.db.unitframe.units.raid2.buffs.enable = Private.isModern
 		E.db.unitframe.units.raid2.buffs.sizeOverride = 24
@@ -1747,7 +1691,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.raid2.roleIcon.size = 16
 		E.db.unitframe.units.raid2.width = 140
 
-		-- Healing Raid3
 		E.db.unitframe.units.raid3.buffIndicator.size = 10
 		E.db.unitframe.units.raid3.height = (scaled and 28) or 38
 		E.db.unitframe.units.raid3.raidicon.attachTo = 'RIGHT'
@@ -1757,7 +1700,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.raid3.rdebuffs.yOffset = 11
 		E.db.unitframe.units.raid3.width = 140
 
-		-- Healing Heal Prediction
 		E.db.unitframe.units.boss.healPrediction.enable = true
 		E.db.unitframe.units.raid1.healPrediction.enable = true
 		E.db.unitframe.units.raid2.healPrediction.enable = true
@@ -1765,17 +1707,13 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.unitframe.units.raidpet.healPrediction.enable = true
 		E.db.unitframe.units.targettarget.healPrediction.enable = true
 
-		-- Healing Actionbars
 		E.db.actionbar.bar1.mouseover = true
 		E.db.actionbar.bar5.mouseover = true
 		E.db.actionbar.bar6.mouseover = true
 		E.db.actionbar.barPet.mouseover = true
 	end
 
-	-- Layout specific movers
 	if layout == 'main' then
-
-		-- Main movers
 		E.db.movers.BossButton = (scaled and 'BOTTOM,ElvUIParent,BOTTOM,0,258') or 'BOTTOM,ElvUIParent,BOTTOM,0,379'
 		E.db.movers.ElvAB_1 = 'BOTTOM,ElvUIParent,BOTTOM,0,20'
 		E.db.movers.ElvAB_5 = 'BOTTOM,ElvUIParent,BOTTOM,0,90'
@@ -1787,8 +1725,6 @@ local function Setup_ElvUI(layout, partyStyle)
 		E.db.movers.ZoneAbility = (scaled and 'BOTTOM,ElvUIParent,BOTTOM,0,236') or 'BOTTOM,ElvUIParent,BOTTOM,0,333'
 
 	elseif layout == 'healing' then
-
-		-- Healing movers
 		E.db.movers.BossButton = (scaled and 'BOTTOM,ElvUIParent,BOTTOM,26,258') or 'BOTTOM,ElvUIParent,BOTTOM,0,379'
 		E.db.movers.ElvAB_1 = (scaled and 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,1,212') or 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,1,233'
 		E.db.movers.ElvAB_5 = (scaled and 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,1,282') or 'BOTTOMLEFT,ElvUIParent,BOTTOMLEFT,1,303'
@@ -1801,11 +1737,8 @@ local function Setup_ElvUI(layout, partyStyle)
 
 	end
 
-	-- Initial DT width
 	E.global.datatexts.customPanels.Luckyone_ActionBars_DT.width = Private.ActionBarsDTWidth[layout]
 
-	-- Custom nonRetail changes
-	-- Extra bar next to the left chat panel
 	if not Private.isRetail then
 		E.db.actionbar.bar4.enabled = true
 		E.db.actionbar.bar4.buttons = 8
@@ -1820,7 +1753,6 @@ local function Setup_ElvUI(layout, partyStyle)
 	end
 end
 
--- ElvUI NamePlates
 function Private:Setup_NamePlates()
 	-- Same rule as the dev block in Setup_PrivateDB, Platynator owns the plates there
 	E.private.nameplates.enable = not (Private.Addon.db.global.dev and Private.IsAddOnLoaded('Platynator'))
@@ -1831,7 +1763,6 @@ function Private:Setup_NamePlates()
 	-- NamePlates CVars, the combined message below covers them
 	Private:Setup_NameplateCVars(true)
 
-	-- NamePlates colors
 	E.db.nameplates.colors.auraByType = false
 	E.db.nameplates.colors.castbarDesaturate = false
 	E.db.nameplates.colors.castColor.g = 1
@@ -1869,7 +1800,6 @@ function Private:Setup_NamePlates()
 	E.db.nameplates.colors.threat.soloColor.g = 0.5
 	E.db.nameplates.colors.threat.soloColor.r = 0.5
 
-	-- NamePlates general
 	E.db.nameplates.classColorNames = true
 	E.db.nameplates.lowHealthThreshold = 0
 	E.db.nameplates.overlapH = 1.1
@@ -1877,17 +1807,14 @@ function Private:Setup_NamePlates()
 	E.db.nameplates.statusbar = Private.Texture
 	E.db.nameplates.threat.useSoloColor = true
 
-	-- NamePlates misc
 	E.db.nameplates.visibility.enemy.guardians = true
 	E.db.nameplates.visibility.enemy.minions = true
 	E.db.nameplates.visibility.friendly.npcs = false
 	E.db.nameplates.visibility.showOnlyNames = true
 	E.db.nameplates.widgets.below = false
 
-	-- Target indicator
 	E.db.nameplates.units.TARGET.arrowSpacing = 30
 
-	-- Enemy NPC
 	E.db.nameplates.units.ENEMY_NPC.auras.attachTo = 'HEALTH'
 	E.db.nameplates.units.ENEMY_NPC.auras.countFont = Private.Font
 	E.db.nameplates.units.ENEMY_NPC.auras.countFontSize = 12
@@ -1989,7 +1916,6 @@ function Private:Setup_NamePlates()
 	E.db.nameplates.units.ENEMY_NPC.raidTargetIndicator.xOffset = 47
 	E.db.nameplates.units.ENEMY_NPC.raidTargetIndicator.yOffset = 1
 
-	-- Enemy Player
 	E.db.nameplates.units.ENEMY_PLAYER.auras.attachTo = 'HEALTH'
 	E.db.nameplates.units.ENEMY_PLAYER.auras.countFont = Private.Font
 	E.db.nameplates.units.ENEMY_PLAYER.auras.countFontSize = 12
@@ -2079,7 +2005,6 @@ function Private:Setup_NamePlates()
 	E.db.nameplates.units.ENEMY_PLAYER.raidTargetIndicator.yOffset = 1
 	E.db.nameplates.units.ENEMY_PLAYER.title.format = ''
 
-	-- Friendly NPC
 	E.db.nameplates.units.FRIENDLY_NPC.buffs.enable = false
 	E.db.nameplates.units.FRIENDLY_NPC.debuffs.enable = false
 	E.db.nameplates.units.FRIENDLY_NPC.health.text.format = Private.isModern and '[luckyone:health:percent<%]' or '[luckyone:health:percent]'
@@ -2092,7 +2017,6 @@ function Private:Setup_NamePlates()
 	E.db.nameplates.units.FRIENDLY_NPC.title.font = Private.Font
 	E.db.nameplates.units.FRIENDLY_NPC.title.fontSize = 12
 
-	-- Friendly Player
 	E.db.nameplates.units.FRIENDLY_PLAYER.auras.enable = false
 	E.db.nameplates.units.FRIENDLY_PLAYER.buffs.enable = false
 	E.db.nameplates.units.FRIENDLY_PLAYER.debuffs.enable = false
@@ -2115,23 +2039,19 @@ function Private:Setup_NamePlates()
 	Private:Print(L["NamePlate profile and CVars have been set."])
 end
 
--- Initial layout setup
 function Private:Setup_Layout(layout, installer, partyStyle)
-	-- Create a fresh profile in ElvUI
 	local name = Private.LayoutNames[layout]
 	local profile = Private.Addon.db.global.dev and name or name .. ' ' .. Private.Version
 	local exists = ElvDB.profiles[profile]
 	DisableLibDualSpec()
 	E.data:SetProfile(profile)
 
-	-- Profile already exists, start over from ElvUI defaults
 	-- UpdateDB converts it right away, Refresh would swap our bars 2/3/5/6 otherwise
 	if exists then
 		E.data:ResetProfile(nil, true)
 		E:UpdateDB()
 	end
 
-	-- Protect movers error
 	E.db.movers = E.db.movers or {}
 
 	Setup_GlobalDB()
@@ -2144,12 +2064,10 @@ function Private:Setup_Layout(layout, installer, partyStyle)
 	Private:Print(L["Layout has been set."], installer)
 end
 
--- Existing profile setup (Quick install on alts)
 function Private:Setup_AltProfile(profile, layout)
 	DisableLibDualSpec()
 	E.data:SetProfile(profile)
 
-	-- Correct initial DT width
 	local actionBarsDT = E.global.datatexts.customPanels.Luckyone_ActionBars_DT
 	if actionBarsDT then
 		actionBarsDT.width = Private.ActionBarsDTWidth[layout]

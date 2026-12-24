@@ -15,17 +15,14 @@ local function Skin_NovaWorldBuffs()
 	local layerFrame = MinimapLayerFrame
 	if not layerFrame then return end
 
-	-- Main Frame
 	S:HandleFrame(layerFrame)
 
-	-- Mouseover tooltip, list of all layers (NWB gives its version window tooltip the same global name)
+	-- NWB gives its version window tooltip the same global name
 	S:HandleFrame(layerFrame.tooltip)
 
-	-- Move the layer box to the bottom left of the minimap
 	layerFrame:ClearAllPoints()
 	layerFrame:Point('BOTTOMLEFT', Minimap, -1, -1)
 
-	-- Make sure we can't randomly drag it around
 	layerFrame:SetMovable(false)
 
 	-- Adjust the actual size to fit our template, NWB re-applies .width on every layer update

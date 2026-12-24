@@ -14,14 +14,12 @@ local _G = _G
 local UIParent = UIParent
 local UIPanelWindows = UIPanelWindows
 
--- Config option offers to require mod-click to move
 local Modifiers = {
 	ALT = IsAltKeyDown,
 	CTRL = IsControlKeyDown,
 	SHIFT = IsShiftKeyDown,
 }
 
--- Edit Mode moves the HUD on its own
 local Blocked = {
 	EditModeManagerFrame = true,
 }
@@ -32,10 +30,10 @@ local Centered = {
 	WorldMapFrame = not Private.isModern,
 }
 
-local Defaults = {} -- The position it had before the first drag
+local Defaults = {}
 local Handles = {}
-local Positions = {} -- The custom position, session only and reverted on reload
-local Restored = {} -- Frames that should ignore the Blizzard panel layout
+local Positions = {}
+local Restored = {}
 
 local function ModifierDown()
 	local isDown = Modifiers[Private.Addon.db.profile.movableFrames.modifier]
@@ -50,7 +48,6 @@ local function CanMove(frame)
 	return not (frame.IsMaximized and frame:IsMaximized())
 end
 
--- Secret values safety check
 local function GetAnchor(frame)
 	if frame.IsAnchoringSecret and frame:IsAnchoringSecret() then return end
 
@@ -65,7 +62,6 @@ local function SetAnchor(frame, anchor)
 	frame:SetPoint(anchor.point, UIParent, anchor.relativePoint, anchor.x, anchor.y)
 end
 
--- Back to the Blizzard default position
 local function ResetPosition(frame)
 	local anchor = Positions[frame] and Defaults[frame]
 	if not (anchor and CanMove(frame)) then return end
@@ -74,7 +70,6 @@ local function ResetPosition(frame)
 	SetAnchor(frame, anchor)
 end
 
--- Config option offers reset to default OnShow/OnHide
 local function AutoReset(frame)
 	if not Private.Addon.db.profile.movableFrames.autoReset then return end
 
@@ -111,7 +106,6 @@ local function Handle_OnUpdate(self)
 	SetAnchor(frame, anchor)
 end
 
--- Returns the frame when a drag was actually running
 local function StopDrag(self)
 	if not self.moving then return end
 	self.moving = nil
@@ -140,13 +134,11 @@ local function Handle_OnDragStart(self)
 	local frame = self:GetParent()
 	if not CanMove(frame) or not ModifierDown() then return end
 
-	-- Without a readable anchor we have nothing to offset from
 	local anchor = GetAnchor(frame)
 	if not anchor then return end
 
 	Defaults[frame] = Defaults[frame] or GetAnchor(frame)
 
-	-- Prevent moving out of the screen
 	self.clamped = frame:IsClampedToScreen()
 	frame:SetClampedToScreen(true)
 
@@ -171,7 +163,6 @@ local function Handle_OnHide(self)
 	AutoReset(self:GetParent())
 end
 
--- Right click can put a panel back to Blizzard default position
 local function Handle_OnMouseUp(self, button)
 	if button ~= 'RightButton' or not ModifierDown() then return end
 

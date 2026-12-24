@@ -45,7 +45,6 @@ local function SkinRows(scrollFrame)
 			button.HighlightTexture:SetColorTexture(r, g, b, 0.25)
 			button.PushedTexture:SetColorTexture(r, g, b, 0.1)
 
-			-- Dependency tree view expand/collapse (addon list rows only)
 			local expandButton = button.ExpandOrCollapseButton
 			if expandButton then
 				S:HandleCollapseTexture(expandButton, nil, true)
@@ -93,10 +92,8 @@ end
 local function SkinSimpleAddonManager(frame)
 	if frame.isSkinned then return end
 
-	-- Main Frame
 	S:HandleFrame(frame)
 
-	-- Header
 	S:HandleDropDownBox(frame.CharacterDropDown, 120)
 	S:HandleEditBox(frame.SearchBox)
 
@@ -105,14 +102,12 @@ local function SkinSimpleAddonManager(frame)
 		button.icon:SetDrawLayer('OVERLAY')
 	end
 
-	-- Header, bottom and category frame buttons
 	local categoryFrame = frame.CategoryFrame
 
 	for _, button in next, { frame.SetsButton, frame.EnableAllButton, frame.DisableAllButton, frame.OkButton, frame.CancelButton, categoryFrame.NewButton, categoryFrame.SelectAllButton, categoryFrame.ClearSelectionButton } do
 		S:HandleButton(button)
 	end
 
-	-- Addon and Category Lists
 	local addonScrollFrame = frame.AddonListFrame.ScrollFrame
 	SkinScrollFrame(addonScrollFrame)
 	SkinScrollFrame(categoryFrame.ScrollFrame)
@@ -120,7 +115,6 @@ local function SkinSimpleAddonManager(frame)
 	ResizeAddonIcons(addonScrollFrame)
 	hooksecurefunc(addonScrollFrame, 'update', function() ResizeAddonIcons(addonScrollFrame) end)
 
-	-- CPU Profiler
 	SkinProfilerFrame(frame.ProfilerFrame)
 
 	frame.isSkinned = true
@@ -139,7 +133,7 @@ local function Skin_SimpleAddonManager()
 		TT:SetStyle(_G.SAM_ADDON_LIST_TOOLTIP)
 	end
 
-	-- Dropdown Menus (also opened by the minimap button without the main frame)
+	-- Also opened by the minimap button without the main frame
 	local EDDM = LibStub('ElioteDropDownMenu-1.0', true)
 	if EDDM then
 		SkinDropDownLists(EDDM)

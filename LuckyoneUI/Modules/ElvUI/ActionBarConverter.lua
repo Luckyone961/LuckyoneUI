@@ -42,8 +42,8 @@ local AB = E:GetModule('ActionBars')
 local S = E:GetModule('Skins')
 
 local frame, selected, swapping
-local rows = {} -- Per page
-local cells = {} -- Per slot
+local rows = {}
+local cells = {}
 
 -- Edit Mode numbers the Blizzard bars differently than the slots
 local blizzardIndex = { [1] = 1, [3] = 4, [4] = 5, [5] = 3, [6] = 2, [13] = 6, [14] = 7, [15] = 8 }
@@ -73,7 +73,7 @@ local function BlizzardLabel(page)
 	elseif page == 11 and Private.isRetail then
 		return 'Skyriding'
 	end
-	-- Bonus bars the class has no form for keep their number
+
 	local name = forms[page - 6] and GetSpellName(forms[page - 6])
 	return name or format('Bonus Bar %d', page - 6)
 end
@@ -87,7 +87,6 @@ local function CreateText(parent, size, justify)
 	return text
 end
 
--- Same raw key and shortening ElvUI runs on its own buttons
 local function UpdateCell(cell)
 	cell.icon:SetTexture(GetActionTexture(cell.slot))
 
@@ -185,7 +184,6 @@ local function SetSelected(row)
 	end
 end
 
--- First click picks the bar, the second one on another bar swaps, on the same bar cancels
 local function Swap_OnClick(button)
 	local row = button.row
 
@@ -284,7 +282,6 @@ local function CreateRow(page)
 	row.blizzard:SetWidth(170)
 	row.blizzard:SetText(BlizzardLabel(page))
 
-	-- Hotkey preview
 	local color = select(10, AB:GetHotkeyConfig(AB.db.bar1))
 	for i = 1, 12 do
 		local cell = CreateFrame('Frame', nil, row, 'BackdropTemplate')
@@ -335,7 +332,6 @@ local function Frame_OnShow(self)
 	self:RegisterEvent('UPDATE_BINDINGS')
 	self:RegisterEvent('PLAYER_REGEN_ENABLED')
 
-	-- Keybind swap off by default, usually only used once
 	self.keybinds:SetChecked(false)
 	UpdateCharacter()
 	Refresh()
@@ -362,7 +358,6 @@ local function CreateConverter()
 
 	tinsert(_G.UISpecialFrames, 'LuckyoneUI_ActionBarConverter')
 
-	-- The header doubles as the drag handle
 	local header = CreateFrame('Frame', nil, frame)
 	header:SetHeight(30)
 	header:SetPoint('TOPLEFT')
@@ -378,7 +373,8 @@ local function CreateConverter()
 
 	local close = CreateFrame('Button', nil, frame, 'UIPanelCloseButton')
 	close:SetPoint('TOPRIGHT', 2, 2)
-	close:SetFrameLevel(header:GetFrameLevel() + 1) -- Only the Retail template raises it above the drag handle
+	-- Only the Retail template raises it above the drag handle
+	close:SetFrameLevel(header:GetFrameLevel() + 1)
 	close:SetScript('OnClick', function() frame:Hide() end)
 	S:HandleCloseButton(close)
 
@@ -422,7 +418,6 @@ local function CreateConverter()
 	line:SetPoint('TOPLEFT', 0, -62)
 	line:SetPoint('TOPRIGHT', 0, -62)
 
-	-- Column headers line up with the row labels
 	for index, name in ipairs({ 'ElvUI', 'Blizzard' }) do
 		local text = CreateText(frame, 12)
 		text:SetPoint('TOPLEFT', 10 + (index - 1) * 76, -70)

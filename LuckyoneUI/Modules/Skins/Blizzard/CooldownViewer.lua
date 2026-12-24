@@ -22,8 +22,7 @@ local function SkinLayoutDialog(dialog)
 	dialog.LayoutNameEditBox.backdrop:NudgePoint(0, 3, nil, 'BOTTOMRIGHT')
 end
 
--- CooldownViewerSettingsEditAlert and GroupBuffFilterEditVisualAlert share CooldownViewerEditAlertBaseTemplate,
--- the side panel that opens to the right of the settings frame when adding or editing an alert
+-- CooldownViewerSettingsEditAlert and GroupBuffFilterEditVisualAlert share CooldownViewerEditAlertBaseTemplate
 local function SkinEditAlert(frame, ...)
 	frame.BG:Hide()
 	frame:SetTemplate('Transparent')
@@ -66,7 +65,6 @@ local function Skin_CooldownViewer()
 	SkinLayoutDialog(importDialog)
 	S:HandleEditBox(importDialog.ImportBox)
 
-	-- Line up the right edge with the import box above it
 	importDialog.LayoutNameEditBox.backdrop:NudgePoint(10, 0, nil, 'BOTTOMRIGHT')
 end
 

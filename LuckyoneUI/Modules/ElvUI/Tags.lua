@@ -63,7 +63,6 @@ local classificationText = {
 	worldboss = L["Boss"]
 }
 
--- Status check (dead, ghost, offline)
 local function GetUnitStatus(unit)
 	return UnitIsDead(unit) and L["DEAD"] or UnitIsGhost(unit) and L["GHOST"] or not UnitIsConnected(unit) and L["OFFLINE"]
 end
@@ -75,7 +74,6 @@ local targetUnits = setmetatable({}, { __index = function(t, unit)
 	return targetUnit
 end})
 
--- Lazily built hex caches
 local classHexCache = setmetatable({}, { __index = function(t, token)
 	local cs = ElvUF_colors_class[token]
 	local hex = cs and Hex(cs.r, cs.g, cs.b) or '|cFFcccccc'
@@ -105,7 +103,6 @@ local powerTypeHexCache = setmetatable({}, { __index = function(t, pType)
 	return hex
 end})
 
--- Wipe hex caches when ElvUI media or unitframe colors update so color changes apply without a reload
 local function WipeCaches()
 	wipe(classHexCache)
 	wipe(reactionHexCache)
@@ -116,7 +113,6 @@ end
 hooksecurefunc(E, 'UpdateMedia', WipeCaches)
 hooksecurefunc(UF, 'UpdateColors', WipeCaches)
 
--- Class color for players, reaction color for NPCs
 -- Secret class tokens (identity restricted units, e.g. a group member as targettarget of an NPC) go through C_ClassColor
 local function GetUnitColor(unit)
 	if UnitIsPlayer(unit) or UnitInPartyIsAI(unit) then
@@ -188,28 +184,17 @@ local function FormatTargetName(unit, lastPartOnly, withColor)
 	return withColor and (GetUnitColor(targetUnit) .. targetName) or targetName
 end
 
--------------------------------------------------------
--------------------- Classification -------------------
--------------------------------------------------------
-
--- Display unit classification without 'affix' on minor enemies
 E:AddTag('luckyone:classification', 'UNIT_CLASSIFICATION_CHANGED', function(unit)
 	return classificationText[UnitClassification(unit)]
 end)
 E:AddTagInfo('luckyone:classification', Private.Name, L["Displays the unit's classification (e.g 'Elite' and 'Rare') but without 'Affix'"])
 
--------------------------------------------------------
------------------------- Health -----------------------
--------------------------------------------------------
-
--- Display percentage health
 if Private.isModern then
 	E:AddTag('luckyone:health:percent', 'UNIT_HEALTH UNIT_MAXHEALTH', function(unit)
 		return format('%d', UnitHealthPercent(unit, true, ScaleTo100))
 	end)
 	E:AddTagInfo('luckyone:health:percent', Private.Name, L["Displays percentage health without decimals"])
 
-	-- Display current health abbreviated (Retail and Forever)
 	E:AddTag('luckyone:health:current:shortvalue', 'UNIT_HEALTH UNIT_MAXHEALTH', function(unit)
 		return E:AbbreviateNumbers(UnitHealth(unit), E.Abbreviate.short)
 	end)
@@ -226,7 +211,6 @@ else
 	end)
 	E:AddTagInfo('luckyone:health:percent', Private.Name, L["Displays percentage health with 1 decimal below 100%, 2 decimals below 10% and hides decimals at 100%"])
 
-	-- Shared by both absorb tags (Hidden on Era/HC/Seasonal)
 	local function GetAbsorbPercent(unit)
 		local maxHealth = UnitHealthMax(unit)
 		if maxHealth == 0 then return end
@@ -234,22 +218,15 @@ else
 		return format('%.0f%%', (UnitHealth(unit) + (UnitGetTotalAbsorbs(unit) or 0)) / maxHealth * 100)
 	end
 
-	-- Display percentage health with absorb values, without decimals
 	E:AddTag('luckyone:health:percent-with-absorbs', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PLAYER_FLAGS_CHANGED', function(unit)
 		return GetUnitStatus(unit) or GetAbsorbPercent(unit)
 	end, Private.isClassic)
 	E:AddTagInfo('luckyone:health:percent-with-absorbs', Private.Name, L["Displays the unit's current health as a percentage with absorb values, without decimals"], nil, Private.isClassic)
 
-	-- Display percentage health with absorb values, without decimals and without status
 	E:AddTag('luckyone:health:percent-with-absorbs:nostatus', 'UNIT_HEALTH UNIT_MAXHEALTH UNIT_ABSORB_AMOUNT_CHANGED UNIT_CONNECTION PLAYER_FLAGS_CHANGED', GetAbsorbPercent, Private.isClassic)
 	E:AddTagInfo('luckyone:health:percent-with-absorbs:nostatus', Private.Name, L["Displays the unit's current health as a percentage with absorb values, without decimals and without status"], nil, Private.isClassic)
 end
 
--------------------------------------------------------
------------------------- Power ------------------------
--------------------------------------------------------
-
--- Display percentage power with powercolor / with no color, hidden when empty or full
 if Private.isModern then
 	-- Floors to 0-99 and maps full to 0, so TruncateWhenZero hides both ends
 	local hideFullCurve = C_CurveUtil.CreateCurve()
@@ -259,7 +236,7 @@ if Private.isModern then
 	end
 	hideFullCurve:AddPoint(1, 0)
 
-	-- nil instead of an empty string so oUF skips the suffix, an empty secret is dropped by oUF's WrapString
+	-- Nil instead of an empty string so oUF skips the suffix, an empty secret is dropped by oUF's WrapString
 	E:AddTag('luckyone:power:percent-color', 'UNIT_MAXPOWER UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER', function(unit)
 		local text = TruncateWhenZero(UnitPowerPercent(unit, nil, true, hideFullCurve))
 		if issecretvalue(text) or text ~= '' then return WrapString(text, GetPowerColor(unit)) end
@@ -288,10 +265,10 @@ else
 		end
 	end)
 
-	-- Display percentage mana with 0 decimals (Classic only)
 	E:AddTag('luckyone:mana:percent', 'UNIT_MAXPOWER UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER', function(unit)
 		local max = UnitPowerMax(unit, Enum.PowerType.Mana)
-		if max == 0 then return end -- Avoid the "%inf" on frames
+		-- Avoid the "%inf" on frames
+		if max == 0 then return end
 
 		return format('%.0f%%', UnitPower(unit, Enum.PowerType.Mana) / max * 100)
 	end)
@@ -300,11 +277,6 @@ end
 E:AddTagInfo('luckyone:power:percent-color', Private.Name, L["Displays percentage power without decimals with powercolor"])
 E:AddTagInfo('luckyone:power:percent-nocolor', Private.Name, L["Displays percentage power without decimals with no color"])
 
--------------------------------------------------------
---------------------- Healer Mana ---------------------
--------------------------------------------------------
-
--- Display mana (percent) if the unit is flagged healer
 -- PLAYER_ROLES_ASSIGNED carries no unit
 ElvUF.Tags.SharedEvents.PLAYER_ROLES_ASSIGNED = true
 
@@ -312,12 +284,12 @@ if Private.isModern then
 	E:AddTag('luckyone:healermana:percent', 'UNIT_MAXPOWER UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER GROUP_ROSTER_UPDATE PLAYER_ROLES_ASSIGNED', function(unit)
 		local role = UnitGroupRolesAssigned(unit)
 		if issecretvalue(role) or role ~= 'HEALER' then return end
-		if UnitInPartyIsAI(unit) then return end -- Exclude NPC Healers (Delve companion etc)
+		-- Exclude NPC healers (Delve companion etc)
+		if UnitInPartyIsAI(unit) then return end
 
 		return powerHexCache.MANA .. format('%d', UnitPowerPercent(unit, Enum.PowerType.Mana, true, ScaleTo100))
 	end)
 else
-	-- Display mana (current) if the unit is flagged healer (Classic only)
 	E:AddTag('luckyone:healermana:current', 'UNIT_MAXPOWER UNIT_POWER_FREQUENT UNIT_DISPLAYPOWER GROUP_ROSTER_UPDATE PLAYER_ROLES_ASSIGNED', function(unit)
 		if UnitGroupRolesAssigned(unit) ~= 'HEALER' then return end
 
@@ -329,46 +301,34 @@ else
 		if UnitGroupRolesAssigned(unit) ~= 'HEALER' then return end
 
 		local max = UnitPowerMax(unit, Enum.PowerType.Mana)
-		if max == 0 then return end -- Avoid the "%inf" on frames
+		if max == 0 then return end
 
 		return powerHexCache.MANA .. format('%.0f%%', UnitPower(unit, Enum.PowerType.Mana) / max * 100)
 	end)
 end
 E:AddTagInfo('luckyone:healermana:percent', Private.Name, L["Displays the unit's Mana with manacolor in percent (Role: Healer)"])
 
--------------------------------------------------------
------------------------- Names ------------------------
--------------------------------------------------------
-
 if Private.isModern then
-	-- Display name with classcolor/reactioncolor (Retail and Forever)
 	E:AddTag('luckyone:name-color', 'UNIT_NAME_UPDATE UNIT_FACTION INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 		return GetUnitColor(unit) .. (UnitName(unit) or UNKNOWN)
 	end)
 	E:AddTagInfo('luckyone:name-color', Private.Name, L["Displays the name with classcolor/reactioncolor"])
 
-	-- Display name with no color
 	E:AddTag('luckyone:name-nocolor', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 		return UnitName(unit) or UNKNOWN
 	end)
 	E:AddTagInfo('luckyone:name-nocolor', Private.Name, L["Displays the name with no color"])
 else
-	-- Displays the last part of the unit's name with class color (Classic only)
 	E:AddTag('luckyone:name:last-classcolor', 'UNIT_NAME_UPDATE UNIT_FACTION INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 		return GetUnitColor(unit) .. (GetLastNamePart(UnitName(unit)) or UNKNOWN)
 	end)
 	E:AddTagInfo('luckyone:name:last-classcolor', Private.Name, L["Displays the last part of the unit's name with class color"])
 
-	-- Displays the last part of the unit's name with no color (Classic only)
 	E:AddTag('luckyone:name:last-nocolor', 'UNIT_NAME_UPDATE INSTANCE_ENCOUNTER_ENGAGE_UNIT', function(unit)
 		return GetLastNamePart(UnitName(unit)) or UNKNOWN
 	end)
 	E:AddTagInfo('luckyone:name:last-nocolor', Private.Name, L["Displays the last part of the unit's name with no color"])
 end
-
--------------------------------------------------------
------------------------- Level ------------------------
--------------------------------------------------------
 
 if not Private.isRetail then
 	E:AddTag('luckyone:level', 'UNIT_LEVEL PLAYER_LEVEL_UP', function(unit)
@@ -382,44 +342,31 @@ if not Private.isRetail then
 	E:AddTagInfo('luckyone:level', Private.Name, L["Displays the unit's level with difficultycolor if the player is not max level"])
 end
 
--------------------------------------------------------
------------------------- Target -----------------------
--------------------------------------------------------
-
--- Displays the unit's target name with class color
 E:AddTag('luckyone:target:name-classcolor', 'UNIT_TARGET UNIT_FACTION', function(unit)
 	return FormatTargetName(unit, false, true)
 end)
 E:AddTagInfo('luckyone:target:name-classcolor', Private.Name, L["Displays the unit's target name with class color"])
 
--- Displays the unit's target name with no color
 E:AddTag('luckyone:target:name-nocolor', 'UNIT_TARGET', function(unit)
 	return FormatTargetName(unit, false, false)
 end)
 E:AddTagInfo('luckyone:target:name-nocolor', Private.Name, L["Displays the unit's target name with no color"])
 
--- Displays the last part of the unit's target name with class color (Classic only)
 if not Private.isModern then
 	E:AddTag('luckyone:target:last-classcolor', 'UNIT_TARGET UNIT_FACTION', function(unit)
 		return FormatTargetName(unit, true, true)
 	end)
 	E:AddTagInfo('luckyone:target:last-classcolor', Private.Name, L["Displays the last part of the unit's target name with class color"])
 
-	-- Displays the last part of the unit's target name with no color (Classic only)
 	E:AddTag('luckyone:target:last-nocolor', 'UNIT_TARGET', function(unit)
 		return FormatTargetName(unit, true, false)
 	end)
 	E:AddTagInfo('luckyone:target:last-nocolor', Private.Name, L["Displays the last part of the unit's target name with no color"])
 end
 
--------------------------------------------------------
----------------------- Pet Frame ----------------------
--------------------------------------------------------
-
--- Hunter pet happiness status (Classic/TBC/Forever only), 'Pet' for everything else
 if Private.isClassic or Private.isTBC or Private.isForever then
 	local happinessColors = ElvUF.colors.happiness
-	local happinessStrings = { PET_HAPPINESS1, PET_HAPPINESS2, PET_HAPPINESS3 } -- [1] "Unhappy", [2] "Content", [3] "Happy"
+	local happinessStrings = { PET_HAPPINESS1, PET_HAPPINESS2, PET_HAPPINESS3 }
 
 	-- PET_UI_UPDATE carries no unit, without this it never triggers an update on its own when HasPetUI changes
 	ElvUF.Tags.SharedEvents.PET_UI_UPDATE = true
@@ -429,12 +376,11 @@ if Private.isClassic or Private.isTBC or Private.isForever then
 		-- E:UnitIsUnit returns nil instead of a secret when the comparison is restricted (Forever)
 		if hasPetUI and isHunterPet and E:UnitIsUnit('pet', unit) then
 			local petHappiness = GetPetHappiness()
-			if petHappiness then -- Return for Hunters
+			if petHappiness then
 				return Hex(happinessColors[petHappiness]) .. happinessStrings[petHappiness]
 			end
 		end
 
-		-- Other Pet Classes, Shadowfiend and others
 		return L["Pet"]
 	end)
 else
@@ -444,12 +390,7 @@ else
 end
 E:AddTagInfo('luckyone:pet:name-and-happiness', Private.Name, L["Displays the hunter pet's happiness status on Vanilla, TBC and Forever, 'Pet' otherwise"])
 
--------------------------------------------------------
-------------------- Name Formatting -------------------
--------------------------------------------------------
-
 if Private.isModern then
-	-- Maximum length with classcolor or no color (friendly only), full name (if enemy), secret names pass through for display
 	local function BuildNameTag(length, withColor)
 		return function(unit)
 			local name = UnitName(unit) or UNKNOWN
@@ -463,7 +404,6 @@ if Private.isModern then
 		end
 	end
 
-	-- Same as BuildNameTag but shows the unit's status (dead, ghost, offline) instead of the name
 	local function BuildNameStatusTag(length, withColor)
 		local nameTag = BuildNameTag(length, withColor)
 
@@ -484,7 +424,6 @@ if Private.isModern then
 		E:AddTagInfo('luckyone:name:' .. textFormat .. '-nocolor-friendly:status', Private.Name, format(L["Displays the unit's status (dead, ghost, offline) and name with no color and a maximum length of %s characters (friendly only) or full name (if enemy)"], length))
 	end
 else
-	-- Maximum length with classcolor or no color, optionally abbreviated
 	local function BuildNameTag(length, withColor, abbrev)
 		return function(unit)
 			return GetFormattedName(unit, length, withColor, abbrev, UnitName(unit) or UNKNOWN)
@@ -503,10 +442,6 @@ else
 		E:AddTagInfo('luckyone:name:abbrev:' .. textFormat .. '-nocolor', Private.Name, format(L["Displays the unit's name with no color and a maximum length of %s characters and abbreviates long names"], length))
 	end
 end
-
--------------------------------------------------------
----------------- Name Shortening Hooks ----------------
--------------------------------------------------------
 
 if Private.isModern then
 	local cappedPlates = { ENEMY_NPC = true, ENEMY_PLAYER = true }

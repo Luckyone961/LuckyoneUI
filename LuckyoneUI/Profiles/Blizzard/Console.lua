@@ -9,7 +9,6 @@ local GetCVarInfo = C_CVar.GetCVarInfo
 local SetCVar = C_CVar.SetCVar
 local SetCVarBitfield = C_CVar.SetCVarBitfield
 
--- General CVars
 function Private:Setup_CVars(noPrint, installer)
 	SetCVar('AutoPushSpellToActionBar', 0)
 	SetCVar('cameraDistanceMaxZoomFactor', 2.6)
@@ -33,7 +32,6 @@ function Private:Setup_CVars(noPrint, installer)
 	end
 end
 
--- NamePlate CVars
 function Private:Setup_NameplateCVars(noPrint)
 	SetCVar('nameplateMinAlpha', 1)
 	SetCVar('nameplateMinScale', 1)
@@ -56,7 +54,8 @@ function Private:Setup_NameplateCVars(noPrint)
 		SetCVar('nameplateShowFriendlyRealmName', 0)
 	else
 		SetCVar('nameplateNotSelectedAlpha', 1)
-		SetCVarBitfield('nameplateStackingTypes', Enum.NamePlateStackType.Enemy, true) -- Stacking plates, nameplateMotion is gone
+		-- Stacking plates - nameplateMotion is gone
+		SetCVarBitfield('nameplateStackingTypes', Enum.NamePlateStackType.Enemy, true)
 	end
 
 	if not noPrint then
@@ -64,7 +63,6 @@ function Private:Setup_NameplateCVars(noPrint)
 	end
 end
 
--- Scale helper
 function Private:Setup_Scale(native, installer)
 	Private.Addon.db.global.scaled = not native
 
@@ -74,9 +72,6 @@ function Private:Setup_Scale(native, installer)
 	Private:Print(L["LuckyoneUI Scale"] .. (native and ' 1440p' or ' 1080p'), installer)
 end
 
--- Live value, default, scope and help text
--- 'Export CVars' button writes db.global.cvarDump
--- 'Wipe exported CVars' button wipes db.global.cvarDump
 function Private:ExportCVars()
 	local cvars = {}
 	for _, info in ipairs(ConsoleGetAllCommands()) do
@@ -93,10 +88,8 @@ function Private:ExportCVars()
 	C_UI.Reload()
 end
 
--- Full export of all game settings, the caller reloads
--- 1: Every option back to its default
--- 2: Then override with our personal values
--- characterOnly: just the character CVars, for every other character of a client that already had the full run
+-- Every option back to its default, then our personal values on top - the caller reloads
+-- With characterOnly just the character CVars, for every other character of a client that already had the full run
 function Private:SyncSettings(characterOnly)
 	local function Set(cvar, value, index)
 		local _, _, _, character = GetCVarInfo(cvar)
@@ -172,7 +165,8 @@ function Private:SyncSettings(characterOnly)
 		'UnitNameEnemyTotemName', 'UnitNameFriendlyPlayerName', 'UnitNameNonCombatCreatureName', 'UnitNameOwn', 'useHighResTextures', 'useMaxFPSBk', 'userFontScale',
 		'VoiceChatMasterVolumeScale', 'vrsValar',
 	}) do
-		local value, default, _, character = GetCVarInfo(cvar) -- nothing on a client without the CVar
+		-- Nothing on a client without the CVar
+		local value, default, _, character = GetCVarInfo(cvar)
 		if default and value ~= default and (not characterOnly or character) then
 			SetCVar(cvar, default)
 		end
@@ -259,7 +253,8 @@ function Private:SyncSettings(characterOnly)
 	Set('nameplateMinScale', 1)
 	if not Private.isModern then
 		Set('nameplateNotSelectedAlpha', 1)
-		Set('nameplateStackingTypes', true, Enum.NamePlateStackType.Enemy) -- Stacking plates, nameplateMotion is gone
+		-- Stacking plates - nameplateMotion is gone
+		Set('nameplateStackingTypes', true, Enum.NamePlateStackType.Enemy)
 	end
 	Set('nameplateOccludedAlphaMult', 1)
 	Set('nameplateSelectedScale', 1)
@@ -371,6 +366,7 @@ function Private:SyncSettings(characterOnly)
 	Set('xpBarText', 1)
 
 	if not characterOnly then
-		C_VoiceChat.SetPushToTalkBinding({ 'CAPSLOCK' }) -- Writes VoicePushToTalkKeybind the way Blizzard's settings do
+		-- Writes VoicePushToTalkKeybind the way Blizzard's settings do
+		C_VoiceChat.SetPushToTalkBinding({ 'CAPSLOCK' })
 	end
 end

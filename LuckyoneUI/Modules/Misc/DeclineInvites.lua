@@ -31,7 +31,6 @@ local function DeclineInvites_Update()
 		events:UnregisterEvent('PARTY_INVITE_REQUEST')
 	end
 
-	-- Shutdown ElvUI's auto accept
 	local M = E and E:GetModule('Misc')
 	if M and M.Initialized then
 		if enabled then
@@ -50,7 +49,6 @@ local function CheckBox_OnClick(self)
 	DeclineInvites_Update()
 end
 
--- Centered between the "Back" and "List Self" button
 local function CreateCheckBox()
 	local frame = _G.LFGListingFrame
 	if not frame then return end
@@ -89,7 +87,6 @@ function Private:DeclineInvites()
 	events:SetScript('OnEvent', DeclineInvites_OnEvent)
 	DeclineInvites_Update()
 
-	-- The group finder is load on demand
 	if Private.IsAddOnLoaded('Blizzard_GroupFinder_VanillaStyle') then
 		CreateCheckBox()
 	else

@@ -4,10 +4,6 @@ if not Private.ElvUI then
 	return
 end
 
--- We only skin two parts of BigWigs
--- The /keys frame and the queue timer on popups
--- Bars, messages, options and plugins remain untouched
-
 local next = next
 local unpack = unpack
 
@@ -16,27 +12,7 @@ local _G = _G
 local E = unpack(ElvUI)
 local S = E:GetModule('Skins')
 
--- BigWigs announces the queue timer through its own message system, stretched to the ready dialog width
-local function BigWigs_FrameCreated(_, bar, name)
-	if name ~= 'QueueTimer' then return end
-
-	local dialog = _G.LFGDungeonReadyDialog
-
-	S:HandleStatusBar(bar, { 0.294, 0.922, 0.173 })
-
-	bar:ClearAllPoints()
-	bar:Point('TOPLEFT', dialog, 'BOTTOMLEFT', E.Border, -(E.Border * 2 + E.Spacing))
-	bar:Point('TOPRIGHT', dialog, 'BOTTOMRIGHT', -E.Border, -(E.Border * 2 + E.Spacing))
-	bar:Height(15)
-
-	local text = bar.text
-	local point, relativeTo, relativePoint, x = text:GetPoint()
-	text:FontTemplate()
-	text:Point(point, relativeTo, relativePoint, x, 1)
-end
-
 local function SkinCells(scrollChild)
-	-- Solid backdrop on the entry cells for better readability
 	for _, cell in next, { scrollChild:GetChildren() } do
 		if cell.bg and not cell.backdrop then
 			cell.bg:Hide()
@@ -54,7 +30,6 @@ local function SkinScrollFrame(scrollFrame)
 	scrollChild:HookScript('OnSizeChanged', SkinCells)
 end
 
--- Reposition tabs and match tab spacing of our other skins, tabs are expected in display order
 local function SkinTabs(panel, tabs)
 	for i = 1, #tabs do
 		local tab = tabs[i]
@@ -114,18 +89,9 @@ end
 local function Skin_BigWigs()
 	if not Private.Addon.db.profile.skins.BigWigs then return end
 
-	local BigWigsLoader = _G.BigWigsLoader
-	if not BigWigsLoader then return end
-
-	-- Skin queue timer bar
-	BigWigsLoader.RegisterMessage({}, 'BigWigs_FrameCreated', BigWigs_FrameCreated)
-
-	-- Skin /keys frame
-	if Private.isRetail then
-		local panel = FindKeystonesPanel()
-		if panel then
-			SkinKeystonesPanel(panel)
-		end
+	local panel = FindKeystonesPanel()
+	if panel then
+		SkinKeystonesPanel(panel)
 	end
 end
 

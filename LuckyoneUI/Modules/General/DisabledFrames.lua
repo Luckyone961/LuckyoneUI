@@ -28,8 +28,6 @@ local function DisableFrame(name, mover)
 	end
 end
 
--- Parks a frame on a invisible parent so shit stays hidden
--- The parent is only created if one of the options below uses it
 local function HideFrame(frame)
 	if not frame then return end
 
@@ -72,7 +70,6 @@ local function TalkingHead_PlayCurrent()
 	RunNextFrame(TalkingHead_Hide)
 end
 
--- Disabled Blizzard Frames (Loading on init)
 function Private:DisabledFrames()
 	local db = Private.Addon.db.profile.disabledFrames
 

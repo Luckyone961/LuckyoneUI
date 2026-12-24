@@ -13,10 +13,9 @@ local StaticPopupDialogs = StaticPopupDialogs
 local StaticPopup_Show = StaticPopup_Show
 
 local E = unpack(ElvUI)
-local ElvUI = Private.Modules.ElvUI -- Shadows the addon table from here on, E is all this file needs
+-- Shadows the addon table from here on, E is all this file needs
+local ElvUI = Private.Modules.ElvUI
 
--- ElvUI version check popup
--- StaticPopup_Show('LUCKYONE_VC')
 StaticPopupDialogs['LUCKYONE_VC'] = {
 	text = format('|cffC80000%s|r', L["Your ElvUI is outdated - please update and reload."]),
 	whileDead = 1,
@@ -30,12 +29,10 @@ function ElvUI:PLAYER_ENTERING_WORLD()
 	end
 end
 
--- Target and focus changes
 function ElvUI:TargetTextures_Update()
 	Private:TargetTextures_Update()
 end
 
--- Spec and difficulty changes
 -- DataTextsTweaks follows spec switches through the ElvUI OnProfileChanged callback instead
 function ElvUI:MythicVisibility_Update(_, unit)
 	-- The spec event fires for other units as well, only react to the player
@@ -45,7 +42,6 @@ function ElvUI:MythicVisibility_Update(_, unit)
 end
 
 function ElvUI:OnEnable()
-	-- Skip the ElvUI installer
 	if E.private.install_complete == nil then
 		if E.InstallFrame and E.InstallFrame:IsShown() then
 			E.InstallFrame:Hide()
@@ -65,7 +61,6 @@ function ElvUI:OnEnable()
 
 	self:RegisterEvent('PLAYER_ENTERING_WORLD')
 
-	-- ElvUI nameplates off (e.g. Platynator), enabling them again needs a reload
 	if E.private.nameplates.enable then
 		self:RegisterEvent('PLAYER_TARGET_CHANGED', 'TargetTextures_Update')
 

@@ -29,7 +29,6 @@ local function Window_SetBackdrop(window)
 	end
 end
 
--- Rows are created on demand
 local function Window_OnRefreshed(window)
 	for _, row in next, window.Container.rows do
 		if not row.IsSkinned then
@@ -39,7 +38,6 @@ local function Window_OnRefreshed(window)
 	end
 end
 
--- 1px gap to the profession window
 local function Tradeskills_SetTSMCraftingVisible(window)
 	local professions = _G.ProfessionsFrame
 	local _, anchor = window:GetPoint()
@@ -56,14 +54,12 @@ local function SkinWindow(window)
 	hooksecurefunc(window, 'SetBackdrop', Window_SetBackdrop)
 	Window_SetBackdrop(window)
 
-	-- Close buttons
 	local close = window.CloseButton
 	S:HandleCloseButton(close)
 	close:SetHitRectInsets(0, 0, 0, 0)
 
 	S:HandleScrollBar(window.ScrollBar)
 
-	-- Resize grip as an arrow into the corner
 	local grip = window.Grip
 	grip:SetTexture(E.Media.Textures.ArrowUp)
 	grip:SetRotation(pi * 1.25)
@@ -74,7 +70,6 @@ local function SkinWindow(window)
 	end
 end
 
--- Item icons get cropped with a border
 local function Tooltip_SetATTReferenceForTexture(_, reference)
 	local plain = tooltipIcon:IsShown() and not (reference.atlas or reference.preview or reference.texcoord)
 	if plain then
@@ -84,7 +79,6 @@ local function Tooltip_SetATTReferenceForTexture(_, reference)
 	tooltipIcon.backdrop:SetShown(plain)
 end
 
--- Text popup for reports and exports
 local function ATT_ShowPopupDialogWithMultiLineEditBox()
 	local frame = _G.ATTEditBox
 	if frame.IsSkinned then return end
@@ -111,13 +105,11 @@ local function Skin_AllTheThings()
 
 	hooksecurefunc(ATT, 'ShowPopupDialogWithMultiLineEditBox', ATT_ShowPopupDialogWithMultiLineEditBox)
 
-	-- Model preview beside the tooltip
 	local model = _G.ATTGameTooltipModel1
 	if model then
 		model:GetParent():SetTemplate('Transparent')
 	end
 
-	-- Icon beside the tooltip
 	for _, child in next, { _G.GameTooltip:GetChildren() } do
 		if child.icon and child.icon.Border then
 			tooltipIcon = child

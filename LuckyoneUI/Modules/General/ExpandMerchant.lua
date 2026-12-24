@@ -70,7 +70,8 @@ end
 
 -- Blizzard hides slot eleven and twelve here because they belong to the buyback tab
 local function Merchant_UpdateMerchantInfo()
-	if not _G.MerchantFrame:IsShown() then return end -- Blizzard runs MerchantFrame_Update on every BAG_UPDATE with the vendor closed
+	-- Blizzard runs MerchantFrame_Update on every BAG_UPDATE with the vendor closed
+	if not _G.MerchantFrame:IsShown() then return end
 
 	ExpandFrame()
 	LayoutItems(20)
@@ -92,7 +93,6 @@ local function Merchant_UpdateBuybackInfo()
 	end
 end
 
--- Doubles the merchant frame so it shows four rows of items instead of two
 function Private:ExpandMerchant()
 	if not Private.Addon.db.profile.qualityOfLife.expandMerchant then return end
 
@@ -101,7 +101,6 @@ function Private:ExpandMerchant()
 	if not (MerchantFrame and firstItem) then return end
 
 	-- Blizzard indexes the slots by name
-	-- The template carries the item button, money and currency frames
 	local itemWidth, itemHeight = firstItem:GetSize()
 
 	for i = 1, 20 do
